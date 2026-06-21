@@ -1,0 +1,130 @@
+/* ============================================================
+   DESIGN TOKENS — fonte única de verdade visual
+   "Caderno de laboratório / instrumento de precisão"
+   ============================================================ */
+
+:root {
+  /* CORES — paleta mínima de laboratório */
+  --ink:        #14181F;   /* texto principal: quase-preto azulado, não puro */
+  --paper:      #F4F5F2;   /* fundo: off-white frio com toque de verde-cinza */
+  --surface:    #FFFFFF;   /* cards e superfícies elevadas */
+  --surface-2:  #ECEEED;   /* superfície levemente rebaixada */
+  --grid:       #D8DAD6;   /* linhas do plano cartesiano */
+  --grid-faint: #E8EAE6;   /* grade secundária, 1px */
+  --muted:      #5C6470;   /* texto secundário, labels de eixo */
+  --muted-2:    #8C939E;   /* texto terciário, ticks */
+  --signal:     #2742E3;   /* sinal primário: plot lines, estados ativos, links */
+  --signal-dim: #2742E320; /* signal com 12% opacidade — áreas de hover/fill */
+  --value:      #DDA32B;   /* "valor vivo": KPIs em destaque (uso rarísssimo) */
+  --positive:   #2E9E6B;   /* dentro de viz: KPI positivo, uptrend */
+  --negative:   #C0392B;   /* dentro de viz: KPI negativo */
+  --border:     #D4D6D2;   /* bordas de card e divisores */
+  --focus-ring: #2742E380; /* anel de foco (acessibilidade) */
+
+  /* TIPOGRAFIA */
+  --font-display: 'Hanken Grotesk', 'Geist', system-ui, sans-serif;
+  --font-body:    'Inter', 'Geist Sans', system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', 'Geist Mono', 'Fira Code', ui-monospace, monospace;
+
+  /* ESCALA TIPOGRÁFICA — ratio 1.25 (Major Third) */
+  --text-xs:   0.64rem;   /* 10.2px — ticks de eixo */
+  --text-sm:   0.8rem;    /* 12.8px — labels, captions */
+  --text-base: 1rem;      /* 16px   — corpo */
+  --text-lg:   1.25rem;   /* 20px   — subtítulos */
+  --text-xl:   1.563rem;  /* 25px   — títulos de seção */
+  --text-2xl:  1.953rem;  /* 31.25px */
+  --text-3xl:  2.441rem;  /* 39px   — headline Hero */
+  --text-4xl:  3.052rem;  /* 48.8px — display grande */
+
+  /* PESOS */
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-semibold:600;
+  --weight-bold:    700;
+
+  /* TRACKING (letter-spacing) */
+  --tracking-tight:  -0.03em;  /* display/headings grandes */
+  --tracking-normal: -0.01em;  /* corpo */
+  --tracking-wide:   0.06em;   /* eyebrow/label — todo-caps */
+  --tracking-mono:   0.02em;   /* valores KPI em mono */
+
+  /* LINE-HEIGHT */
+  --leading-tight:  1.15;
+  --leading-snug:   1.35;
+  --leading-normal: 1.6;
+  --leading-loose:  1.8;
+
+  /* ESPAÇAMENTO — base 4px */
+  --space-1:  0.25rem;   /* 4px */
+  --space-2:  0.5rem;    /* 8px */
+  --space-3:  0.75rem;   /* 12px */
+  --space-4:  1rem;      /* 16px */
+  --space-5:  1.25rem;   /* 20px */
+  --space-6:  1.5rem;    /* 24px */
+  --space-8:  2rem;      /* 32px */
+  --space-10: 2.5rem;    /* 40px */
+  --space-12: 3rem;      /* 48px */
+  --space-16: 4rem;      /* 64px */
+  --space-20: 5rem;      /* 80px */
+  --space-24: 6rem;      /* 96px */
+  --space-32: 8rem;      /* 128px */
+
+  /* RAIOS */
+  --radius-sm:  6px;
+  --radius:     10px;    /* padrão — discreto, sem pills */
+  --radius-lg:  16px;
+  --radius-full:9999px;  /* somente badges circulares */
+
+  /* ELEVAÇÃO (box-shadow) */
+  --shadow-sm:  0 1px 2px rgba(20,24,31,0.06);
+  --shadow:     0 2px 8px rgba(20,24,31,0.08), 0 1px 2px rgba(20,24,31,0.04);
+  --shadow-lg:  0 8px 24px rgba(20,24,31,0.10), 0 2px 6px rgba(20,24,31,0.06);
+
+  /* BORDAS */
+  --border-width: 1px;
+  --border-style: solid;
+  --border-base:  var(--border-width) var(--border-style) var(--border);
+
+  /* TRANSIÇÕES */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-expo:  cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+
+  /* LAYOUT */
+  --container-max:  1140px;
+  --container-pad:  clamp(1rem, 5vw, 3rem);
+  --section-gap:    clamp(5rem, 10vw, 8rem);
+
+  /* Z-INDEX */
+  --z-base:    0;
+  --z-raised:  10;
+  --z-overlay: 100;
+  --z-nav:     200;
+  --z-modal:   300;
+
+  /* GRADE CARTESIANA */
+  --grid-cell: 40px;         /* tamanho da célula do paper grid */
+  --grid-dot:  1.5px;        /* espessura das linhas */
+}
+
+/* Dark mode — apenas ajuste de luminosidade, mantém a identidade */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink:        #E8EAE6;
+    --paper:      #0E1116;
+    --surface:    #181C22;
+    --surface-2:  #12161B;
+    --grid:       #252A32;
+    --grid-faint: #1C2028;
+    --muted:      #8C939E;
+    --muted-2:    #5C6470;
+    --border:     #252A32;
+    --signal:     #4B6BFF;
+    --signal-dim: #4B6BFF18;
+    --value:      #E8B84B;
+    --positive:   #3DBE82;
+  }
+}

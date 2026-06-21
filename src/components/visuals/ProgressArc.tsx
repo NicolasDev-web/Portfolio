@@ -1,0 +1,123 @@
+import { motion, useReducedMotion } from 'framer-motion'
+
+interface ProgressArcProps {
+  reducedMotion?: boolean
+  inView?: boolean
+}
+
+const DATA_POINTS = [
+  { week: 1, strength: 22 }, { week: 3, strength: 31 }, { week: 5, strength: 38 },
+  { week: 7, strength: 44 }, { week: 9, strength: 50 }, { week: 11, strength: 58 },
+  { week: 13, strength: 63 }, { week: 15, strength: 71 }, { week: 17, strength: 78 },
+  { week: 19, strength: 85 }, { week: 21, strength: 90 },
+]
+
+function buildPath(pts: typeof DATA_POINTS, w: number, h: number, pad: number) {
+  const xScale = (v: number) => pad + (v / 21) * (w - pad * 2)
+  const yScale = (v: number) => h - pad - (v / 100) * (h - pad * 2)
+  return pts.map((p, i) =>
+    `${i === 0 ? 'M' : 'L'} ${xScale(p.week)},${yScale(p.strength)}`
+  ).join(' ')
+}
+
+export function ProgressArc({ reducedMotion = false, inView = false }: ProgressArcProps) {
+  const shouldReduceMotion = useReducedMotion() || reducedMotion
+  const svgW = 420, svgH = 200, pad = 36
+
+  const path = buildPath(DATA_POINTS, svgW, svgH, pad)
+  const lastPt = DATA_POINTS[DATA_POINTS.length - 1]
+  const xScale = (v: number) => pad + (v / 21) * (svgW - pad * 2)
+  const yScale = (v: number) => svgH - pad - (v / 100) * (svgH - pad * 2)
+
+  return (
+    <div style={{ padding: 'var(--space-4)' }}>
+      <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-label="Curva de progressão UniGym">
+        {/* Área de fundo */}
+        <motion.path
+          d={`${path} L ${xScale(lastPt.week)},${svgH - pad} L ${xScale(1)},${svgH - pad} Z`}
+          fill="var(--signal)"
+          initial={!shouldReduceMotion ? { opacity: 0 } : undefined}
+          animate={inView ? { opacity: 0.06 } : undefined}
+          transition={{ duration: 0.8, delay: 0.6 }}
+        />
+
+        {/* Eixos */}
+        <line x1={pad} y1={svgH - pad} x2={svgW - pad} y2={svgH - pad} stroke="var(--grid)" strokeWidth={1} />
+        <line x1={pad} y1={pad} x2={pad} y2={svgH - pad} stroke="var(--grid)" strokeWidth={1} />
+
+        {/* Ticks Y */}
+        {[25, 50, 75, 100].map(v => (
+          <g key={v}>
+            <line x1={pad - 3} y1={yScale(v)} x2={pad + 3} y2={yScale(v)} stroke="var(--muted-2)" strokeWidth={1} />
+            <text x={pad - 6} y={yScale(v) + 4} textAnchor="end" fontFamily="var(--font-mono)" fontSize={8} fill="var(--muted-2)">{v}</text>
+          </g>
+        ))}
+
+        {/* Linha de progressão */}
+        <motion.path
+          d={path}
+          fill="none"
+          stroke="var(--signal)"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={!shouldReduceMotion ? { pathLength: 0, opacity: 0 } : undefined}
+          animate={inView ? { pathLength: 1, opacity: 1 } : undefined}
+          transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
+        />
+
+        {/* Pontos de dado */}
+        {DATA_POINTS.map((pt, i) => (
+          <motion.circle
+            key={i}
+            cx={xScale(pt.week)}
+            cy={yScale(pt.strength)}
+            r={3}
+            fill="var(--signal)"
+            initial={!shouldReduceMotion ? { opacity: 0, r: 0 } : undefined}
+            animate={inView ? { opacity: 0.8, r: 3 } : undefined}
+            transition={{ duration: 0.3, delay: shouldReduceMotion ? 0 : 1.0 + i * 0.04 }}
+          />
+        ))}
+
+        {/* Ponto final destacado */}
+        <motion.circle
+          cx={xScale(lastPt.week)}
+          cy={yScale(lastPt.strength)}
+          r={6}
+          fill="var(--signal)"
+          initial={!shouldReduceMotion ? { opacity: 0, scale: 0 } : undefined}
+          animate={inView ? { opacity: 1, scale: 1 } : undefined}
+          transition={{ duration: 0.4, delay: 1.6, ease: [0.34, 1.56, 0.64, 1] }}
+        />
+      </svg>
+
+      {/* Micro-balão de chat GenAI */}
+      <motion.div
+        initial={!shouldReduceMotion ? { opacity: 0, y: 8, scale: 0.95 } : undefined}
+        animate={inView ? { opacity: 1, y: 0, scale: 1 } : undefined}
+        transition={{ duration: 0.4, delay: shouldReduceMotion ? 0 : 1.8 }}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 'var(--space-2)',
+          backgroundColor: 'var(--surface)',
+          border: 'var(--border-base)',
+          borderRadius: 'var(--radius)',
+          padding: '8px 14px',
+          marginTop: 'var(--space-3)',
+          boxShadow: 'var(--shadow-sm)',
+        }}
+      >
+        <span style={{ fontSize: 14 }}>🤖</span>
+        <span style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: 'var(--text-xs)',
+          color: 'var(--muted)',
+        }}>
+          "Aumente o peso em 5% semana que vem."
+        </span>
+      </motion.div>
+    </div>
+  )
+}

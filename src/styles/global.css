@@ -1,0 +1,159 @@
+@import './tokens.css';
+@import 'tailwindcss';
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+  letter-spacing: var(--tracking-normal);
+  color: var(--ink);
+  background-color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Tipografia base */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+}
+
+a {
+  color: var(--signal);
+  text-decoration: none;
+  transition: opacity var(--duration-fast) var(--ease-out-expo);
+}
+a:hover { opacity: 0.75; }
+
+img, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* ============================================================
+   FUNDO — GRADE CARTESIANA "CADERNO DE LABORATÓRIO"
+   Duas camadas: grade maior + subdividing minor
+   ============================================================ */
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    /* linhas verticais maiores */
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    /* linhas horizontais maiores */
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px),
+    /* linhas verticais menores */
+    linear-gradient(to right, var(--grid-faint) 1px, transparent 1px),
+    /* linhas horizontais menores */
+    linear-gradient(to bottom, var(--grid-faint) 1px, transparent 1px);
+  background-size:
+    calc(var(--grid-cell) * 4) calc(var(--grid-cell) * 4),
+    calc(var(--grid-cell) * 4) calc(var(--grid-cell) * 4),
+    var(--grid-cell) var(--grid-cell),
+    var(--grid-cell) var(--grid-cell);
+  pointer-events: none;
+}
+
+/* Fade da grade nas bordas laterais */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 20%,
+    transparent 40%,
+    var(--paper) 100%
+  );
+  pointer-events: none;
+}
+
+/* ============================================================
+   FOCO DE TECLADO — acessibilidade visível
+   ============================================================ */
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ============================================================
+   UTILITÁRIOS DE TIPOGRAFIA
+   ============================================================ */
+
+.font-mono { font-family: var(--font-mono); }
+.font-display { font-family: var(--font-display); }
+
+.text-mono {
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+  font-feature-settings: "tnum" 1;  /* numerais tabelados */
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ============================================================
+   SELEÇÃO DE TEXTO
+   ============================================================ */
+
+::selection {
+  background-color: var(--signal-dim);
+  color: var(--ink);
+}
+
+/* ============================================================
+   SCROLLBAR DISCRETA
+   ============================================================ */
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--muted-2); }

@@ -1,0 +1,7 @@
+export { Hero } from './Hero'
+export { Experience } from './Experience'
+export { Projects } from './Projects'
+export { Achievements } from './Achievements'
+export { Skills } from './Skills'
+export { Education } from './Education'
+export { Contact } from './Contact'
