@@ -32,12 +32,12 @@ export function ProgressArc({ reducedMotion = false, inView = false }: ProgressA
   return (
     <div style={{ padding: 'var(--space-4)' }}>
       <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-label="Curva de progressão UniGym">
-        {/* Área de fundo */}
+        {/* Área de fundo — opacity 0.05 (Tufte: background fill raramente adiciona informação) */}
         <motion.path
           d={`${path} L ${xScale(lastPt.week)},${svgH - pad} L ${xScale(1)},${svgH - pad} Z`}
           fill="var(--signal)"
           initial={!shouldReduceMotion ? { opacity: 0 } : undefined}
-          animate={inView ? { opacity: 0.06 } : undefined}
+          animate={inView ? { opacity: 0.05 } : undefined}
           transition={{ duration: 0.8, delay: 0.6 }}
         />
 
@@ -91,6 +91,20 @@ export function ProgressArc({ reducedMotion = false, inView = false }: ProgressA
           transition={{ duration: 0.4, delay: 1.6, ease: [0.34, 1.56, 0.64, 1] }}
         />
       </svg>
+
+      {/* State-line Tufte */}
+      {inView && (
+        <p style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: 'var(--text-xs)',
+          color: 'var(--muted)',
+          fontStyle: 'italic',
+          marginTop: 'var(--space-2)',
+          textAlign: 'center',
+        }}>
+          Progressão de força em 21 semanas com coaching GenAI em tempo real.
+        </p>
+      )}
 
       {/* Micro-balão de chat GenAI */}
       <motion.div

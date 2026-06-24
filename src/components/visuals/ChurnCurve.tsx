@@ -90,13 +90,13 @@ export function ChurnCurve({ reducedMotion = false, inView = false }: ChurnCurve
           />
         )}
 
-        {/* Área sob a curva */}
+        {/* Área sob a curva — opacity reduzida (Tufte: fill raramente adiciona informação) */}
         {phase >= 2 && (
           <motion.path
             d={`${path} L ${svgW - pad},${svgH - pad} L ${pad},${svgH - pad} Z`}
             fill="var(--signal)"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.06 }}
+            animate={{ opacity: 0.04 }}
             transition={{ duration: 0.6, delay: 0.8 }}
           />
         )}
@@ -113,13 +113,13 @@ export function ChurnCurve({ reducedMotion = false, inView = false }: ChurnCurve
               key={i}
               cx={cx}
               cy={cy}
-              r={isHighRisk && phase >= 3 ? 5 : 3}
+              r={isHighRisk && phase >= 3 ? 4.5 : 2.5}
               fill={isHighRisk && phase >= 3 ? 'var(--signal)' : 'var(--muted-2)'}
               opacity={vanished ? 0 : (isHighRisk && phase >= 3 ? 0.9 : 0.5)}
               initial={{ opacity: 0, r: 0 }}
               animate={{
                 opacity: phase >= 1 ? (vanished ? 0 : (isHighRisk && phase >= 3 ? 0.9 : 0.5)) : 0,
-                r: phase >= 1 ? (isHighRisk && phase >= 3 ? 5 : 3) : 0,
+                r: phase >= 1 ? (isHighRisk && phase >= 3 ? 4.5 : 2.5) : 0,
                 scale: isHighRisk && phase === 3 ? [1, 1.5, 1] : 1,
               }}
               transition={{
@@ -134,13 +134,25 @@ export function ChurnCurve({ reducedMotion = false, inView = false }: ChurnCurve
         {/* Legenda */}
         {phase >= 3 && (
           <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-            <circle cx={svgW - pad - 60} cy={pad + 16} r={4} fill="var(--signal)" />
+            <circle cx={svgW - pad - 60} cy={pad + 16} r={4.5} fill="var(--signal)" />
             <text x={svgW - pad - 52} y={pad + 20} fontFamily="var(--font-mono)" fontSize={8} fill="var(--signal)">alto risco</text>
-            <circle cx={svgW - pad - 60} cy={pad + 32} r={3} fill="var(--muted-2)" opacity={0.5} />
+            <circle cx={svgW - pad - 60} cy={pad + 32} r={2.5} fill="var(--muted-2)" opacity={0.5} />
             <text x={svgW - pad - 52} y={pad + 36} fontFamily="var(--font-mono)" fontSize={8} fill="var(--muted)">baixo risco</text>
           </motion.g>
         )}
       </svg>
+      {inView && (
+        <p style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: 'var(--text-xs)',
+          color: 'var(--muted)',
+          fontStyle: 'italic',
+          marginTop: 'var(--space-2)',
+          textAlign: 'center',
+        }}>
+          Modelo ML identifica clientes de alto risco (azul) antes do cancelamento.
+        </p>
+      )}
     </div>
   )
 }

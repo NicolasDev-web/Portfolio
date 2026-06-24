@@ -52,6 +52,7 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
   return (
     <div style={{ padding: 'var(--space-4)' }}>
       <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-hidden="true">
+
         {/* Arestas */}
         {EDGES.map((e, i) => {
           const from = NODES[e.from]
@@ -136,11 +137,11 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
           </motion.g>
         ))}
 
-        {/* Selo −15h/semana */}
+        {/* Selo −15h/semana — pulsa uma única vez ao entrar em viewport (repeat: 1) */}
         <motion.g
           initial={!shouldReduceMotion ? { opacity: 0, scale: 0.8 } : undefined}
-          animate={inView ? { opacity: 1, scale: 1 } : undefined}
-          transition={{ duration: 0.5, delay: 1.2, ease: [0.34, 1.56, 0.64, 1] }}
+          animate={inView ? { opacity: 1, scale: [1, 1.04, 1] } : undefined}
+          transition={{ duration: 0.5, delay: 1.2, ease: [0.34, 1.56, 0.64, 1], repeat: 1 }}
         >
           <rect x={190} y={170} width={130} height={36} rx={8} fill="var(--positive)" opacity={0.12} stroke="var(--positive)" strokeWidth={1} />
           <text
@@ -167,6 +168,18 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
           </text>
         </motion.g>
       </svg>
+      {inView && (
+        <p style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: 'var(--text-xs)',
+          color: 'var(--muted)',
+          fontStyle: 'italic',
+          marginTop: 'var(--space-2)',
+          textAlign: 'center',
+        }}>
+          Automação Pentaho PDI + SQL eliminou −15h/semana de trabalho manual.
+        </p>
+      )}
     </div>
   )
 }

@@ -52,6 +52,8 @@ export function Kpi({ label, value, description, inView = true, animate = true }
           color: 'var(--signal)',
           lineHeight: 1,
           letterSpacing: 'var(--tracking-mono)',
+          fontFeatureSettings: '"tnum" 1', /* numerais tabelados: alinhamento em colunas */
+          fontVariantNumeric: 'tabular-nums',
         }}
       >
         {displayed}

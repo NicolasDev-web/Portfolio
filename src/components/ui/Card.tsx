@@ -14,6 +14,7 @@ export function Card({ children, className = '', elevated = false, as: Tag = 'di
       style={{
         backgroundColor: 'var(--surface)',
         border: 'var(--border-base)',
+        borderLeft: '3px solid var(--signal)', /* régua de laboratório: acento de precisão */
         borderRadius: 'var(--radius)',
         padding: 'var(--space-8)',
         boxShadow: elevated ? 'var(--shadow-lg)' : 'var(--shadow)',

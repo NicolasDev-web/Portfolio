@@ -65,7 +65,7 @@ export function Lakehouse({ reducedMotion = false, inView = false }: LakehousePr
               duration: 1.0,
               delay: i * 0.2,
               repeat: 2,
-              repeatDelay: 0.4,
+              repeatDelay: 1.5,
             }}
           />
         ))}
@@ -148,6 +148,18 @@ export function Lakehouse({ reducedMotion = false, inView = false }: LakehousePr
           </motion.g>
         )}
       </svg>
+      {inView && (
+        <p style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: 'var(--text-xs)',
+          color: 'var(--muted)',
+          fontStyle: 'italic',
+          marginTop: 'var(--space-2)',
+          textAlign: 'center',
+        }}>
+          Databricks Student Fellow — Delta Lake, Spark, MLflow e Unity Catalog.
+        </p>
+      )}
     </div>
   )
 }

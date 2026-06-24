@@ -11,6 +11,17 @@ export function Eyebrow({ children, className = '' }: EyebrowProps) {
       className={`eyebrow ${className}`}
       style={{ marginBottom: 'var(--space-3)' }}
     >
+      {/* Ornamento tipográfico: marca de instrumento de precisão */}
+      <span
+        aria-hidden="true"
+        style={{
+          color: 'var(--signal)',
+          marginRight: '0.4em',
+          fontWeight: 'var(--weight-bold)',
+        }}
+      >
+        ▸
+      </span>
       {children}
     </p>
   )

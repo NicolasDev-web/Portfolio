@@ -24,8 +24,8 @@ export function Hero() {
       <Container as="header">
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: 'var(--space-12)',
+          gridTemplateColumns: '5fr 7fr',
+          gap: 'var(--space-10)',
           alignItems: 'center',
           minHeight: '80vh',
         }}>
@@ -67,7 +67,7 @@ export function Hero() {
               variants={!shouldReduceMotion ? fadeUp : undefined}
               style={{
                 fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(2rem, 4vw, var(--text-4xl))',
+                fontSize: 'clamp(1.75rem, 3vw, var(--text-3xl))',
                 fontWeight: 'var(--weight-bold)',
                 lineHeight: 'var(--leading-tight)',
                 letterSpacing: 'var(--tracking-tight)',
@@ -142,7 +142,7 @@ export function Hero() {
             animate={{ opacity: 1 }}
             transition={{ duration: 1, delay: 0.4 }}
             style={{
-              height: 'clamp(280px, 45vw, 420px)',
+              height: 'clamp(320px, 50vw, 520px)',
               position: 'relative',
             }}
           >

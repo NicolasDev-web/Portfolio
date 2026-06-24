@@ -93,20 +93,24 @@ export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunn
                   </span>
                 </div>
               </div>
-              {/* Taxa de conversão */}
-              {i < STAGES.length - 1 && (
-                <span style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 'var(--text-xs)',
-                  color: 'var(--muted-2)',
-                }}>
-                  ↓{(STAGES[i + 1].pct / stage.pct * 100).toFixed(0)}%
-                </span>
-              )}
+              {/* Setas de porcentagem removidas — as barras já comunicam a proporção (Tufte) */}
             </div>
           )
         })}
       </div>
+
+      {/* State-line Tufte */}
+      {inView && (
+        <p style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: 'var(--text-xs)',
+          color: 'var(--muted)',
+          fontStyle: 'italic',
+          margin: 0,
+        }}>
+          Funil de ~12K leads → 312 convertidos; KPIs monitorados em tempo real.
+        </p>
+      )}
 
       {/* KPIs */}
       <div style={{

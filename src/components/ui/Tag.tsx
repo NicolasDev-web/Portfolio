@@ -33,7 +33,8 @@ export function Tag({ children, variant = 'default', className = '' }: TagProps)
         fontFamily: 'var(--font-mono)',
         fontSize: 'var(--text-xs)',
         fontWeight: 'var(--weight-medium)',
-        letterSpacing: 'var(--tracking-mono)',
+        letterSpacing: 'var(--tracking-wide)', /* uppercase exige tracking deliberado */
+        textTransform: 'uppercase',
         padding: '2px 8px',
         borderRadius: 'var(--radius-sm)',
         lineHeight: 1.6,

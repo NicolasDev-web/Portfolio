@@ -19,6 +19,7 @@ export function HeroPlane({ reducedMotion = false, inView = true }: HeroPlanePro
   const shouldReduceMotion = useReducedMotion() || reducedMotion
   const svgRef = useRef<SVGSVGElement>(null)
   const [cursor, setCursor] = useState({ x: 0.5, y: 0.4 })
+  const [cursorActive, setCursorActive] = useState(false)
   const [size, setSize] = useState({ w: 600, h: 420 })
 
   useEffect(() => {
@@ -40,6 +41,14 @@ export function HeroPlane({ reducedMotion = false, inView = true }: HeroPlanePro
     })
   }
 
+  const handleMouseEnter = () => {
+    if (!shouldReduceMotion) setCursorActive(true)
+  }
+
+  const handleMouseLeave = () => {
+    setCursorActive(false)
+  }
+
   const { w, h } = size
   const cx = cursor.x * w
   const cy = cursor.y * h
@@ -47,12 +56,15 @@ export function HeroPlane({ reducedMotion = false, inView = true }: HeroPlanePro
   const ticksY = Math.floor(h / 60)
 
   return (
+    <>
     <svg
       ref={svgRef}
       viewBox={`0 0 ${w} ${h}`}
       width="100%"
       height="100%"
       onMouseMove={handleMouseMove}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       aria-hidden="true"
       style={{ display: 'block', overflow: 'visible' }}
     >
@@ -135,24 +147,15 @@ export function HeroPlane({ reducedMotion = false, inView = true }: HeroPlanePro
           >
             <circle cx={px} cy={py} r={4} fill="var(--signal)" opacity={0.8} />
             <circle cx={px} cy={py} r={8} fill="var(--signal)" opacity={0.1} />
-            <text
-              x={px + 10}
-              y={py + 4}
-              fill="var(--muted)"
-              fontFamily="var(--font-mono)"
-              fontSize={9}
-              fontWeight={500}
-            >
-              {pt.label}
-            </text>
           </motion.g>
         )
       })}
 
-      {/* Crosshair que segue o cursor */}
-      {!shouldReduceMotion && (
+      {/* Crosshair que segue o cursor — aparece apenas após onMouseEnter */}
+      {!shouldReduceMotion && cursorActive && (
         <motion.g
-          animate={{ x: cx, y: cy }}
+          animate={{ x: cx, y: cy, opacity: 1 }}
+          initial={{ opacity: 0 }}
           transition={{ type: 'spring', stiffness: 200, damping: 28, mass: 0.5 }}
           style={{ originX: '0px', originY: '0px' }}
         >
@@ -172,5 +175,18 @@ export function HeroPlane({ reducedMotion = false, inView = true }: HeroPlanePro
         </motion.g>
       )}
     </svg>
+    {inView && (
+      <p style={{
+        fontFamily: 'var(--font-mono)',
+        fontSize: 'var(--text-xs)',
+        color: 'var(--muted)',
+        fontStyle: 'italic',
+        marginTop: 'var(--space-2)',
+        textAlign: 'center',
+      }}>
+        Seis pontos plotados por experiência × impacto.
+      </p>
+    )}
+    </>
   )
 }

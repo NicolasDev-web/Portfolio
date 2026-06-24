@@ -19,11 +19,22 @@ export const durations = {
 } as const
 
 /* Stagger container — dispara filhos em sequência */
-export const staggerContainer = (stagger = 0.08, delay = 0): Variants => ({
+export const staggerContainer = (stagger = 0.08, delay = 0.1): Variants => ({
   hidden: {},
   show: {
     transition: {
       staggerChildren: stagger,
+      delayChildren: delay,
+    },
+  },
+})
+
+/* Reveal orquestrado — para seções de conquista/projeto; stagger mais lento */
+export const orchestratedReveal = (delay = 0.15): Variants => ({
+  hidden: {},
+  show: {
+    transition: {
+      staggerChildren: 0.15,
       delayChildren: delay,
     },
   },
@@ -85,4 +96,10 @@ export const revealLine: Variants = {
     clipPath: 'inset(0 0% 0 0)',
     transition: { duration: durations.long, ease: easings.outExpo },
   },
+}
+
+/* Count-up para números/KPIs — fade simples; animação numérica fica no componente */
+export const countUp: Variants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { duration: 0.4, ease: easings.outExpo } },
 }

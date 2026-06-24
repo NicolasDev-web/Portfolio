@@ -21,7 +21,7 @@ function generateEmbeddings(n: number) {
   })
 }
 
-const EMBEDDINGS = generateEmbeddings(52)
+const EMBEDDINGS = generateEmbeddings(36)
 const QUERY = { x: 0.5, y: 0.48 }
 const K_NEAREST = [3, 7, 12, 19, 24]  /* índices dos k-vizinhos */
 
@@ -129,12 +129,12 @@ export function VectorSpace({ reducedMotion = false, inView = false }: VectorSpa
           </motion.g>
         )}
 
-        {/* Labels cluster */}
+        {/* Labels cluster — um por cluster, posicionado na borda (sem sobrepor pontos) */}
         {phase >= 1 && [
-          { x: 0.22, y: 0.12, text: 'Python docs' },
-          { x: 0.58, y: 0.08, text: 'RAG patterns' },
-          { x: 0.78, y: 0.45, text: 'LangChain' },
-          { x: 0.32, y: 0.82, text: 'ChromaDB' },
+          { x: 0.22, y: 0.04, text: 'Python docs' },
+          { x: 0.58, y: 0.02, text: 'RAG patterns' },
+          { x: 0.96, y: 0.62, text: 'LangChain' },
+          { x: 0.32, y: 0.96, text: 'ChromaDB' },
         ].map((lb, i) => (
           <motion.text
             key={i}
@@ -174,6 +174,20 @@ export function VectorSpace({ reducedMotion = false, inView = false }: VectorSpa
           </motion.g>
         )}
       </svg>
+
+      {/* State-line Tufte */}
+      {inView && (
+        <p style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: 'var(--text-xs)',
+          color: 'var(--muted)',
+          fontStyle: 'italic',
+          margin: '0 0 var(--space-2)',
+          textAlign: 'center',
+        }}>
+          Pipeline RAG local: k=5 chunks mais próximos recuperados via ChromaDB.
+        </p>
+      )}
 
       {/* Pipeline label */}
       <div style={{

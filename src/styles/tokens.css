@@ -43,9 +43,9 @@
   --weight-bold:    700;
 
   /* TRACKING (letter-spacing) */
-  --tracking-tight:  -0.03em;  /* display/headings grandes */
+  --tracking-tight:  -0.045em; /* display/headings grandes — tensão de instrumento */
   --tracking-normal: -0.01em;  /* corpo */
-  --tracking-wide:   0.06em;   /* eyebrow/label — todo-caps */
+  --tracking-wide:   0.09em;   /* eyebrow/label — todo-caps, mais deliberado */
   --tracking-mono:   0.02em;   /* valores KPI em mono */
 
   /* LINE-HEIGHT */
@@ -108,6 +108,9 @@
   /* GRADE CARTESIANA */
   --grid-cell: 40px;         /* tamanho da célula do paper grid */
   --grid-dot:  1.5px;        /* espessura das linhas */
+
+  /* HERO FLUID */
+  --font-size-fluid-hero: clamp(1.75rem, 3vw, var(--text-3xl));
 }
 
 /* Dark mode — apenas ajuste de luminosidade, mantém a identidade */

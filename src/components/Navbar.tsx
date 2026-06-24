@@ -40,10 +40,10 @@ export function Navbar() {
         left: 0,
         right: 0,
         zIndex: 'var(--z-nav)' as unknown as number,
-        backgroundColor: scrolled ? 'rgba(244,245,242,0.88)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(12px)' : 'none',
-        borderBottom: scrolled ? 'var(--border-base)' : '1px solid transparent',
-        transition: 'background-color 0.3s, border-color 0.3s, backdrop-filter 0.3s',
+        backgroundColor: scrolled ? 'rgba(20, 24, 31, 0.82)' : 'transparent',
+        backdropFilter: scrolled ? 'blur(16px) saturate(1.5)' : 'none',
+        borderBottom: scrolled ? '1px solid rgba(255,255,255,0.08)' : '1px solid transparent',
+        transition: 'background-color 0.35s, border-color 0.35s, backdrop-filter 0.35s',
       }}
     >
       {/* Skip link para acessibilidade */}
@@ -71,16 +71,40 @@ export function Navbar() {
           justifyContent: 'space-between',
           height: 60,
         }}>
-          {/* Logo/nome */}
-          <a href="#" style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 'var(--text-sm)',
-            fontWeight: 'var(--weight-semibold)',
-            color: 'var(--ink)',
-            letterSpacing: 'var(--tracking-mono)',
-            textDecoration: 'none',
-          }}>
-            NX<span style={{ color: 'var(--signal)' }}>.</span>
+          {/* Logo */}
+          <a href="#" style={{ textDecoration: 'none', lineHeight: 0 }}>
+            {/* Outer layer: continuous idle float */}
+            <motion.div
+              animate={!shouldReduceMotion ? { y: [0, -5, 0] } : undefined}
+              transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              {/* Inner layer: entry + hover interactions */}
+              <motion.img
+                src={`${import.meta.env.BASE_URL}logo/Gemini_Generated_Image_mc3d59mc3d59mc3d-removebg-preview.png`}
+                alt="Nicolas Xavier"
+                initial={!shouldReduceMotion ? { opacity: 0, scale: 0.75, rotate: -8 } : undefined}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                transition={{ duration: 0.6, ease: [0.34, 1.56, 0.64, 1], delay: 0.2 }}
+                whileHover={!shouldReduceMotion ? {
+                  scale: 1.18,
+                  rotate: 6,
+                  filter: scrolled
+                    ? 'invert(0) drop-shadow(0 0 12px rgba(255,255,255,0.55))'
+                    : 'invert(1) drop-shadow(0 0 10px rgba(39,66,227,0.45))',
+                } : undefined}
+                whileTap={!shouldReduceMotion ? { scale: 0.88 } : undefined}
+                style={{
+                  height: 52,
+                  width: 'auto',
+                  display: 'block',
+                  cursor: 'pointer',
+                  filter: scrolled
+                    ? 'drop-shadow(0 0 6px rgba(255,255,255,0.2))'
+                    : 'invert(1)',
+                  transition: 'filter 0.35s',
+                }}
+              />
+            </motion.div>
           </a>
 
           {/* Links desktop */}
@@ -102,12 +126,12 @@ export function Navbar() {
                     fontFamily: 'var(--font-body)',
                     fontSize: 'var(--text-sm)',
                     fontWeight: 'var(--weight-medium)',
-                    color: 'var(--muted)',
+                    color: scrolled ? 'rgba(232,234,230,0.8)' : 'var(--muted)',
                     textDecoration: 'none',
                     transition: 'color var(--duration-fast)',
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--ink)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = scrolled ? '#E8EAE6' : 'var(--ink)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = scrolled ? 'rgba(232,234,230,0.8)' : 'var(--muted)')}
                 >
                   {link.label}
                 </a>
@@ -125,13 +149,13 @@ export function Navbar() {
                   fontWeight: 'var(--weight-medium)',
                   letterSpacing: 'var(--tracking-wide)',
                   textTransform: 'uppercase',
-                  color: 'var(--signal)',
+                  color: scrolled ? 'rgba(75,107,255,0.9)' : 'var(--signal)',
                   padding: '4px 10px',
                   borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--signal)',
+                  border: scrolled ? '1px solid rgba(75,107,255,0.9)' : '1px solid var(--signal)',
                   backgroundColor: 'transparent',
                   cursor: 'pointer',
-                  transition: 'background-color var(--duration-fast)',
+                  transition: 'background-color var(--duration-fast), color 0.35s, border-color 0.35s',
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--signal-dim)')}
                 onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}

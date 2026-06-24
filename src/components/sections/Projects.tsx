@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { projects } from '@/content/cv'
 import type { Lang } from '@/content/cv'
 import { Section, Eyebrow, Card, Tag, Button } from '@/components/ui'
-import { ChurnCurve, VectorSpace, ProgressArc } from '@/components/visuals'
+import { ChurnCurve, VectorSpace, ProgressArc, ChatbotViz } from '@/components/visuals'
 import { fadeUp, staggerContainer } from '@/lib/motion'
 
 const VISUAL_MAP: Record<string, React.ComponentType<{ inView: boolean; reducedMotion: boolean }>> = {
   ChurnCurve,
   VectorSpace,
   ProgressArc,
+  ChatbotViz,
 }
 
 export function Projects() {

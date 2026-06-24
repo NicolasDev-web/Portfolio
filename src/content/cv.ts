@@ -90,14 +90,18 @@ export const experience = [
     location: { pt: 'Fortaleza, CE', en: 'Fortaleza, CE' },
     bullets: {
       pt: [
-        'Elaborou relatórios gerenciais com Excel Avançado e Google Sheets, dando visibilidade a 12 indicadores operacionais.',
+        'Criou relatórios gerenciais semanais com Excel Avançado (tabelas dinâmicas, VLOOKUP, dashboards) para monitorar 12 indicadores operacionais — reduzindo o tempo de tomada de decisão da liderança.',
+        'Mapeou processos internos e identificou gargalos operacionais, propondo melhorias que conectavam dados operacionais a métricas de negócio.',
+        'Desenvolveu visão analítica do negócio ao acompanhar de perto KPIs de custo, produtividade e SLA, alinhando relatórios à estratégia da área.',
       ],
       en: [
-        'Created management reports with Advanced Excel and Google Sheets, providing visibility into 12 operational KPIs.',
+        'Built weekly management reports with Advanced Excel (pivot tables, VLOOKUP, dashboards) to track 12 operational KPIs — cutting leadership decision-making time.',
+        'Mapped internal processes and identified operational bottlenecks, proposing improvements that connected operational data to business metrics.',
+        'Developed business analytical vision by closely tracking cost, productivity, and SLA KPIs, aligning reports to the area\'s strategic goals.',
       ],
     },
     highlight: { value: '12', label: { pt: 'indicadores monitorados', en: 'KPIs tracked' } },
-    tags: ['Excel Avançado', 'Google Sheets', 'Relatórios'],
+    tags: ['Excel Avançado', 'Google Sheets', 'Relatórios', 'KPIs', 'Processos'],
     visual: null,
   },
 ] as const
@@ -118,14 +122,14 @@ export const projects = [
   {
     id: 'pulse',
     title: 'P.U.L.S.E.',
-    subtitle: { pt: 'Assistente RAG Local', en: 'Local RAG Assistant' },
+    subtitle: { pt: 'RAG de Protocolos de Saúde', en: 'Health Protocol RAG' },
     period: { pt: 'Jan/2026 — Atual', en: 'Jan 2026 — Present' },
     description: {
-      pt: 'Pipeline RAG local com custo zero de API: ingestão → chunk → vetorização (ChromaDB) + inferência com Phi-3 via Ollama.',
-      en: 'Local RAG pipeline with zero API cost: ingestion → chunking → vectorization (ChromaDB) + inference with Phi-3 via Ollama.',
+      pt: 'Assistente local que lê e consulta protocolos clínicos em PDF (SBD, OMS, CFM) com custo zero de API: ingestão → chunk → vetorização (ChromaDB) + inferência via Phi-3/Ollama.',
+      en: 'Local assistant that reads and queries clinical health protocols in PDF (SBD, WHO, CFM) with zero API cost: ingestion → chunking → vectorization (ChromaDB) + inference via Phi-3/Ollama.',
     },
     tags: ['Python', 'LangChain', 'ChromaDB', 'Ollama', 'RAG', 'Phi-3'],
-    visual: 'VectorSpace',
+    visual: 'ChatbotViz',
     github: 'https://github.com/NicolasDev-web',
   },
   {
