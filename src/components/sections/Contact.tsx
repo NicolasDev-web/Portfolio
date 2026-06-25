@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { identity } from '@/content/cv'
-import { Section, Eyebrow, Button } from '@/components/ui'
+import { Section, SectionTitle, Eyebrow, Button } from '@/components/ui'
 import { fadeUp, staggerContainer } from '@/lib/motion'
 
 export function Contact() {
@@ -19,14 +19,7 @@ export function Contact() {
       >
         <motion.div variants={!shouldReduceMotion ? fadeUp : undefined} style={{ marginBottom: 'var(--space-6)' }}>
           <Eyebrow>{t('sections.contact')}</Eyebrow>
-          <h2 style={{
-            fontFamily: 'var(--font-display)',
-            fontSize: 'var(--text-3xl)',
-            fontWeight: 'var(--weight-bold)',
-            letterSpacing: 'var(--tracking-tight)',
-          }}>
-            {t('contact.title')}
-          </h2>
+          <SectionTitle>{t('contact.title')}</SectionTitle>
         </motion.div>
 
         <motion.p

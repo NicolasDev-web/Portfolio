@@ -2,7 +2,7 @@ import { useInView } from 'react-intersection-observer'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import type { Lang } from '@/content/cv'
-import { Section, Eyebrow } from '@/components/ui'
+import { Section, SectionTitle, Eyebrow } from '@/components/ui'
 import { SkillCloud } from '@/components/visuals'
 
 export function Skills() {
@@ -21,14 +21,7 @@ export function Skills() {
         style={{ marginBottom: 'var(--space-12)' }}
       >
         <Eyebrow>{t('sections.skills')}</Eyebrow>
-        <h2 style={{
-          fontFamily: 'var(--font-display)',
-          fontSize: 'var(--text-3xl)',
-          fontWeight: 'var(--weight-bold)',
-          letterSpacing: 'var(--tracking-tight)',
-        }}>
-          {t('sections.skills')}
-        </h2>
+        <SectionTitle>{t('sections.skills')}</SectionTitle>
       </motion.div>
 
       <div ref={ref}>

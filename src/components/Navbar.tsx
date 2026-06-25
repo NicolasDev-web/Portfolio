@@ -1,18 +1,50 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Container } from '@/components/ui'
+
+const SECTIONS = ['#experience', '#projects', '#achievements', '#skills', '#contact']
 
 export function Navbar() {
   const { t, i18n } = useTranslation()
   const shouldReduceMotion = useReducedMotion()
   const [scrolled, setScrolled] = useState(false)
-
+  const [visible, setVisible] = useState(true)
+  const [activeSection, setActiveSection] = useState<string | null>(null)
+  const lastScrollY = useRef(0)
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 20)
+    const handler = () => {
+      const current = window.scrollY
+      setScrolled(current > 20)
+      if (current < 80) {
+        setVisible(true)
+      } else if (current > lastScrollY.current + 8) {
+        setVisible(false)
+      } else if (current < lastScrollY.current - 8) {
+        setVisible(true)
+      }
+      lastScrollY.current = current
+    }
     window.addEventListener('scroll', handler, { passive: true })
     return () => window.removeEventListener('scroll', handler)
+  }, [])
+
+  useEffect(() => {
+    const observers: IntersectionObserver[] = []
+    SECTIONS.forEach((href) => {
+      const el = document.querySelector(href)
+      if (!el) return
+      const obs = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) setActiveSection(href)
+        },
+        { rootMargin: '-30% 0px -60% 0px', threshold: 0 }
+      )
+      obs.observe(el)
+      observers.push(obs)
+    })
+    return () => observers.forEach((o) => o.disconnect())
   }, [])
 
   const toggleLang = () => {
@@ -32,8 +64,11 @@ export function Navbar() {
   return (
     <motion.nav
       initial={!shouldReduceMotion ? { y: -60, opacity: 0 } : undefined}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      animate={{
+        y: !shouldReduceMotion && !visible ? -80 : 0,
+        opacity: 1,
+      }}
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
       style={{
         position: 'fixed',
         top: 0,
@@ -43,7 +78,7 @@ export function Navbar() {
         backgroundColor: scrolled ? 'rgba(20, 24, 31, 0.82)' : 'transparent',
         backdropFilter: scrolled ? 'blur(16px) saturate(1.5)' : 'none',
         borderBottom: scrolled ? '1px solid rgba(255,255,255,0.08)' : '1px solid transparent',
-        transition: 'background-color 0.35s, border-color 0.35s, backdrop-filter 0.35s',
+        transition: 'background-color 0.4s cubic-bezier(0.16,1,0.3,1), border-color 0.4s cubic-bezier(0.16,1,0.3,1), backdrop-filter 0.4s cubic-bezier(0.16,1,0.3,1)',
       }}
     >
       {/* Skip link para acessibilidade */}
@@ -89,8 +124,8 @@ export function Navbar() {
                   scale: 1.18,
                   rotate: 6,
                   filter: scrolled
-                    ? 'invert(0) drop-shadow(0 0 12px rgba(255,255,255,0.55))'
-                    : 'invert(1) drop-shadow(0 0 10px rgba(39,66,227,0.45))',
+                    ? 'drop-shadow(0 0 14px rgba(255,255,255,0.65))'
+                    : 'drop-shadow(0 0 12px rgba(20,24,31,0.55))',
                 } : undefined}
                 whileTap={!shouldReduceMotion ? { scale: 0.88 } : undefined}
                 style={{
@@ -99,8 +134,8 @@ export function Navbar() {
                   display: 'block',
                   cursor: 'pointer',
                   filter: scrolled
-                    ? 'drop-shadow(0 0 6px rgba(255,255,255,0.2))'
-                    : 'invert(1)',
+                    ? 'drop-shadow(0 0 6px rgba(255,255,255,0.22))'
+                    : 'drop-shadow(0 2px 10px rgba(20,24,31,0.38))',
                   transition: 'filter 0.35s',
                 }}
               />
@@ -118,25 +153,43 @@ export function Navbar() {
             }}
             className="desktop-nav"
           >
-            {navLinks.map(link => (
+            {navLinks.map(link => {
+              const isActive = activeSection === link.href
+              const baseColor = isActive
+                ? 'var(--signal)'
+                : scrolled ? 'rgba(232,234,230,0.8)' : 'var(--muted)'
+              return (
               <li key={link.href}>
                 <a
                   href={link.href}
                   style={{
                     fontFamily: 'var(--font-body)',
                     fontSize: 'var(--text-sm)',
-                    fontWeight: 'var(--weight-medium)',
-                    color: scrolled ? 'rgba(232,234,230,0.8)' : 'var(--muted)',
+                    fontWeight: isActive ? 'var(--weight-semibold)' : 'var(--weight-medium)',
+                    color: baseColor,
                     textDecoration: 'none',
-                    transition: 'color var(--duration-fast)',
+                    transition: 'color 0.2s cubic-bezier(0.16,1,0.3,1)',
+                    position: 'relative',
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = scrolled ? '#E8EAE6' : 'var(--ink)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = scrolled ? 'rgba(232,234,230,0.8)' : 'var(--muted)')}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = isActive ? 'var(--signal)' : (scrolled ? '#E8EAE6' : 'var(--ink)'))}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = baseColor)}
                 >
                   {link.label}
+                  {isActive && (
+                    <span style={{
+                      position: 'absolute',
+                      bottom: -2,
+                      left: 0,
+                      right: 0,
+                      height: 1,
+                      backgroundColor: 'var(--signal)',
+                      borderRadius: 1,
+                    }} />
+                  )}
                 </a>
               </li>
-            ))}
+              )
+            })}
 
             {/* Toggle idioma */}
             <li>

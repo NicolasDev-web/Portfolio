@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 interface HeroPlaneProps {
   reducedMotion?: boolean
   inView?: boolean
+  lang?: 'pt' | 'en'
 }
 
 const PROJECTS = [
@@ -15,7 +16,7 @@ const PROJECTS = [
   { x: 0.58, y: 0.48, label: 'Databricks' },
 ]
 
-export function HeroPlane({ reducedMotion = false, inView = true }: HeroPlaneProps) {
+export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }: HeroPlaneProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
   const svgRef = useRef<SVGSVGElement>(null)
   const [cursor, setCursor] = useState({ x: 0.5, y: 0.4 })
@@ -124,8 +125,8 @@ export function HeroPlane({ reducedMotion = false, inView = true }: HeroPlanePro
       />
 
       {/* Label eixos */}
-      <text x={w - 2} y={h * 0.8 + 14} textAnchor="end" fill="var(--muted)" fontFamily="var(--font-mono)" fontSize={9}>experiência</text>
-      <text x={w * 0.1 + 6} y={12} fill="var(--muted)" fontFamily="var(--font-mono)" fontSize={9}>impacto</text>
+      <text x={w - 2} y={h * 0.8 + 14} textAnchor="end" fill="var(--muted)" fontFamily="var(--font-mono)" fontSize={9}>{lang === 'en' ? 'experience' : 'experiência'}</text>
+      <text x={w * 0.1 + 6} y={12} fill="var(--muted)" fontFamily="var(--font-mono)" fontSize={9}>{lang === 'en' ? 'impact' : 'impacto'}</text>
 
       {/* Pontos de projeto */}
       {PROJECTS.map((pt, i) => {
@@ -184,7 +185,7 @@ export function HeroPlane({ reducedMotion = false, inView = true }: HeroPlanePro
         marginTop: 'var(--space-2)',
         textAlign: 'center',
       }}>
-        Seis pontos plotados por experiência × impacto.
+        {lang === 'en' ? 'Six data points plotted by experience × impact.' : 'Seis pontos plotados por experiência × impacto.'}
       </p>
     )}
     </>

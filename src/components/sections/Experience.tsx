@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { experience } from '@/content/cv'
 import type { Lang } from '@/content/cv'
-import { Section, Eyebrow, Card, Tag } from '@/components/ui'
+import { Section, SectionTitle, Eyebrow, Card, Tag } from '@/components/ui'
 import { SalesFunnel, EtlPipeline } from '@/components/visuals'
 import { fadeUp, staggerContainer } from '@/lib/motion'
 
@@ -27,14 +27,7 @@ export function Experience() {
       >
         <motion.div variants={!shouldReduceMotion ? fadeUp : undefined} style={{ marginBottom: 'var(--space-12)' }}>
           <Eyebrow>{t('sections.experience')}</Eyebrow>
-          <h2 style={{
-            fontFamily: 'var(--font-display)',
-            fontSize: 'var(--text-3xl)',
-            fontWeight: 'var(--weight-bold)',
-            letterSpacing: 'var(--tracking-tight)',
-          }}>
-            {t('sections.experience')}
-          </h2>
+          <SectionTitle>{t('sections.experience')}</SectionTitle>
         </motion.div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-8)' }}>

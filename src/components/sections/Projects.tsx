@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { projects } from '@/content/cv'
 import type { Lang } from '@/content/cv'
-import { Section, Eyebrow, Card, Tag, Button } from '@/components/ui'
+import { Section, SectionTitle, Eyebrow, Card, Tag, Button } from '@/components/ui'
 import { ChurnCurve, VectorSpace, ProgressArc, ChatbotViz } from '@/components/visuals'
 import { fadeUp, staggerContainer } from '@/lib/motion'
 
@@ -29,14 +29,7 @@ export function Projects() {
       >
         <motion.div variants={!shouldReduceMotion ? fadeUp : undefined} style={{ marginBottom: 'var(--space-12)' }}>
           <Eyebrow>{t('sections.projects')}</Eyebrow>
-          <h2 style={{
-            fontFamily: 'var(--font-display)',
-            fontSize: 'var(--text-3xl)',
-            fontWeight: 'var(--weight-bold)',
-            letterSpacing: 'var(--tracking-tight)',
-          }}>
-            {t('sections.projects')}
-          </h2>
+          <SectionTitle>{t('sections.projects')}</SectionTitle>
         </motion.div>
 
         <div style={{

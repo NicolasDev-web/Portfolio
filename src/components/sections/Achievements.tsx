@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { achievements } from '@/content/cv'
 import type { Lang } from '@/content/cv'
-import { Section, Eyebrow, Card, Tag } from '@/components/ui'
+import { Section, SectionTitle, Eyebrow, Card, Tag } from '@/components/ui'
 import { Lakehouse } from '@/components/visuals'
 
 
@@ -23,14 +23,7 @@ export function Achievements() {
         style={{ marginBottom: 'var(--space-12)' }}
       >
         <Eyebrow>{t('sections.achievements')}</Eyebrow>
-        <h2 style={{
-          fontFamily: 'var(--font-display)',
-          fontSize: 'var(--text-3xl)',
-          fontWeight: 'var(--weight-bold)',
-          letterSpacing: 'var(--tracking-tight)',
-        }}>
-          {t('sections.achievements')}
-        </h2>
+        <SectionTitle>{t('sections.achievements')}</SectionTitle>
       </motion.div>
 
       {achievements.map((item) => (

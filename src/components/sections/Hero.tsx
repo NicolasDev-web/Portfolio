@@ -146,7 +146,7 @@ export function Hero() {
               position: 'relative',
             }}
           >
-            <HeroPlane inView reducedMotion={!!shouldReduceMotion} />
+            <HeroPlane inView reducedMotion={!!shouldReduceMotion} lang={lang} />
           </motion.div>
         </div>
       </Container>

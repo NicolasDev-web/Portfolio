@@ -8,6 +8,12 @@ interface SkillCloudProps {
   lang?: Lang
 }
 
+const ITEM_TRANSLATIONS: Record<string, string> = {
+  'Excel Avançado': 'Advanced Excel',
+  'Validação de Dados': 'Data Validation',
+  'Propensão/ML': 'Propensity/ML',
+}
+
 const categoryColors: Record<string, string> = {
   'BI & Visualização': 'var(--signal)',
   'BI & Visualization': 'var(--signal)',
@@ -50,7 +56,9 @@ export function SkillCloud({ reducedMotion = false, inView = false, lang = 'pt' 
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-              {group.items.map((skill, si) => (
+              {group.items.map((skill, si) => {
+                const label = lang === 'en' ? (ITEM_TRANSLATIONS[skill] ?? skill) : skill
+                return (
                 <motion.span
                   key={skill}
                   initial={!shouldReduceMotion ? { opacity: 0, scale: 0.88, y: 6 } : undefined}
@@ -79,9 +87,10 @@ export function SkillCloud({ reducedMotion = false, inView = false, lang = 'pt' 
                     transition: { duration: 0.15 },
                   } : undefined}
                 >
-                  {skill}
+                  {label}
                 </motion.span>
-              ))}
+                )
+              })}
             </div>
           </div>
         )
