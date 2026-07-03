@@ -176,18 +176,6 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
         </motion.g>
       )}
     </svg>
-    {inView && (
-      <p style={{
-        fontFamily: 'var(--font-mono)',
-        fontSize: 'var(--text-xs)',
-        color: 'var(--muted)',
-        fontStyle: 'italic',
-        marginTop: 'var(--space-2)',
-        textAlign: 'center',
-      }}>
-        {lang === 'en' ? 'Six data points plotted by experience × impact.' : 'Seis pontos plotados por experiência × impacto.'}
-      </p>
-    )}
     </>
   )
 }

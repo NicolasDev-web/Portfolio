@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Container } from '@/components/ui'
 
-const SECTIONS = ['#experience', '#projects', '#achievements', '#skills', '#contact']
+const SECTIONS = ['#experience', '#projects', '#achievements', '#certifications', '#skills', '#contact']
 
 export function Navbar() {
   const { t, i18n } = useTranslation()
@@ -57,6 +57,7 @@ export function Navbar() {
     { href: '#experience', label: t('nav.experience') },
     { href: '#projects', label: t('nav.projects') },
     { href: '#achievements', label: t('nav.achievements') },
+    { href: '#certifications', label: t('nav.certifications') },
     { href: '#skills', label: t('nav.skills') },
     { href: '#contact', label: t('nav.contact') },
   ]

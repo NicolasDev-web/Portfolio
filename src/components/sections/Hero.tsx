@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { identity } from '@/content/cv'
-import { Container, Button } from '@/components/ui'
+import { Container, Button, Parallax } from '@/components/ui'
 import { HeroPlane } from '@/components/visuals'
 import { fadeUp, staggerContainer } from '@/lib/motion'
 
@@ -9,6 +9,10 @@ export function Hero() {
   const { t, i18n } = useTranslation()
   const shouldReduceMotion = useReducedMotion()
   const lang = i18n.language as 'pt' | 'en'
+  // PDFs comitados em public/cv/; env vars servem como override opcional.
+  const cvUrl = (lang === 'en'
+    ? import.meta.env.VITE_CV_URL_EN ?? `${import.meta.env.BASE_URL}cv/nicolas-cv-en.pdf`
+    : import.meta.env.VITE_CV_URL_PT ?? `${import.meta.env.BASE_URL}cv/nicolas-cv-pt.pdf`) as string
 
   return (
     <header
@@ -113,12 +117,21 @@ export function Hero() {
               <Button href="#projects" variant="primary">
                 {t('hero.cta_primary')}
               </Button>
-              <Button
-                href={`mailto:${identity.email}`}
-                variant="secondary"
-              >
-                {t('hero.cta_secondary')}
-              </Button>
+              {cvUrl ? (
+                <Button
+                  href={cvUrl}
+                  variant="secondary"
+                  download
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t('hero.cta_secondary')}
+                </Button>
+              ) : (
+                <Button href={`mailto:${identity.email}`} variant="secondary">
+                  {t('hero.cta_secondary')}
+                </Button>
+              )}
             </motion.div>
 
             {/* Coordenadas */}
@@ -146,7 +159,9 @@ export function Hero() {
               position: 'relative',
             }}
           >
-            <HeroPlane inView reducedMotion={!!shouldReduceMotion} lang={lang} />
+            <Parallax offset={56} direction="down" style={{ height: '100%' }}>
+              <HeroPlane inView reducedMotion={!!shouldReduceMotion} lang={lang} />
+            </Parallax>
           </motion.div>
         </div>
       </Container>

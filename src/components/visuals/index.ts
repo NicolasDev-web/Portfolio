@@ -1,6 +1,7 @@
 export { HeroPlane } from './HeroPlane'
 export { SalesFunnel } from './SalesFunnel'
 export { EtlPipeline } from './EtlPipeline'
+export { KpiDashboard } from './KpiDashboard'
 export { ChurnCurve } from './ChurnCurve'
 export { VectorSpace } from './VectorSpace'
 export { ProgressArc } from './ProgressArc'

@@ -94,6 +94,8 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
             initial={!shouldReduceMotion ? { opacity: 0, y: 12 } : undefined}
             animate={inView ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.4, delay: i * 0.25, ease: [0.16, 1, 0.3, 1] }}
+            whileHover={!shouldReduceMotion ? { scale: 1.04 } : undefined}
+            style={{ transformOrigin: 'center', transformBox: 'fill-box' }}
           >
             {/* Card do nó */}
             <rect

@@ -12,6 +12,18 @@ dist
 dist-ssr
 *.local
 
+# Variáveis de ambiente (CV e afins) — NÃO comitar
+.env
+.env.*
+!.env.example
+
+# CV — os PDFs servidos em public/cv/ SÃO comitados (para o download funcionar no deploy).
+# Ignoramos apenas as cópias-fonte soltas em logo/.
+logo/*.pdf
+
+# Claude Code — config local da máquina (não comitar)
+.claude/settings.local.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

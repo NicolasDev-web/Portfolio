@@ -35,7 +35,9 @@ export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunn
           const barWidth = stage.pct * maxW
           return (
             <div key={stage.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-              <div
+              <motion.div
+                whileHover={!shouldReduceMotion ? { scale: 1.015 } : undefined}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 style={{
                   width: maxW,
                   height: barH,
@@ -43,6 +45,7 @@ export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunn
                   borderRadius: 'var(--radius-sm)',
                   overflow: 'hidden',
                   position: 'relative',
+                  transformOrigin: 'left center',
                 }}
               >
                 <motion.div
@@ -92,7 +95,7 @@ export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunn
                     {stage.value}
                   </span>
                 </div>
-              </div>
+              </motion.div>
               {/* Setas de porcentagem removidas — as barras já comunicam a proporção (Tufte) */}
             </div>
           )
@@ -125,7 +128,8 @@ export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunn
             key={kpi.label}
             initial={!shouldReduceMotion ? { opacity: 0, y: 8 } : undefined}
             animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-            transition={{ delay: shouldReduceMotion ? 0 : 0.6 + i * 0.1, duration: 0.3 }}
+            transition={{ delay: shouldReduceMotion ? 0 : 0.6 + i * 0.1, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            whileHover={!shouldReduceMotion ? { y: -2 } : undefined}
             style={{ textAlign: 'center' }}
           >
             <div style={{

@@ -27,6 +27,10 @@ jobs:
 
       - run: npm ci
       - run: npm run build
+        env:
+          # Links do CV definidos como variáveis de repositório (não comitados).
+          VITE_CV_URL_PT: ${{ vars.VITE_CV_URL_PT }}
+          VITE_CV_URL_EN: ${{ vars.VITE_CV_URL_EN }}
 
       - uses: actions/upload-pages-artifact@v3
         with:

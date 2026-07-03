@@ -7,7 +7,7 @@ export const identity = {
   location: { pt: 'Fortaleza, CE', en: 'Fortaleza, CE — Brazil' },
   phone: '+55 (85) 99659-5310',
   email: 'nicolasxavier445@gmail.com',
-  linkedin: 'https://linkedin.com/in/nicolas-santos',
+  linkedin: 'https://www.linkedin.com/in/nicolas-santos-986861304/',
   github: 'https://github.com/NicolasDev-web',
   headline: {
     pt: 'Analista de Dados · Business Intelligence · IA Aplicada',
@@ -102,7 +102,7 @@ export const experience = [
     },
     highlight: { value: '12', label: { pt: 'indicadores monitorados', en: 'KPIs tracked' } },
     tags: ['Excel Avançado', 'Google Sheets', 'Relatórios', 'KPIs', 'Processos'],
-    visual: null,
+    visual: 'KpiDashboard',
   },
 ] as const
 
@@ -117,7 +117,7 @@ export const projects = [
     },
     tags: ['Python', 'Pandas', 'Scikit-Learn', 'EDA', 'ML'],
     visual: 'ChurnCurve',
-    github: 'https://github.com/NicolasDev-web',
+    github: 'https://github.com/NicolasDev-web/ChurnPrediction',
   },
   {
     id: 'pulse',
@@ -130,7 +130,7 @@ export const projects = [
     },
     tags: ['Python', 'LangChain', 'ChromaDB', 'Ollama', 'RAG', 'Phi-3'],
     visual: 'ChatbotViz',
-    github: 'https://github.com/NicolasDev-web',
+    github: 'https://github.com/NicolasDev-web/P.U.L.S.E',
   },
   {
     id: 'unigym',
@@ -143,7 +143,7 @@ export const projects = [
     },
     tags: ['Full Stack', 'GenAI', 'Mobile', 'Chatbot'],
     visual: 'ProgressArc',
-    github: 'https://github.com/NicolasDev-web',
+    github: 'https://github.com/NicolasDev-web/Projeto_Unigym',
   },
 ] as const
 
@@ -157,7 +157,7 @@ export const achievements = [
       pt: 'Programa global exclusivo para estudantes de destaque em Ciência da Computação, Engenharia de Dados e IA. Acesso a plataformas de nível de produção e liderança de iniciativas e workshops no campus.',
       en: 'Exclusive global program for outstanding students in Computer Science, Data Engineering, and AI. Access to production-level platforms and leadership of campus initiatives and workshops.',
     },
-    tags: ['Lakehouse', 'Apache Spark', 'MLflow', 'Data Engineering'],
+    tags: ['Lakehouse', 'Delta Lake', 'Apache Spark', 'Unity Catalog', 'MLflow', 'Data Engineering'],
     visual: 'Lakehouse',
   },
 ] as const
@@ -169,15 +169,57 @@ export const skills = [
   },
   {
     category: { pt: 'Linguagens', en: 'Languages' },
-    items: ['SQL (PostgreSQL)', 'SQL Server', 'Python', 'Pandas', 'NumPy', 'Scikit-Learn', 'JavaScript', 'Java'],
+    items: ['SQL', 'Python', 'R', 'JavaScript', 'TypeScript', 'Java', 'Pandas', 'NumPy', 'Scikit-Learn'],
   },
   {
     category: { pt: 'ETL & Dados', en: 'ETL & Data' },
-    items: ['Pentaho PDI', 'Data Lake', 'Salesforce', 'Pipelines', 'Validação de Dados'],
+    items: ['Databricks', 'SQL Server', 'Pentaho PDI', 'Data Lake', 'Salesforce', 'Pipelines', 'Validação de Dados'],
   },
   {
     category: { pt: 'IA & Automação', en: 'AI & Automation' },
     items: ['GenAI', 'RAG', 'ChromaDB', 'LangChain', 'Propensão/ML', 'Claude Code', 'n8n', 'Ollama'],
+  },
+] as const
+
+export const certifications = [
+  {
+    id: 'ai-fluency',
+    name: 'AI Fluency: Framework & Foundations',
+    org: 'Anthropic',
+    logo: 'anthropic.svg',
+    date: { pt: 'Jun/2026', en: 'Jun 2026' },
+    credentialId: '4ttthy3rnesq',
+  },
+  {
+    id: 'databricks-fundamentals',
+    name: 'Databricks Fundamentals',
+    org: 'Databricks',
+    logo: 'databricks.svg',
+    date: { pt: 'Abr/2026', en: 'Apr 2026' },
+  },
+  {
+    id: 'claude-code-101',
+    name: 'Claude Code 101',
+    org: 'Anthropic',
+    logo: 'anthropic.svg',
+    date: { pt: 'Abr/2026', en: 'Apr 2026' },
+    credentialId: 'ybmbfpp32b9a',
+  },
+  {
+    id: 'fiocruz-sus',
+    name: 'Introdução à Análise de Dados para pesquisa no SUS',
+    org: 'FIOCRUZ',
+    logo: 'fiocruz.png',
+    date: { pt: 'Dez/2025', en: 'Dec 2025' },
+    credentialId: '$1$1563',
+  },
+  {
+    id: 'digital-college-fullstack',
+    name: 'Full Stack Developer Certificate',
+    org: 'Digital College Brasil',
+    logo: 'digital-college.png',
+    date: { pt: 'Ago/2024', en: 'Aug 2024' },
+    credentialId: '000000193',
   },
 ] as const
 

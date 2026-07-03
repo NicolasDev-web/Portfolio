@@ -3,8 +3,9 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { achievements } from '@/content/cv'
 import type { Lang } from '@/content/cv'
-import { Section, SectionTitle, Eyebrow, Card, Tag } from '@/components/ui'
+import { Section, SectionTitle, Eyebrow, Card, Tag, Parallax } from '@/components/ui'
 import { Lakehouse } from '@/components/visuals'
+import databricksLogo from '@/assets/databricks.png'
 
 
 export function Achievements() {
@@ -44,20 +45,32 @@ export function Achievements() {
               {/* Texto */}
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-4)' }}>
-                  <div style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 'var(--radius-sm)',
-                    backgroundColor: 'var(--signal-dim)',
-                    border: '1px solid var(--signal)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: 'var(--text-lg)',
-                  }}>
-                    ⚡
-                  </div>
+                  <motion.div
+                    initial={!shouldReduceMotion ? { opacity: 0, scale: 0.6, rotate: -12 } : undefined}
+                    animate={inView ? { opacity: 1, scale: 1, rotate: 0 } : undefined}
+                    transition={{ duration: 0.6, delay: 0.15, ease: [0.34, 1.56, 0.64, 1] }}
+                    whileHover={!shouldReduceMotion ? { scale: 1.08, rotate: 3 } : undefined}
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 'var(--radius-sm)',
+                      backgroundColor: 'var(--signal-dim)',
+                      border: '1px solid var(--signal)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      willChange: 'transform',
+                    }}
+                  >
+                    <img
+                      src={databricksLogo}
+                      alt="Databricks"
+                      width={26}
+                      height={26}
+                      style={{ display: 'block', objectFit: 'contain' }}
+                    />
+                  </motion.div>
                   <div>
                     <p style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--muted)', letterSpacing: 'var(--tracking-wide)', textTransform: 'uppercase' }}>
                       {item.org}
@@ -94,7 +107,9 @@ export function Achievements() {
 
               {/* Viz */}
               <div style={{ borderLeft: 'var(--border-base)', paddingLeft: 'var(--space-6)' }}>
-                <Lakehouse inView={inView} reducedMotion={!!shouldReduceMotion} />
+                <Parallax offset={40} direction="up">
+                  <Lakehouse inView={inView} reducedMotion={!!shouldReduceMotion} />
+                </Parallax>
               </div>
             </div>
           </Card>

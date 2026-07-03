@@ -6,6 +6,7 @@ import {
   Experience,
   Projects,
   Achievements,
+  Certifications,
   Skills,
   Education,
   Contact,
@@ -20,6 +21,7 @@ function App() {
         <Experience />
         <Projects />
         <Achievements />
+        <Certifications />
         <Skills />
         <Education />
         <Contact />

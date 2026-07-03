@@ -3,13 +3,14 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { experience } from '@/content/cv'
 import type { Lang } from '@/content/cv'
-import { Section, SectionTitle, Eyebrow, Card, Tag } from '@/components/ui'
-import { SalesFunnel, EtlPipeline } from '@/components/visuals'
+import { Section, SectionTitle, Eyebrow, Card, Tag, Parallax } from '@/components/ui'
+import { SalesFunnel, EtlPipeline, KpiDashboard } from '@/components/visuals'
 import { fadeUp, staggerContainer } from '@/lib/motion'
 
 const VISUAL_MAP: Record<string, React.ComponentType<{ inView: boolean; reducedMotion: boolean }>> = {
   SalesFunnel,
   EtlPipeline,
+  KpiDashboard,
 }
 
 export function Experience() {
@@ -71,6 +72,8 @@ function ExperienceCard({
       initial={!shouldReduceMotion ? { opacity: 0, y: 24 } : undefined}
       animate={inView ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: 0.5, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={!shouldReduceMotion ? { y: -3 } : undefined}
+      style={{ willChange: 'transform' }}
     >
       <Card as="article">
         <div style={{
@@ -150,7 +153,9 @@ function ExperienceCard({
           {/* Visualização */}
           {Visual && (
             <div style={{ borderLeft: 'var(--border-base)', paddingLeft: 'var(--space-6)' }}>
-              <Visual inView={inView} reducedMotion={shouldReduceMotion} />
+              <Parallax offset={34} direction={index % 2 === 0 ? 'up' : 'down'}>
+                <Visual inView={inView} reducedMotion={shouldReduceMotion} />
+              </Parallax>
             </div>
           )}
         </div>
