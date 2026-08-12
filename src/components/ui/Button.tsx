@@ -13,41 +13,47 @@ type ButtonAsButton = BaseProps & ButtonHTMLAttributes<HTMLButtonElement> & { hr
 type ButtonAsAnchor = BaseProps & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }
 type ButtonProps = ButtonAsButton | ButtonAsAnchor
 
+/* Sem acento cromático: a hierarquia entre variantes é preenchimento
+   sólido vs. hairline vs. nada. O primary é tinta cheia com texto creme. */
 const variantStyles: Record<ButtonVariant, React.CSSProperties> = {
   primary: {
-    backgroundColor: 'var(--signal)',
-    color: '#ffffff',
-    border: '1px solid var(--signal)',
+    backgroundColor: 'var(--text-primary)',
+    color: 'var(--bg-canvas)',
+    border: '1px solid var(--text-primary)',
   },
   secondary: {
     backgroundColor: 'transparent',
-    color: 'var(--ink)',
-    border: 'var(--border-base)',
+    color: 'var(--text-primary)',
+    border: '1px solid var(--border-hairline)',
   },
   ghost: {
     backgroundColor: 'transparent',
-    color: 'var(--signal)',
+    color: 'var(--text-primary)',
     border: '1px solid transparent',
   },
 }
 
 export function Button({ children, variant = 'primary', size = 'base', className = '', ...props }: ButtonProps) {
   const sizeStyles: React.CSSProperties = size === 'sm'
-    ? { padding: '6px 14px', fontSize: 'var(--text-sm)' }
-    : { padding: '10px 22px', fontSize: 'var(--text-base)' }
+    ? { padding: '0 18px', minHeight: 40, fontSize: 'var(--fs-body-sm)' }
+    : { padding: '0 26px', minHeight: 44, fontSize: 'var(--fs-body-sm)' } /* 44px = alvo mínimo */
 
   const sharedStyles: React.CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 'var(--space-2)',
-    fontFamily: 'var(--font-body)',
-    fontWeight: 'var(--weight-medium)',
+    fontFamily: 'var(--font-mono)',
+    fontSize: 'var(--fs-meta)',
+    letterSpacing: 'var(--ls-meta)',
+    textTransform: 'uppercase',
+    fontWeight: 500,
     lineHeight: 1,
-    borderRadius: 'var(--radius)',
+    borderRadius: 'var(--radius-full)', /* pill — a linguagem de forma do sistema */
     cursor: 'pointer',
-    transition: `opacity var(--duration-fast) var(--ease-out-expo),
-                 background-color var(--duration-fast) var(--ease-out-expo),
-                 transform var(--duration-fast) var(--ease-out-expo)`,
+    transition: `background-color var(--dur-ui) var(--ease-micro),
+                 color var(--dur-ui) var(--ease-micro),
+                 border-color var(--dur-ui) var(--ease-micro)`,
     textDecoration: 'none',
     ...variantStyles[variant],
     ...sizeStyles,

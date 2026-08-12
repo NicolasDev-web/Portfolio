@@ -7,3 +7,9 @@ export { Card } from './Card'
 export { Button } from './Button'
 export { Divider } from './Divider'
 export { Parallax } from './Parallax'
+
+/* Warm Editorial */
+export { Grain } from './Grain'
+export { Marquee } from './Marquee'
+export { MagneticButton } from './MagneticButton'
+export { VerticalLabel } from './VerticalLabel'

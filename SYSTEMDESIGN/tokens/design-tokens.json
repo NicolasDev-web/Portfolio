@@ -1,0 +1,218 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "$meta": {
+    "name": "Warm Editorial",
+    "version": "1.0.0",
+    "description": "White + beige editorial design system for a portfolio site. Achromatic by design: near-black ink is the only accent. Motion and 3D carry the energy that color would normally carry.",
+    "derivedFrom": [
+      "original-0f52c4fa2161f78c044b67602bd7e81f.mp4",
+      "original-bfbf5b03cdb1283caba6067f93a0e66f.mp4",
+      "original-ec7d1295f4963e66a6e0fbfb87bc35a0.mp4",
+      "original-488a71f61df55784e4dfbf8c6cb621de.webp"
+    ],
+    "stack": ["next", "react", "gsap", "@gsap/react", "lenis", "@react-three/fiber", "@react-three/drei", "motion"]
+  },
+
+  "color": {
+    "$type": "color",
+    "cream": {
+      "0":   { "$value": "#FFFFFF", "$description": "Elevated card surface. The floating card in ref-editorial." },
+      "50":  { "$value": "#FDFBF7", "$description": "Subtle raise above canvas." },
+      "100": { "$value": "#FDF5EE", "$description": "Alternating section band. Also text color on inverse sections." },
+      "200": { "$value": "#FDEFE4", "$description": "CANVAS DEFAULT. Extracted verbatim from the beige reference video." },
+      "300": { "$value": "#F4E3D5", "$description": "Hover / pressed fill on cream surfaces." },
+      "400": { "$value": "#E7D3C2", "$description": "Dividers and hairlines on cream." },
+      "500": { "$value": "#D3BAA5", "$description": "Disabled surface. Deepest cream before it reads as tan." }
+    },
+    "ink": {
+      "900": { "$value": "#181310", "$description": "Text primary AND the only accent. Extracted verbatim. Warm black, never #000." },
+      "800": { "$value": "#2A2320", "$description": "Inverse section canvas." },
+      "600": { "$value": "#3D3430", "$description": "Text secondary. Extracted verbatim." },
+      "400": { "$value": "#75675E", "$description": "Text muted. Tuned to clear 4.5:1 on cream-200 (4.83:1)." },
+      "300": { "$value": "#8E7F74", "$description": "NON-TEXT ONLY: icons, borders, decorative rules. 3.43:1 on cream-200." },
+      "200": { "$value": "#D5CBC2", "$description": "Decorative hairline. Never carries meaning." }
+    },
+    "alpha": {
+      "hairline":     { "$value": "rgba(24, 19, 16, 0.12)" },
+      "hairlineSoft": { "$value": "rgba(24, 19, 16, 0.06)" },
+      "scrim":        { "$value": "rgba(24, 19, 16, 0.45)" },
+      "onInverse":    { "$value": "rgba(253, 245, 238, 0.16)" }
+    },
+    "semantic": {
+      "bgCanvas":       { "$value": "{color.cream.200}" },
+      "bgElevated":     { "$value": "{color.cream.0}" },
+      "bgAlt":          { "$value": "{color.cream.100}" },
+      "bgInverse":      { "$value": "{color.ink.800}" },
+      "bgInverseDeep":  { "$value": "{color.ink.900}" },
+      "textPrimary":    { "$value": "{color.ink.900}" },
+      "textSecondary":  { "$value": "{color.ink.600}" },
+      "textMuted":      { "$value": "{color.ink.400}" },
+      "textOnInverse":  { "$value": "{color.cream.100}" },
+      "textOnInverseMuted": { "$value": "{color.cream.500}" },
+      "borderHairline": { "$value": "{color.alpha.hairline}" },
+      "borderStrong":   { "$value": "{color.ink.900}" },
+      "focusRing":      { "$value": "{color.ink.900}" },
+      "accent":         { "$value": "{color.ink.900}", "$description": "There is no chromatic accent. This alias exists so the agent has somewhere to point and cannot invent one." }
+    },
+    "$rejected": {
+      "$description": "Present in the source references, deliberately excluded. Never reintroduce these or any other chromatic hue — including for success/error/warning states, which are expressed with ink weight, iconography and copy instead.",
+      "amber":  "#F5A900",
+      "lime":   "#DAF85B",
+      "indigo": "#483F88"
+    }
+  },
+
+  "typography": {
+    "family": {
+      "display": { "$value": "'Bodoni Moda', 'Instrument Serif', Georgia, serif", "$description": "High-contrast Didone. Matches the 'less.' headline in ref-editorial. Paid upgrade path: PP Editorial New." },
+      "ui":      { "$value": "'Geist', 'Inter Tight', -apple-system, system-ui, sans-serif", "$description": "Neo-grotesk. Paid upgrade path: PP Neue Montreal." },
+      "mono":    { "$value": "'Geist Mono', ui-monospace, 'SF Mono', monospace", "$description": "Eyebrows and meta labels only." }
+    },
+    "scale": {
+      "displayHero": { "fontFamily": "display", "fontSize": "clamp(4rem, 18vw, 20rem)",   "lineHeight": "0.82", "letterSpacing": "-0.03em", "fontWeight": "500", "$description": "The off-canvas bleed word. One per page, maximum." },
+      "display1":    { "fontFamily": "display", "fontSize": "clamp(3rem, 9vw, 8rem)",     "lineHeight": "0.90", "letterSpacing": "-0.02em", "fontWeight": "500" },
+      "display2":    { "fontFamily": "display", "fontSize": "clamp(2.25rem, 6vw, 5rem)",  "lineHeight": "0.95", "letterSpacing": "-0.015em", "fontWeight": "500" },
+      "h1":          { "fontFamily": "ui",      "fontSize": "clamp(2rem, 4.5vw, 3.5rem)", "lineHeight": "1.05", "letterSpacing": "-0.02em", "fontWeight": "500" },
+      "h2":          { "fontFamily": "ui",      "fontSize": "clamp(1.5rem, 3vw, 2.25rem)","lineHeight": "1.15", "letterSpacing": "-0.015em", "fontWeight": "500" },
+      "h3":          { "fontFamily": "ui",      "fontSize": "clamp(1.25rem, 2vw, 1.5rem)","lineHeight": "1.25", "letterSpacing": "-0.01em", "fontWeight": "500" },
+      "h4":          { "fontFamily": "ui",      "fontSize": "1.125rem",                   "lineHeight": "1.35", "letterSpacing": "-0.005em", "fontWeight": "500" },
+      "bodyLg":      { "fontFamily": "ui",      "fontSize": "clamp(1rem, 1.4vw, 1.25rem)","lineHeight": "1.55", "letterSpacing": "0",       "fontWeight": "400" },
+      "body":        { "fontFamily": "ui",      "fontSize": "1rem",                       "lineHeight": "1.6",  "letterSpacing": "0",       "fontWeight": "400" },
+      "bodySm":      { "fontFamily": "ui",      "fontSize": "0.875rem",                   "lineHeight": "1.55", "letterSpacing": "0",       "fontWeight": "400" },
+      "caption":     { "fontFamily": "ui",      "fontSize": "0.8125rem",                  "lineHeight": "1.45", "letterSpacing": "0.01em",  "fontWeight": "400" },
+      "meta":        { "fontFamily": "mono",    "fontSize": "0.6875rem",                  "lineHeight": "1.2",  "letterSpacing": "0.14em",  "fontWeight": "400", "textTransform": "uppercase", "$description": "Eyebrow labels: PORTRAIT, ART DIRECTION, (87). Extracted from all four references." }
+    },
+    "measure": {
+      "narrow": { "$value": "38ch" },
+      "default": { "$value": "62ch" },
+      "wide":   { "$value": "78ch" }
+    }
+  },
+
+  "space": {
+    "$type": "dimension",
+    "base": { "$value": "4px" },
+    "1":  { "$value": "4px" },
+    "2":  { "$value": "8px" },
+    "3":  { "$value": "12px" },
+    "4":  { "$value": "16px" },
+    "6":  { "$value": "24px" },
+    "8":  { "$value": "32px" },
+    "12": { "$value": "48px" },
+    "16": { "$value": "64px" },
+    "24": { "$value": "96px" },
+    "32": { "$value": "128px" },
+    "48": { "$value": "192px" },
+    "sectionY": { "$value": "clamp(96px, 14vh, 192px)", "$description": "Vertical rhythm between major sections. Generous whitespace is load-bearing in this system." },
+    "gutter":   { "$value": "clamp(16px, 3vw, 40px)" }
+  },
+
+  "radius": {
+    "$type": "dimension",
+    "none":    { "$value": "0px",   "$description": "Editorial blocks, full-bleed images, inverse sections." },
+    "sm":      { "$value": "8px" },
+    "md":      { "$value": "12px", "$description": "Chips, inputs." },
+    "lg":      { "$value": "20px", "$description": "Cards. The floating card in ref-editorial." },
+    "xl":      { "$value": "32px" },
+    "full":    { "$value": "999px", "$description": "Pills and circular buttons." },
+    "stadium": { "$value": "50vh / 50%", "$description": "Fully-rounded rect. The 100K stat block in ref-dark-3d." }
+  },
+
+  "elevation": {
+    "$description": "Warm shadows only. A neutral-grey shadow instantly breaks the palette.",
+    "none":  { "$value": "none" },
+    "sm":    { "$value": "0 1px 2px rgba(24, 19, 16, 0.04)" },
+    "md":    { "$value": "0 8px 24px -6px rgba(24, 19, 16, 0.08), 0 1px 3px rgba(24, 19, 16, 0.04)" },
+    "card":  { "$value": "0 24px 60px -12px rgba(24, 19, 16, 0.14), 0 2px 6px rgba(24, 19, 16, 0.05)" },
+    "float": { "$value": "0 60px 120px -30px rgba(24, 19, 16, 0.22), 0 8px 24px -8px rgba(24, 19, 16, 0.08)", "$description": "The hero card floating off the canvas." }
+  },
+
+  "texture": {
+    "grain": {
+      "opacity":       { "$value": "0.04" },
+      "baseFrequency": { "$value": "0.8" },
+      "numOctaves":    { "$value": "4" },
+      "blendMode":     { "$value": "multiply" },
+      "$description": "MANDATORY full-viewport fixed overlay. This is what stops an achromatic palette from reading flat. Never ship a page without it."
+    }
+  },
+
+  "motion": {
+    "easing": {
+      "reveal": { "$value": "cubic-bezier(0.16, 1, 0.3, 1)",  "$description": "Primary. Fast out, long settle. Every entrance." },
+      "wipe":   { "$value": "cubic-bezier(0.76, 0, 0.24, 1)", "$description": "Symmetric and heavy. Curtains, page transitions, clip-path sweeps." },
+      "micro":  { "$value": "cubic-bezier(0.33, 1, 0.68, 1)", "$description": "Hovers, focus, small state changes." },
+      "exit":   { "$value": "cubic-bezier(0.7, 0, 0.84, 0)",  "$description": "Accelerating. Leaving the screen only." }
+    },
+    "spring": {
+      "cursor":   { "stiffness": 400, "damping": 32, "mass": 1, "$description": "Custom cursor follow. Near-instant." },
+      "magnetic": { "stiffness": 120, "damping": 20, "mass": 1, "$description": "Magnetic buttons, 3D mouse parallax." },
+      "soft":     { "stiffness": 70,  "damping": 22, "mass": 1.2, "$description": "Floating props, ambient drift." }
+    },
+    "duration": {
+      "micro":  { "$value": "180ms" },
+      "ui":     { "$value": "320ms" },
+      "reveal": { "$value": "800ms" },
+      "wipe":   { "$value": "1100ms" },
+      "page":   { "$value": "1400ms" }
+    },
+    "stagger": {
+      "char":     { "$value": "22ms" },
+      "line":     { "$value": "80ms" },
+      "gridItem": { "$value": "60ms" }
+    },
+    "budget": {
+      "recipesPerViewport": { "$value": 2, "$description": "HARD LIMIT. At most two motion recipes may be active in any one viewport-height of the page." }
+    }
+  },
+
+  "layout": {
+    "columns":   { "$value": 12 },
+    "maxWidth":  { "$value": "1440px" },
+    "maxWidthProse": { "$value": "720px" },
+    "breakpoint": {
+      "sm": { "$value": "640px" },
+      "md": { "$value": "768px" },
+      "lg": { "$value": "1024px" },
+      "xl": { "$value": "1280px" },
+      "2xl": { "$value": "1536px" }
+    }
+  },
+
+  "threeD": {
+    "material": {
+      "matteCream": { "color": "#FDEFE4", "roughness": 0.38, "metalness": 0.0, "clearcoat": 0.35, "clearcoatRoughness": 0.4 },
+      "matteInk":   { "color": "#2A2320", "roughness": 0.45, "metalness": 0.0, "clearcoat": 0.25 },
+      "chrome":     { "color": "#FFFFFF", "roughness": 0.05, "metalness": 1.0, "envMapIntensity": 1.4, "$description": "Exactly one chrome element per scene. It is the visual accent this palette otherwise lacks." },
+      "soft":       { "color": "#F4E3D5", "roughness": 0.85, "metalness": 0.0, "sheen": 0.6, "sheenColor": "#FFFFFF" }
+    },
+    "lighting": {
+      "environment": { "preset": "studio", "intensity": 0.8 },
+      "keyLight":    { "color": "#FFF3E6", "intensity": 2.2, "position": [4, 6, 4] },
+      "fillLight":   { "color": "#FDEFE4", "intensity": 0.6, "position": [-5, 2, -3] },
+      "contactShadow": { "opacity": 0.28, "blur": 2.4, "color": "#181310" }
+    },
+    "performance": {
+      "dpr": [1, 2],
+      "frameloopIdle": "demand",
+      "pauseOffscreen": true,
+      "maxInstances": 64,
+      "$description": "Every 3D scene must be lazy-loaded client-side with a static poster fallback that doubles as the reduced-motion and no-WebGL state."
+    }
+  },
+
+  "a11y": {
+    "focusRing": { "width": "2px", "offset": "3px", "color": "{color.ink.900}", "style": "solid" },
+    "minHitTarget": { "$value": "44px" },
+    "contrastPairs": [
+      { "fg": "ink-900",   "bg": "cream-200", "ratio": 16.36, "level": "AAA", "use": "body, headings" },
+      { "fg": "ink-900",   "bg": "cream-0",   "ratio": 18.43, "level": "AAA", "use": "body on cards" },
+      { "fg": "ink-600",   "bg": "cream-200", "ratio": 10.76, "level": "AAA", "use": "secondary text" },
+      { "fg": "ink-400",   "bg": "cream-200", "ratio": 4.83,  "level": "AA",  "use": "muted text, captions" },
+      { "fg": "ink-300",   "bg": "cream-200", "ratio": 3.43,  "level": "AA-large / non-text", "use": "ICONS AND BORDERS ONLY — never body text" },
+      { "fg": "ink-200",   "bg": "cream-200", "ratio": 1.42,  "level": "decorative", "use": "hairlines only, must never carry meaning" },
+      { "fg": "cream-100", "bg": "ink-800",   "ratio": 14.32, "level": "AAA", "use": "text on inverse sections" },
+      { "fg": "cream-500", "bg": "ink-800",   "ratio": 8.34,  "level": "AAA", "use": "muted text on inverse" }
+    ]
+  }
+}

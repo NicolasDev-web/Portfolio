@@ -109,7 +109,7 @@ export const experience = [
 export const projects = [
   {
     id: 'churn',
-    title: 'Análise Preditiva de Churn',
+    title: { pt: 'Análise Preditiva de Churn', en: 'Churn Prediction Analysis' },
     period: { pt: 'Jan/2026 — Atual', en: 'Jan 2026 — Present' },
     description: {
       pt: 'Modelo de ML para identificar clientes propensos ao cancelamento, com EDA avançada e pipeline de features.',
@@ -121,7 +121,7 @@ export const projects = [
   },
   {
     id: 'pulse',
-    title: 'P.U.L.S.E.',
+    title: { pt: 'P.U.L.S.E.', en: 'P.U.L.S.E.' },
     subtitle: { pt: 'RAG de Protocolos de Saúde', en: 'Health Protocol RAG' },
     period: { pt: 'Jan/2026 — Atual', en: 'Jan 2026 — Present' },
     description: {
@@ -134,7 +134,7 @@ export const projects = [
   },
   {
     id: 'unigym',
-    title: 'UniGym',
+    title: { pt: 'UniGym', en: 'UniGym' },
     subtitle: { pt: 'App Fitness com GenAI', en: 'Fitness App with GenAI' },
     period: { pt: '2024 — 2025', en: '2024 — 2025' },
     description: {

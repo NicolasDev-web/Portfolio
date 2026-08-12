@@ -1,133 +1,332 @@
 /* ============================================================
-   DESIGN TOKENS — fonte única de verdade visual
-   "Caderno de laboratório / instrumento de precisão"
+   WARM EDITORIAL v1.0.0 — fonte única de verdade visual
+   Branco + bege editorial. Acromático por design:
+   a tinta quente é o único acento.
+
+   Espelha SYSTEMDESIGN/tokens/tokens.css.
+   A seção 9 reaponta os nomes de token antigos para estas
+   rampas — é o que permite repintar os 28 componentes
+   (que estilizam via style={{}} inline) a partir deste arquivo.
    ============================================================ */
 
 :root {
-  /* CORES — paleta mínima de laboratório */
-  --ink:        #14181F;   /* texto principal: quase-preto azulado, não puro */
-  --paper:      #F4F5F2;   /* fundo: off-white frio com toque de verde-cinza */
-  --surface:    #FFFFFF;   /* cards e superfícies elevadas */
-  --surface-2:  #ECEEED;   /* superfície levemente rebaixada */
-  --grid:       #D8DAD6;   /* linhas do plano cartesiano */
-  --grid-faint: #E8EAE6;   /* grade secundária, 1px */
-  --muted:      #5C6470;   /* texto secundário, labels de eixo */
-  --muted-2:    #8C939E;   /* texto terciário, ticks */
-  --signal:     #2742E3;   /* sinal primário: plot lines, estados ativos, links */
-  --signal-dim: #2742E320; /* signal com 12% opacidade — áreas de hover/fill */
-  --value:      #DDA32B;   /* "valor vivo": KPIs em destaque (uso rarísssimo) */
-  --positive:   #2E9E6B;   /* dentro de viz: KPI positivo, uptrend */
-  --negative:   #C0392B;   /* dentro de viz: KPI negativo */
-  --border:     #D4D6D2;   /* bordas de card e divisores */
-  --focus-ring: #2742E380; /* anel de foco (acessibilidade) */
+  /* ---------------------------------------------------------
+     1. COR — rampa creme (viés quente; não existe cinza neutro)
+     --------------------------------------------------------- */
+  --cream-0:   #FFFFFF; /* superfície de card elevada */
+  --cream-50:  #FDFBF7;
+  --cream-100: #FDF5EE;
+  --cream-200: #FDEFE4; /* TELA PADRÃO — extraído da referência bege */
+  --cream-300: #F4E3D5;
+  --cream-400: #E7D3C2;
+  --cream-500: #D3BAA5;
 
-  /* TIPOGRAFIA */
-  --font-display: 'Hanken Grotesk', 'Geist', system-ui, sans-serif;
-  --font-body:    'Inter', 'Geist Sans', system-ui, sans-serif;
-  --font-mono:    'JetBrains Mono', 'Geist Mono', 'Fira Code', ui-monospace, monospace;
+  /* COR — rampa de tinta (preto quente; nunca #000) */
+  --ink-900: #181310; /* texto primário E o único acento — extraído */
+  --ink-800: #2A2320; /* tela das faixas inverse */
+  --ink-600: #3D3430; /* texto secundário — extraído */
+  --ink-400: #75675E; /* texto muted — 4.83:1 sobre cream-200 */
+  --ink-300: #8E7F74; /* SÓ NÃO-TEXTO — ícones, bordas. 3.43:1 */
+  --ink-200: #D5CBC2; /* hairline decorativo apenas */
 
-  /* ESCALA TIPOGRÁFICA — ratio 1.25 (Major Third) */
-  --text-xs:   0.64rem;   /* 10.2px — ticks de eixo */
-  --text-sm:   0.8rem;    /* 12.8px — labels, captions */
-  --text-base: 1rem;      /* 16px   — corpo */
-  --text-lg:   1.25rem;   /* 20px   — subtítulos */
-  --text-xl:   1.563rem;  /* 25px   — títulos de seção */
-  --text-2xl:  1.953rem;  /* 31.25px */
-  --text-3xl:  2.441rem;  /* 39px   — headline Hero */
-  --text-4xl:  3.052rem;  /* 48.8px — display grande */
+  /* COR — alpha */
+  --alpha-hairline:      rgba(24, 19, 16, 0.12);
+  --alpha-hairline-soft: rgba(24, 19, 16, 0.06);
+  --alpha-scrim:         rgba(24, 19, 16, 0.45);
+  --alpha-on-inverse:    rgba(253, 245, 238, 0.16);
 
-  /* PESOS */
-  --weight-regular: 400;
-  --weight-medium:  500;
-  --weight-semibold:600;
-  --weight-bold:    700;
+  /* COR — aliases semânticos (sempre preferir estes às rampas cruas) */
+  --bg-canvas:       var(--cream-200);
+  --bg-elevated:     var(--cream-0);
+  --bg-alt:          var(--cream-100);
+  --bg-inverse:      var(--ink-800);
+  --bg-inverse-deep: var(--ink-900);
 
-  /* TRACKING (letter-spacing) */
-  --tracking-tight:  -0.045em; /* display/headings grandes — tensão de instrumento */
-  --tracking-normal: -0.01em;  /* corpo */
-  --tracking-wide:   0.09em;   /* eyebrow/label — todo-caps, mais deliberado */
-  --tracking-mono:   0.02em;   /* valores KPI em mono */
+  --text-primary:          var(--ink-900);
+  --text-secondary:        var(--ink-600);
+  --text-muted:            var(--ink-400);
+  --text-on-inverse:       var(--cream-100);
+  --text-on-inverse-muted: var(--cream-500);
 
-  /* LINE-HEIGHT */
-  --leading-tight:  1.15;
-  --leading-snug:   1.35;
-  --leading-normal: 1.6;
-  --leading-loose:  1.8;
+  --border-hairline: var(--alpha-hairline);
+  --border-strong:   var(--ink-900);
 
-  /* ESPAÇAMENTO — base 4px */
-  --space-1:  0.25rem;   /* 4px */
-  --space-2:  0.5rem;    /* 8px */
-  --space-3:  0.75rem;   /* 12px */
-  --space-4:  1rem;      /* 16px */
-  --space-5:  1.25rem;   /* 20px */
-  --space-6:  1.5rem;    /* 24px */
-  --space-8:  2rem;      /* 32px */
-  --space-10: 2.5rem;    /* 40px */
-  --space-12: 3rem;      /* 48px */
-  --space-16: 4rem;      /* 64px */
-  --space-20: 5rem;      /* 80px */
-  --space-24: 6rem;      /* 96px */
-  --space-32: 8rem;      /* 128px */
+  /* NÃO existe acento cromático. Este alias existe para que nada invente um.
+     Rejeitados das referências: #F5A900 âmbar, #DAF85B lima, #483F88 índigo. */
+  --accent: var(--ink-900);
 
-  /* RAIOS */
-  --radius-sm:  6px;
-  --radius:     10px;    /* padrão — discreto, sem pills */
-  --radius-lg:  16px;
-  --radius-full:9999px;  /* somente badges circulares */
+  /* ---------------------------------------------------------
+     2. TIPOGRAFIA
+     --------------------------------------------------------- */
 
-  /* ELEVAÇÃO (box-shadow) */
-  --shadow-sm:  0 1px 2px rgba(20,24,31,0.06);
-  --shadow:     0 2px 8px rgba(20,24,31,0.08), 0 1px 2px rgba(20,24,31,0.04);
-  --shadow-lg:  0 8px 24px rgba(20,24,31,0.10), 0 2px 6px rgba(20,24,31,0.06);
+  /* Serif editorial — SÓ para hero words e display headings.
+     Nunca em h1–h4 de componente (ver global.css). */
+  --font-editorial: 'Bodoni Moda', 'Instrument Serif', Georgia, serif;
+  --font-ui:        'Geist', 'Inter Tight', -apple-system, system-ui, sans-serif;
+  --font-mono:      'Geist Mono', ui-monospace, 'SF Mono', monospace;
 
-  /* BORDAS */
+  /* Escala fluida */
+  --fs-display-hero: clamp(4rem, 18vw, 20rem);
+  --fs-display-1:    clamp(3rem, 9vw, 8rem);
+  --fs-display-2:    clamp(2.25rem, 6vw, 5rem);
+  --fs-h1:           clamp(2rem, 4.5vw, 3.5rem);
+  --fs-h2:           clamp(1.5rem, 3vw, 2.25rem);
+  --fs-h3:           clamp(1.25rem, 2vw, 1.5rem);
+  --fs-h4:           1.125rem;
+  --fs-body-lg:      clamp(1rem, 1.4vw, 1.25rem);
+  --fs-body:         1rem;
+  --fs-body-sm:      0.875rem;
+  --fs-caption:      0.8125rem;
+  --fs-meta:         0.6875rem;
+
+  /* Line heights */
+  --lh-display-hero: 0.82;
+  --lh-display-1:    0.90;
+  --lh-display-2:    0.95;
+  --lh-h1:           1.05;
+  --lh-h2:           1.15;
+  --lh-h3:           1.25;
+  --lh-h4:           1.35;
+  --lh-body-lg:      1.55;
+  --lh-body:         1.6;
+  --lh-caption:      1.45;
+  --lh-meta:         1.2;
+
+  /* Letter spacing */
+  --ls-display-hero: -0.03em;
+  --ls-display-1:    -0.02em;
+  --ls-display-2:    -0.015em;
+  --ls-h1:           -0.02em;
+  --ls-h2:           -0.015em;
+  --ls-h3:           -0.01em;
+  --ls-body:          0;
+  --ls-meta:          0.14em;
+
+  /* Medida */
+  --measure-narrow: 38ch;
+  --measure:        62ch;
+  --measure-wide:   78ch;
+
+  /* ---------------------------------------------------------
+     3. ESPAÇO — base 4px
+     --------------------------------------------------------- */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --space-48: 192px;
+
+  /* Ritmo vertical generoso — não é negociável. Comprimir isto
+     transforma o sistema em outro sistema. */
+  --space-section-y: clamp(96px, 14vh, 192px);
+  --gutter:          clamp(16px, 3vw, 40px);
+
+  /* ---------------------------------------------------------
+     4. RAIO
+     --------------------------------------------------------- */
+  --radius-none:    0px;
+  --radius-sm:      8px;
+  --radius-md:      12px;  /* chips, inputs */
+  --radius-lg:      20px;  /* cards */
+  --radius-xl:      32px;
+  --radius-full:    999px; /* pills, botões circulares */
+
+  /* ---------------------------------------------------------
+     5. ELEVAÇÃO — só sombras quentes.
+        rgba(0,0,0,α) lê frio sobre creme e destrói a paleta.
+     --------------------------------------------------------- */
+  --shadow-sm:    0 1px 2px rgba(24, 19, 16, 0.04);
+  --shadow-md:    0 8px 24px -6px rgba(24, 19, 16, 0.08), 0 1px 3px rgba(24, 19, 16, 0.04);
+  --shadow-card:  0 24px 60px -12px rgba(24, 19, 16, 0.14), 0 2px 6px rgba(24, 19, 16, 0.05);
+  --shadow-float: 0 60px 120px -30px rgba(24, 19, 16, 0.22), 0 8px 24px -8px rgba(24, 19, 16, 0.08);
+
+  /* ---------------------------------------------------------
+     6. MOTION
+     --------------------------------------------------------- */
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);  /* toda entrada */
+  --ease-wipe:   cubic-bezier(0.76, 0, 0.24, 1); /* cortinas, transições */
+  --ease-micro:  cubic-bezier(0.33, 1, 0.68, 1); /* hover, foco */
+  --ease-exit:   cubic-bezier(0.7, 0, 0.84, 0);  /* só saída de tela */
+
+  --dur-micro:  180ms;
+  --dur-ui:     320ms;
+  --dur-reveal: 800ms;
+  --dur-wipe:   1100ms;
+  --dur-page:   1400ms;
+
+  --stagger-char:      22ms;
+  --stagger-line:      80ms;
+  --stagger-grid-item: 60ms;
+
+  /* ---------------------------------------------------------
+     7. LAYOUT
+     --------------------------------------------------------- */
+  --layout-columns:   12;
+  --layout-max-width: 1440px;
+  --layout-max-prose: 720px;
+
+  --bp-sm:  640px;
+  --bp-md:  768px;
+  --bp-lg:  1024px;
+  --bp-xl:  1280px;
+  --bp-2xl: 1536px;
+
+  /* ---------------------------------------------------------
+     8. TEXTURA
+     --------------------------------------------------------- */
+  --grain-opacity: 0.04;
+
+  /* ---------------------------------------------------------
+     9. CAMADA DE COMPATIBILIDADE
+     Os nomes antigos ("caderno de laboratório") reapontados para
+     as rampas acima. É isto que repinta os ~282 usos de var(--token)
+     espalhados pelos objetos style={{}} inline sem tocá-los.
+
+     Regra: código NOVO usa os tokens semânticos da seção 1.
+     Estes aliases existem para o código que já está escrito.
+     --------------------------------------------------------- */
+
+  /* Superfícies */
+  --ink:        var(--ink-900);
+  --paper:      var(--cream-200);
+  --surface:    var(--cream-0);
+  --surface-2:  var(--cream-100);
+  --border:     var(--alpha-hairline);
   --border-width: 1px;
   --border-style: solid;
   --border-base:  var(--border-width) var(--border-style) var(--border);
 
-  /* TRANSIÇÕES */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-expo:  cubic-bezier(0.7, 0, 0.84, 0);
+  /* Texto */
+  --muted:   var(--ink-600);
+  --muted-2: var(--ink-400);
+
+  /* Acentos — eram azul/âmbar/verde/vermelho. Agora todos tinta.
+     A diferenciação passa a ser peso, traço, forma e textura. */
+  --signal:     var(--ink-900);
+  --signal-dim: rgba(24, 19, 16, 0.10);
+  --value:      var(--ink-600);
+  --positive:   var(--ink-900);
+  --negative:   var(--ink-400);
+
+  /* Grade cartesiana (viz) — o fundo global saiu, mas os eixos
+     dentro dos SVGs continuam usando estes nomes. */
+  --grid:       var(--ink-200);
+  --grid-faint: var(--alpha-hairline-soft);
+
+  --focus-ring: var(--ink-900);
+
+  /* Fontes — ATENÇÃO: --font-display continua sendo o GROTESK.
+     global.css aplica --font-display a todo h1–h6; apontá-lo para
+     Bodoni colocaria serif em cada título de card, exatamente o que
+     o sistema proíbe. A serif entra via --font-editorial, deliberadamente. */
+  --font-display: var(--font-ui);
+  --font-body:    var(--font-ui);
+
+  /* Escala tipográfica antiga → nova */
+  --text-xs:   var(--fs-meta);
+  --text-sm:   var(--fs-caption);
+  --text-base: var(--fs-body);
+  --text-lg:   var(--fs-body-lg);
+  --text-xl:   var(--fs-h3);
+  --text-2xl:  var(--fs-h2);
+  --text-3xl:  var(--fs-h1);
+  --text-4xl:  var(--fs-display-2);
+
+  /* Pesos — Bodoni e Geist ambos partem de 400 */
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  /* Tracking / leading antigos */
+  --tracking-tight:  var(--ls-h1);
+  --tracking-normal: var(--ls-body);
+  --tracking-wide:   var(--ls-meta);
+  --tracking-mono:   0.02em;
+
+  --leading-tight:  var(--lh-h1);
+  --leading-snug:   var(--lh-h3);
+  --leading-normal: var(--lh-body);
+  --leading-loose:  var(--lh-body-lg);
+
+  /* Raio antigo */
+  --radius: var(--radius-md);
+
+  /* Sombra antiga */
+  --shadow:    var(--shadow-md);
+  --shadow-lg: var(--shadow-card);
+
+  /* Easing / duração antigos (as curvas já coincidiam) */
+  --ease-out-expo: var(--ease-reveal);
+  --ease-in-expo:  var(--ease-exit);
   --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
-  --duration-fast: 150ms;
-  --duration-base: 250ms;
-  --duration-slow: 400ms;
+  --duration-fast: var(--dur-micro);
+  --duration-base: var(--dur-ui);
+  --duration-slow: var(--dur-reveal);
 
-  /* LAYOUT */
-  --container-max:  1140px;
-  --container-pad:  clamp(1rem, 5vw, 3rem);
-  --section-gap:    clamp(5rem, 10vw, 8rem);
+  /* Layout antigo */
+  --container-max: var(--layout-max-width);
+  --container-pad: var(--gutter);
+  --section-gap:   var(--space-section-y);
 
-  /* Z-INDEX */
+  /* Z-index */
   --z-base:    0;
   --z-raised:  10;
   --z-overlay: 100;
   --z-nav:     200;
   --z-modal:   300;
+  --z-grain:   9999;
 
-  /* GRADE CARTESIANA */
-  --grid-cell: 40px;         /* tamanho da célula do paper grid */
-  --grid-dot:  1.5px;        /* espessura das linhas */
-
-  /* HERO FLUID */
-  --font-size-fluid-hero: clamp(1.75rem, 3vw, var(--text-3xl));
+  --font-size-fluid-hero: var(--fs-h1);
 }
 
-/* Dark mode — apenas ajuste de luminosidade, mantém a identidade */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink:        #E8EAE6;
-    --paper:      #0E1116;
-    --surface:    #181C22;
-    --surface-2:  #12161B;
-    --grid:       #252A32;
-    --grid-faint: #1C2028;
-    --muted:      #8C939E;
-    --muted-2:    #5C6470;
-    --border:     #252A32;
-    --signal:     #4B6BFF;
-    --signal-dim: #4B6BFF18;
-    --value:      #E8B84B;
-    --positive:   #3DBE82;
-  }
+/* ============================================================
+   FAIXAS INVERSE — a quebra de ritmo.
+   Vira os aliases semânticos E os de compatibilidade, para que
+   todo componente filho se adapte sem saber que está no escuro.
+   Nunca recolorir filhos manualmente dentro de .inverse.
+   ============================================================ */
+
+.inverse,
+[data-theme='inverse'] {
+  --bg-canvas:       var(--ink-800);
+  --bg-elevated:     var(--ink-900);
+  --bg-alt:          var(--ink-900);
+  --text-primary:    var(--cream-100);
+  --text-secondary:  var(--cream-400);
+  --text-muted:      var(--cream-500);
+  --border-hairline: var(--alpha-on-inverse);
+  --border-strong:   var(--cream-100);
+
+  /* Aliases de compatibilidade seguem junto */
+  --ink:       var(--cream-100);
+  --paper:     var(--ink-800);
+  --surface:   var(--ink-900);
+  --surface-2: var(--ink-900);
+  --border:    var(--alpha-on-inverse);
+  --muted:     var(--cream-400);
+  --muted-2:   var(--cream-500);
+
+  --signal:     var(--cream-100);
+  --signal-dim: rgba(253, 245, 238, 0.12);
+  --value:      var(--cream-400);
+  --positive:   var(--cream-100);
+  --negative:   var(--cream-500);
+
+  --grid:       var(--alpha-on-inverse);
+  --grid-faint: rgba(253, 245, 238, 0.06);
+  --focus-ring: var(--cream-100);
+  --accent:     var(--cream-100);
+
+  background: var(--bg-canvas);
+  color: var(--text-primary);
 }

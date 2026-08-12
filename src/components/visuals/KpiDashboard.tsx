@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 
 interface KpiDashboardProps {
@@ -8,13 +9,42 @@ interface KpiDashboardProps {
 /* Easing padrão do sistema (mesma dos demais visuais) */
 const EASE = [0.16, 1, 0.3, 1] as const
 
-/* Categorias operacionais monitoradas — cor por família de indicador */
+/* Categorias operacionais monitoradas.
+   Sem matiz, a família de indicador é codificada por PESO DE TINTA
+   + PADRÃO DE TRAÇO na régua lateral e na sparkline:
+     custo → tinta cheia, traço sólido
+     prod  → tinta cheia, traço tracejado
+     sla   → tinta secundária, traço pontilhado
+   Ambos os canais sobrevivem à impressão em escala de cinza. */
 type Cat = 'custo' | 'prod' | 'sla'
-const CAT_COLOR: Record<Cat, string> = {
-  custo: 'var(--signal)',
-  prod: 'var(--positive)',
-  sla: 'var(--signal)',
+
+interface CatStyle {
+  ink: string
+  /** strokeDasharray da sparkline; undefined = sólido */
+  dash?: string
+  /** régua lateral do tile (gradiente vertical = traço no eixo Y) */
+  rule: string
 }
+
+const CAT_STYLE: Record<Cat, CatStyle> = {
+  custo: {
+    ink: 'var(--signal)',
+    rule: 'var(--signal)',
+  },
+  prod: {
+    ink: 'var(--signal)',
+    dash: '5 3',
+    rule: 'repeating-linear-gradient(to bottom, var(--signal) 0 6px, transparent 6px 10px)',
+  },
+  sla: {
+    ink: 'var(--value)',
+    dash: '1.5 3',
+    rule: 'repeating-linear-gradient(to bottom, var(--value) 0 2px, transparent 2px 5px)',
+  },
+}
+
+/* Glifo de direção — substitui o que antes era verde/vermelho */
+const TREND_GLYPH: Record<'up' | 'down', string> = { up: '▲', down: '▼' }
 
 /* 12 indicadores operacionais — "12 indicadores monitorados" (custo · produtividade · SLA) */
 interface Kpi {
@@ -41,11 +71,16 @@ const KPIS: Kpi[] = [
   { label: 'NPS OP.', value: '72',    cat: 'sla',   trend: 'up' },
 ]
 
-/* Sparkline em SVG — desenho via pathLength (transform-safe) */
-function Sparkline({ points, color, animate, delay }: {
-  points: number[]; color: string; animate: boolean; delay: number
+/* Sparkline em SVG.
+   O desenho progressivo vem de um clip que varre da esquerda para a
+   direita — e NÃO de pathLength, porque framer-motion implementa
+   pathLength escrevendo strokeDasharray, o que apagaria o padrão de
+   traço que agora carrega a categoria. */
+function Sparkline({ points, color, dash, animate, delay }: {
+  points: number[]; color: string; dash?: string; animate: boolean; delay: number
 }) {
   const w = 46, h = 14
+  const clipId = `spark-${useId().replace(/:/g, '')}`
   const d = points
     .map((p, i) => {
       const x = (i / (points.length - 1)) * w
@@ -55,16 +90,29 @@ function Sparkline({ points, color, animate, delay }: {
     .join(' ')
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ display: 'block' }} aria-hidden="true">
-      <motion.polyline
+      <defs>
+        <clipPath id={clipId}>
+          <motion.rect
+            x={-1}
+            y={-2}
+            height={h + 4}
+            initial={animate ? { width: 0 } : undefined}
+            animate={animate ? { width: w + 2 } : undefined}
+            width={animate ? undefined : w + 2}
+            transition={{ duration: 0.8, delay, ease: EASE }}
+          />
+        </clipPath>
+      </defs>
+      <polyline
         points={d}
         fill="none"
         stroke={color}
         strokeWidth={1.5}
-        strokeLinecap="round"
+        strokeDasharray={dash}
+        strokeLinecap={dash ? 'butt' : 'round'}
         strokeLinejoin="round"
-        initial={animate ? { pathLength: 0, opacity: 0 } : undefined}
-        animate={animate ? { pathLength: 1, opacity: 0.9 } : undefined}
-        transition={{ duration: 0.8, delay, ease: EASE }}
+        opacity={0.9}
+        clipPath={`url(#${clipId})`}
       />
     </svg>
   )
@@ -118,7 +166,10 @@ export function KpiDashboard({ reducedMotion = false, inView = false }: KpiDashb
         gap: 'var(--space-2)',
       }}>
         {KPIS.map((kpi, i) => {
-          const color = CAT_COLOR[kpi.cat]
+          const cat = CAT_STYLE[kpi.cat]
+          /* O glifo só entra quando o próprio valor já não traz a seta
+             (↑14%, ↓9%) — evita duplicar a direção. */
+          const showGlyph = !!kpi.trend && !/^[↑↓]/.test(kpi.value)
           return (
             <motion.div
               key={kpi.label}
@@ -143,7 +194,8 @@ export function KpiDashboard({ reducedMotion = false, inView = false }: KpiDashb
                 overflow: 'hidden',
               }}
             >
-              {/* Faixa de categoria na borda esquerda */}
+              {/* Faixa de categoria na borda esquerda — o PADRÃO do traço
+                  (sólido / tracejado / pontilhado) é a categoria. */}
               <span style={{
                 position: 'absolute',
                 left: 0,
@@ -151,8 +203,8 @@ export function KpiDashboard({ reducedMotion = false, inView = false }: KpiDashb
                 bottom: 6,
                 width: 2,
                 borderRadius: 2,
-                backgroundColor: color,
-                opacity: 0.7,
+                background: cat.rule,
+                opacity: 0.85,
               }} />
               <span style={{
                 fontFamily: 'var(--font-mono)',
@@ -164,20 +216,37 @@ export function KpiDashboard({ reducedMotion = false, inView = false }: KpiDashb
                 {kpi.label}
               </span>
               <span style={{
+                display: 'inline-flex',
+                alignItems: 'baseline',
+                gap: 4,
                 fontFamily: 'var(--font-mono)',
                 fontSize: 'var(--text-sm)',
                 fontWeight: 'var(--weight-bold)',
-                color: kpi.trend === 'down' || kpi.trend === 'up' ? 'var(--positive)' : 'var(--signal)',
+                color: 'var(--ink)',
                 letterSpacing: 'var(--tracking-mono)',
                 lineHeight: 1.1,
               }}>
                 {kpi.value}
+                {showGlyph && (
+                  <span
+                    aria-hidden
+                    style={{
+                      fontSize: '0.6em',
+                      fontWeight: 'var(--weight-regular)',
+                      color: 'var(--muted)',
+                      lineHeight: 1,
+                    }}
+                  >
+                    {TREND_GLYPH[kpi.trend!]}
+                  </span>
+                )}
               </span>
               {kpi.spark && (
                 <div style={{ marginTop: 2 }}>
                   <Sparkline
                     points={kpi.spark}
-                    color={color}
+                    color={cat.ink}
+                    dash={cat.dash}
                     animate={inView && !shouldReduceMotion}
                     delay={0.5 + i * 0.04}
                   />

@@ -1,0 +1,399 @@
+/* ==========================================================================
+   Warm Editorial — Design Tokens v1.0.0
+   White + beige editorial system. Achromatic by design.
+   Mirror of tokens/design-tokens.json — keep the two in sync.
+   ========================================================================== */
+
+:root {
+  /* ---------------------------------------------------------------------
+     COLOR — cream ramp (warm-biased; there is no neutral grey in this system)
+     --------------------------------------------------------------------- */
+  --cream-0:   #FFFFFF; /* elevated card surface */
+  --cream-50:  #FDFBF7;
+  --cream-100: #FDF5EE;
+  --cream-200: #FDEFE4; /* CANVAS DEFAULT — extracted from the beige reference */
+  --cream-300: #F4E3D5;
+  --cream-400: #E7D3C2;
+  --cream-500: #D3BAA5;
+
+  /* COLOR — ink ramp (warm black; never #000) */
+  --ink-900: #181310; /* text primary AND the only accent — extracted */
+  --ink-800: #2A2320; /* inverse section canvas */
+  --ink-600: #3D3430; /* text secondary — extracted */
+  --ink-400: #75675E; /* text muted — 4.83:1 on cream-200 */
+  --ink-300: #8E7F74; /* NON-TEXT ONLY — icons, borders. 3.43:1 */
+  --ink-200: #D5CBC2; /* decorative hairline only */
+
+  /* COLOR — alpha */
+  --alpha-hairline:      rgba(24, 19, 16, 0.12);
+  --alpha-hairline-soft: rgba(24, 19, 16, 0.06);
+  --alpha-scrim:         rgba(24, 19, 16, 0.45);
+  --alpha-on-inverse:    rgba(253, 245, 238, 0.16);
+
+  /* COLOR — semantic aliases (always prefer these over the raw ramps) */
+  --bg-canvas:        var(--cream-200);
+  --bg-elevated:      var(--cream-0);
+  --bg-alt:           var(--cream-100);
+  --bg-inverse:       var(--ink-800);
+  --bg-inverse-deep:  var(--ink-900);
+
+  --text-primary:     var(--ink-900);
+  --text-secondary:   var(--ink-600);
+  --text-muted:       var(--ink-400);
+  --text-on-inverse:  var(--cream-100);
+  --text-on-inverse-muted: var(--cream-500);
+
+  --border-hairline:  var(--alpha-hairline);
+  --border-strong:    var(--ink-900);
+  --focus-ring:       var(--ink-900);
+
+  /* There is NO chromatic accent. This alias exists so nothing invents one.
+     Rejected from the references: #F5A900 amber, #DAF85B lime, #483F88 indigo. */
+  --accent: var(--ink-900);
+
+  /* ---------------------------------------------------------------------
+     TYPOGRAPHY
+     --------------------------------------------------------------------- */
+  --font-display: 'Bodoni Moda', 'Instrument Serif', Georgia, serif;
+  --font-ui:      'Geist', 'Inter Tight', -apple-system, system-ui, sans-serif;
+  --font-mono:    'Geist Mono', ui-monospace, 'SF Mono', monospace;
+
+  /* Fluid sizes */
+  --fs-display-hero: clamp(4rem, 18vw, 20rem);
+  --fs-display-1:    clamp(3rem, 9vw, 8rem);
+  --fs-display-2:    clamp(2.25rem, 6vw, 5rem);
+  --fs-h1:           clamp(2rem, 4.5vw, 3.5rem);
+  --fs-h2:           clamp(1.5rem, 3vw, 2.25rem);
+  --fs-h3:           clamp(1.25rem, 2vw, 1.5rem);
+  --fs-h4:           1.125rem;
+  --fs-body-lg:      clamp(1rem, 1.4vw, 1.25rem);
+  --fs-body:         1rem;
+  --fs-body-sm:      0.875rem;
+  --fs-caption:      0.8125rem;
+  --fs-meta:         0.6875rem;
+
+  /* Line heights */
+  --lh-display-hero: 0.82;
+  --lh-display-1:    0.90;
+  --lh-display-2:    0.95;
+  --lh-h1:           1.05;
+  --lh-h2:           1.15;
+  --lh-h3:           1.25;
+  --lh-h4:           1.35;
+  --lh-body-lg:      1.55;
+  --lh-body:         1.6;
+  --lh-caption:      1.45;
+  --lh-meta:         1.2;
+
+  /* Letter spacing */
+  --ls-display-hero: -0.03em;
+  --ls-display-1:    -0.02em;
+  --ls-display-2:    -0.015em;
+  --ls-h1:           -0.02em;
+  --ls-h2:           -0.015em;
+  --ls-h3:           -0.01em;
+  --ls-body:          0;
+  --ls-meta:          0.14em;
+
+  /* Measure */
+  --measure-narrow:  38ch;
+  --measure:         62ch;
+  --measure-wide:    78ch;
+
+  /* ---------------------------------------------------------------------
+     SPACE — 4px base
+     --------------------------------------------------------------------- */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --space-48: 192px;
+
+  --space-section-y: clamp(96px, 14vh, 192px);
+  --gutter:          clamp(16px, 3vw, 40px);
+
+  /* ---------------------------------------------------------------------
+     RADIUS
+     --------------------------------------------------------------------- */
+  --radius-none:    0px;
+  --radius-sm:      8px;
+  --radius-md:      12px;  /* chips, inputs */
+  --radius-lg:      20px;  /* cards */
+  --radius-xl:      32px;
+  --radius-full:    999px; /* pills, circular buttons */
+  --radius-stadium: 50vh / 50%;
+
+  /* ---------------------------------------------------------------------
+     ELEVATION — warm shadows only. Grey shadows break the palette.
+     --------------------------------------------------------------------- */
+  --shadow-sm:    0 1px 2px rgba(24, 19, 16, 0.04);
+  --shadow-md:    0 8px 24px -6px rgba(24, 19, 16, 0.08), 0 1px 3px rgba(24, 19, 16, 0.04);
+  --shadow-card:  0 24px 60px -12px rgba(24, 19, 16, 0.14), 0 2px 6px rgba(24, 19, 16, 0.05);
+  --shadow-float: 0 60px 120px -30px rgba(24, 19, 16, 0.22), 0 8px 24px -8px rgba(24, 19, 16, 0.08);
+
+  /* ---------------------------------------------------------------------
+     MOTION
+     --------------------------------------------------------------------- */
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-wipe:   cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-micro:  cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-exit:   cubic-bezier(0.7, 0, 0.84, 0);
+
+  --dur-micro:  180ms;
+  --dur-ui:     320ms;
+  --dur-reveal: 800ms;
+  --dur-wipe:   1100ms;
+  --dur-page:   1400ms;
+
+  --stagger-char:      22ms;
+  --stagger-line:      80ms;
+  --stagger-grid-item: 60ms;
+
+  /* ---------------------------------------------------------------------
+     LAYOUT
+     --------------------------------------------------------------------- */
+  --layout-columns:    12;
+  --layout-max-width:  1440px;
+  --layout-max-prose:  720px;
+
+  --bp-sm:  640px;
+  --bp-md:  768px;
+  --bp-lg:  1024px;
+  --bp-xl:  1280px;
+  --bp-2xl: 1536px;
+
+  /* ---------------------------------------------------------------------
+     TEXTURE
+     --------------------------------------------------------------------- */
+  --grain-opacity: 0.04;
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+
+html {
+  background: var(--bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+/* Inverse sections — the rhythm break. Flip the semantic aliases and every
+   child component adapts without knowing it is on a dark background. */
+.inverse,
+[data-theme='inverse'] {
+  --bg-canvas:       var(--ink-800);
+  --bg-elevated:     var(--ink-900);
+  --bg-alt:          var(--ink-900);
+  --text-primary:    var(--cream-100);
+  --text-secondary:  var(--cream-400);
+  --text-muted:      var(--cream-500);
+  --border-hairline: var(--alpha-on-inverse);
+  --border-strong:   var(--cream-100);
+  --focus-ring:      var(--cream-100);
+
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   GRAIN OVERLAY — MANDATORY
+   Without this the achromatic palette reads flat and digital. Mount once at
+   the app root. Pair with the <svg> filter defined in SYSTEM-DESIGN.md.
+   ========================================================================== */
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: multiply;
+  filter: url(#grain-filter);
+  /* Fallback if the SVG filter is unavailable */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.inverse .grain,
+[data-theme='inverse'] .grain {
+  mix-blend-mode: screen;
+  opacity: 0.05;
+}
+
+/* ==========================================================================
+   TYPE UTILITIES
+   ========================================================================== */
+
+.t-display-hero {
+  font-family: var(--font-display);
+  font-size: var(--fs-display-hero);
+  line-height: var(--lh-display-hero);
+  letter-spacing: var(--ls-display-hero);
+  font-weight: 500;
+}
+
+.t-display-1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-display-1);
+  line-height: var(--lh-display-1);
+  letter-spacing: var(--ls-display-1);
+  font-weight: 500;
+}
+
+.t-display-2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-display-2);
+  line-height: var(--lh-display-2);
+  letter-spacing: var(--ls-display-2);
+  font-weight: 500;
+}
+
+.t-h1 { font-family: var(--font-ui); font-size: var(--fs-h1); line-height: var(--lh-h1); letter-spacing: var(--ls-h1); font-weight: 500; }
+.t-h2 { font-family: var(--font-ui); font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); font-weight: 500; }
+.t-h3 { font-family: var(--font-ui); font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); font-weight: 500; }
+.t-h4 { font-family: var(--font-ui); font-size: var(--fs-h4); line-height: var(--lh-h4); font-weight: 500; }
+
+.t-body-lg { font-size: var(--fs-body-lg); line-height: var(--lh-body-lg); max-width: var(--measure); }
+.t-body    { font-size: var(--fs-body);    line-height: var(--lh-body);    max-width: var(--measure); }
+.t-body-sm { font-size: var(--fs-body-sm); line-height: var(--lh-body-lg); }
+.t-caption { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); }
+
+/* The eyebrow. Appears in all four references. */
+.t-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+  letter-spacing: var(--ls-meta);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   SIGNATURE LAYOUT DEVICES
+   ========================================================================== */
+
+/* Floating card on tinted canvas — ref-editorial */
+.surface-float {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+}
+
+/* Vertical rotated label — ref-editorial, "Categories +" */
+.label-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body-sm);
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Pill / chip tag — ref-dark-3d, "VISUAL IDENTITY" */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--ls-meta);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: color var(--dur-micro) var(--ease-micro),
+              border-color var(--dur-micro) var(--ease-micro),
+              background-color var(--dur-micro) var(--ease-micro);
+}
+
+.chip:hover {
+  color: var(--bg-canvas);
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+/* Circular magnetic button — ref-editorial "Slide", ref-dark-3d "VIEW CASE" */
+.btn-circle {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-full);
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: var(--fs-body-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+  will-change: transform;
+  transition: background-color var(--dur-ui) var(--ease-micro),
+              color var(--dur-ui) var(--ease-micro),
+              border-color var(--dur-ui) var(--ease-micro);
+}
+
+.btn-circle:hover {
+  background: var(--text-primary);
+  color: var(--bg-canvas);
+  border-color: var(--text-primary);
+}
+
+/* Line mask reveal — the base state. Animate the inner span to translateY(0). */
+.reveal-line { overflow: hidden; display: block; }
+.reveal-line > * {
+  display: block;
+  transform: translateY(110%);
+  will-change: transform;
+}
+
+/* Image reveal wrapper — ref-kinetic-type */
+.reveal-image { overflow: hidden; clip-path: inset(100% 0 0 0); }
+.reveal-image > img { transform: scale(1.15); will-change: transform; }
+
+/* ==========================================================================
+   FOCUS
+   ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* ==========================================================================
+   REDUCED MOTION — every recipe must have a branch here
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Reveals resolve to their end state rather than never appearing. */
+  .reveal-line > * { transform: none; }
+  .reveal-image { clip-path: none; }
+  .reveal-image > img { transform: none; }
+
+  /* Grain is static texture, not motion — it stays. */
+}

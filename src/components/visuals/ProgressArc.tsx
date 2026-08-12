@@ -32,12 +32,19 @@ export function ProgressArc({ reducedMotion = false, inView = false }: ProgressA
   return (
     <div style={{ padding: 'var(--space-4)' }}>
       <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-label="Curva de progressão UniGym">
-        {/* Área de fundo — opacity 0.05 (Tufte: background fill raramente adiciona informação) */}
+        <defs>
+          {/* Hachura 45° no lugar do preenchimento tingido — textura, não matiz */}
+          <pattern id="progress-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--grid)" strokeWidth="1.4" />
+          </pattern>
+        </defs>
+
+        {/* Área de fundo (Tufte: background fill raramente adiciona informação) */}
         <motion.path
           d={`${path} L ${xScale(lastPt.week)},${svgH - pad} L ${xScale(1)},${svgH - pad} Z`}
-          fill="var(--signal)"
+          fill="url(#progress-hatch)"
           initial={!shouldReduceMotion ? { opacity: 0 } : undefined}
-          animate={inView ? { opacity: 0.05 } : undefined}
+          animate={inView ? { opacity: 0.55 } : undefined}
           transition={{ duration: 0.8, delay: 0.6 }}
         />
 
@@ -66,30 +73,36 @@ export function ProgressArc({ reducedMotion = false, inView = false }: ProgressA
           transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
         />
 
-        {/* Pontos de dado */}
-        {DATA_POINTS.map((pt, i) => (
+        {/* Pontos de dado — círculos vazados, para que o ponto terminal
+            cheio + anel se destaque por FORMA e não por matiz */}
+        {DATA_POINTS.slice(0, -1).map((pt, i) => (
           <motion.circle
             key={i}
             cx={xScale(pt.week)}
             cy={yScale(pt.strength)}
             r={3}
-            fill="var(--signal)"
+            fill="var(--paper)"
+            stroke="var(--signal)"
+            strokeWidth={1.4}
             initial={!shouldReduceMotion ? { opacity: 0, r: 0 } : undefined}
-            animate={inView ? { opacity: 0.8, r: 3 } : undefined}
+            animate={inView ? { opacity: 0.85, r: 3 } : undefined}
             transition={{ duration: 0.3, delay: shouldReduceMotion ? 0 : 1.0 + i * 0.04 }}
           />
         ))}
 
-        {/* Ponto final destacado */}
-        <motion.circle
-          cx={xScale(lastPt.week)}
-          cy={yScale(lastPt.strength)}
-          r={6}
-          fill="var(--signal)"
+        {/* Ponto final destacado — cheio, com anel externo */}
+        <motion.g
           initial={!shouldReduceMotion ? { opacity: 0, scale: 0 } : undefined}
           animate={inView ? { opacity: 1, scale: 1 } : undefined}
           transition={{ duration: 0.4, delay: 1.6, ease: [0.34, 1.56, 0.64, 1] }}
-        />
+          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        >
+          <circle cx={xScale(lastPt.week)} cy={yScale(lastPt.strength)} r={5} fill="var(--signal)" />
+          <circle
+            cx={xScale(lastPt.week)} cy={yScale(lastPt.strength)} r={9.5}
+            fill="none" stroke="var(--signal)" strokeWidth={1} opacity={0.5}
+          />
+        </motion.g>
       </svg>
 
       {/* State-line Tufte */}

@@ -140,9 +140,9 @@ export function ChatbotViz({ reducedMotion = false, inView = false }: ChatbotViz
           flexShrink: 0,
         }}
       >
-        {/* macOS-style traffic dots */}
-        <div style={{ display: 'flex', gap: 5 }}>
-          {['#FF5F57', '#FEBC2E', '#28C840'].map((color, i) => (
+        {/* Pontos de janela — hairlines de tinta, sem semáforo cromático */}
+        <div style={{ display: 'flex', gap: 5 }} aria-hidden>
+          {[0, 1, 2].map(i => (
             <span
               key={i}
               style={{
@@ -150,7 +150,8 @@ export function ChatbotViz({ reducedMotion = false, inView = false }: ChatbotViz
                 width: 8,
                 height: 8,
                 borderRadius: '50%',
-                backgroundColor: color,
+                backgroundColor: 'transparent',
+                border: '1px solid var(--muted-2)',
                 opacity: 0.7,
               }}
             />
@@ -222,8 +223,11 @@ export function ChatbotViz({ reducedMotion = false, inView = false }: ChatbotViz
                       : '12px 12px 12px 4px',
                   backgroundColor:
                     msg.role === 'user' ? 'var(--signal)' : 'var(--surface)',
+                  /* --paper é o único token que inverte junto com --signal:
+                     creme sobre bolha de tinta, tinta sobre bolha creme
+                     dentro de .inverse. */
                   color:
-                    msg.role === 'user' ? '#ffffff' : 'var(--ink)',
+                    msg.role === 'user' ? 'var(--paper)' : 'var(--ink)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: 'var(--text-xs)',
                   lineHeight: 'var(--leading-snug)',
@@ -236,7 +240,13 @@ export function ChatbotViz({ reducedMotion = false, inView = false }: ChatbotViz
                 {msg.highlight ? (
                   <>
                     HbA1c alvo:{' '}
-                    <span style={{ color: 'var(--positive)', fontWeight: 'var(--weight-semibold)' }}>
+                    {/* O destaque era verde; agora é peso + sublinhado. */}
+                    <span style={{
+                      fontWeight: 'var(--weight-bold)',
+                      textDecoration: 'underline',
+                      textUnderlineOffset: 3,
+                      textDecorationThickness: 1,
+                    }}>
                       {'< 7%'}
                     </span>
                     {' · SBD 2024'}
@@ -316,7 +326,7 @@ export function ChatbotViz({ reducedMotion = false, inView = false }: ChatbotViz
           }}
         >
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden>
-            <path d="M1 5h8M5 1l4 4-4 4" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M1 5h8M5 1l4 4-4 4" stroke="var(--paper)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
       </div>

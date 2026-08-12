@@ -3,10 +3,25 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { achievements } from '@/content/cv'
 import type { Lang } from '@/content/cv'
-import { Section, SectionTitle, Eyebrow, Card, Tag, Parallax } from '@/components/ui'
+import { Section, SectionTitle, Eyebrow, Tag, Parallax } from '@/components/ui'
 import { Lakehouse } from '@/components/visuals'
+import { fadeUp, staggerContainer } from '@/lib/motion'
 import databricksLogo from '@/assets/databricks.png'
 
+/* ============================================================
+   03 — CONQUISTAS · FAIXA INVERSE (device 5)
+
+   Uma das DUAS faixas inverse da página (a outra é Contact).
+   É a quebra de ritmo: o Databricks Student Fellow merece o
+   destaque que só a inversão total de tela dá.
+
+   Nada aqui é recolorido à mão. A classe .inverse vira todos os
+   aliases semânticos; os filhos se adaptam por usarem tokens.
+
+   Orçamento de motion (limite: 2 por altura de tela):
+   1. Entrada escalonada dos blocos
+   2. Receita 10 — parallax do painel de visualização
+   ============================================================ */
 
 export function Achievements() {
   const { t, i18n } = useTranslation()
@@ -15,106 +30,113 @@ export function Achievements() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.15 })
 
   return (
-    <Section id="achievements">
+    <Section id="achievements" inverse>
       <motion.div
-        initial={!shouldReduceMotion ? { opacity: 0, y: 20 } : undefined}
-        whileInView={{ opacity: 1, y: 0 }}
+        ref={ref}
+        variants={!shouldReduceMotion ? staggerContainer() : undefined}
+        initial={!shouldReduceMotion ? 'hidden' : undefined}
+        whileInView="show"
         viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.5 }}
-        style={{ marginBottom: 'var(--space-12)' }}
       >
-        <Eyebrow>{t('sections.achievements')}</Eyebrow>
-        <SectionTitle>{t('sections.achievements')}</SectionTitle>
-      </motion.div>
-
-      {achievements.map((item) => (
         <motion.div
-          key={item.id}
-          ref={ref}
-          initial={!shouldReduceMotion ? { opacity: 0, y: 24 } : undefined}
-          animate={inView ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          variants={!shouldReduceMotion ? fadeUp : undefined}
+          style={{ marginBottom: 'var(--space-16)', maxWidth: 'var(--measure)' }}
         >
-          <Card as="article" elevated>
-            <div style={{
+          <Eyebrow index="03">{t('nav.achievements')}</Eyebrow>
+          <SectionTitle>{t('sections.achievements')}</SectionTitle>
+        </motion.div>
+
+        {achievements.map((item) => (
+          <motion.article
+            key={item.id}
+            variants={!shouldReduceMotion ? fadeUp : undefined}
+            style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 'var(--space-8)',
-              alignItems: 'center',
-            }}>
-              {/* Texto */}
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-4)' }}>
-                  <motion.div
-                    initial={!shouldReduceMotion ? { opacity: 0, scale: 0.6, rotate: -12 } : undefined}
-                    animate={inView ? { opacity: 1, scale: 1, rotate: 0 } : undefined}
-                    transition={{ duration: 0.6, delay: 0.15, ease: [0.34, 1.56, 0.64, 1] }}
-                    whileHover={!shouldReduceMotion ? { scale: 1.08, rotate: 3 } : undefined}
-                    style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: 'var(--radius-sm)',
-                      backgroundColor: 'var(--signal-dim)',
-                      border: '1px solid var(--signal)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                      willChange: 'transform',
-                    }}
-                  >
-                    <img
-                      src={databricksLogo}
-                      alt="Databricks"
-                      width={26}
-                      height={26}
-                      style={{ display: 'block', objectFit: 'contain' }}
-                    />
-                  </motion.div>
-                  <div>
-                    <p style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--muted)', letterSpacing: 'var(--tracking-wide)', textTransform: 'uppercase' }}>
-                      {item.org}
-                    </p>
-                    <p style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', color: 'var(--muted-2)' }}>
-                      {item.period[lang]}
-                    </p>
-                  </div>
-                </div>
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+              gap: 'var(--space-12)',
+              alignItems: 'start',
+              paddingTop: 'var(--space-10)',
+              borderTop: '1px solid var(--border-hairline)',
+              marginLeft: 'clamp(0px, 5vw, 96px)',
+            }}
+          >
+            {/* Texto */}
+            <div>
+              <div
+                data-logo-host
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 'var(--space-4)',
+                  marginBottom: 'var(--space-8)',
+                }}
+              >
+                <span
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 'var(--radius-md)',
+                    backgroundColor: 'var(--bg-elevated)',
+                    border: '1px solid var(--border-hairline)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  {/* Marca de terceiro: dessaturada em repouso, cor plena
+                      na interação (regra .brand-logo do global.css). */}
+                  <img
+                    src={databricksLogo}
+                    alt=""
+                    aria-hidden="true"
+                    width={26}
+                    height={26}
+                    className="brand-logo"
+                    style={{ objectFit: 'contain' }}
+                  />
+                </span>
 
-                <h3 style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: 'var(--text-xl)',
-                  fontWeight: 'var(--weight-semibold)',
-                  marginBottom: 'var(--space-3)',
-                  color: 'var(--signal)',
-                }}>
-                  {item.title[lang]}
-                </h3>
-
-                <p style={{
-                  fontSize: 'var(--text-sm)',
-                  color: 'var(--muted)',
-                  lineHeight: 'var(--leading-normal)',
-                  marginBottom: 'var(--space-5)',
-                }}>
-                  {item.description[lang]}
-                </p>
-
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-                  {item.tags.map(tag => <Tag key={tag} variant="signal">{tag}</Tag>)}
-                </div>
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+                  <span className="t-meta" style={{ color: 'var(--text-primary)' }}>
+                    {item.org}
+                  </span>
+                  <span className="t-meta">{item.period[lang]}</span>
+                </span>
               </div>
 
-              {/* Viz */}
-              <div style={{ borderLeft: 'var(--border-base)', paddingLeft: 'var(--space-6)' }}>
-                <Parallax offset={40} direction="up">
-                  <Lakehouse inView={inView} reducedMotion={!!shouldReduceMotion} />
-                </Parallax>
+              <h3 className="t-h1" style={{ marginBottom: 'var(--space-6)' }}>
+                {item.title[lang]}
+              </h3>
+
+              <p
+                className="t-body-lg"
+                style={{ color: 'var(--text-secondary)', marginBottom: 'var(--space-8)' }}
+              >
+                {item.description[lang]}
+              </p>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+                {item.tags.map(tag => <Tag key={tag}>{tag}</Tag>)}
               </div>
             </div>
-          </Card>
-        </motion.div>
-      ))}
+
+            {/* Visualização — receita 10 */}
+            <Parallax offset={40} direction="up">
+              <div
+                style={{
+                  backgroundColor: 'var(--bg-elevated)',
+                  border: '1px solid var(--border-hairline)',
+                  borderRadius: 'var(--radius-lg)',
+                  padding: 'var(--space-6)',
+                }}
+              >
+                <Lakehouse inView={inView} reducedMotion={!!shouldReduceMotion} />
+              </div>
+            </Parallax>
+          </motion.article>
+        ))}
+      </motion.div>
     </Section>
   )
 }

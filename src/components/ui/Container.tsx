@@ -1,21 +1,23 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 interface ContainerProps {
   children: ReactNode
   className?: string
-  as?: 'div' | 'header' | 'footer' | 'main'
+  as?: 'div' | 'header' | 'footer' | 'main' | 'section'
+  style?: CSSProperties
 }
 
-export function Container({ children, className = '', as: Tag = 'div' }: ContainerProps) {
+export function Container({ children, className = '', as: Tag = 'div', style }: ContainerProps) {
   return (
     <Tag
       style={{
-        maxWidth: 'var(--container-max)',
-        paddingLeft: 'var(--container-pad)',
-        paddingRight: 'var(--container-pad)',
+        maxWidth: 'var(--layout-max-width)',
+        paddingLeft: 'var(--gutter)',
+        paddingRight: 'var(--gutter)',
         marginLeft: 'auto',
         marginRight: 'auto',
         width: '100%',
+        ...style,
       }}
       className={className}
     >

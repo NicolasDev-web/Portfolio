@@ -1,115 +1,208 @@
+import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { identity } from '@/content/cv'
-import { Container, Button, Parallax } from '@/components/ui'
+import { Container, Button, VerticalLabel } from '@/components/ui'
 import { HeroPlane } from '@/components/visuals'
-import { fadeUp, staggerContainer } from '@/lib/motion'
+import { maskLineUp, fadeUp, staggerContainer, easings, durations } from '@/lib/motion'
+
+/* ============================================================
+   HERO — Warm Editorial
+
+   Devices em cena:
+   1  cartão flutuante (.surface-float) sobre a tela creme
+   2  label vertical rotacionado preso à borda esquerda
+   3  sangria de display fora da tela — a única .t-display-hero
+      da página inteira, e a única serif desta seção
+
+   Orçamento de motion desta viewport = 2 receitas:
+   • Receita 1 — line mask reveal (texto do cartão)
+   • Receita 3 — distorção cinética do glifo (a palavra de display)
+   Por isso não entram nem o MagneticButton (receita 7) nem o
+   Parallax (receita 10) que o herói usava antes.
+   ============================================================ */
+
+const MELT_MS = 2000
 
 export function Hero() {
   const { t, i18n } = useTranslation()
   const shouldReduceMotion = useReducedMotion()
   const lang = i18n.language as 'pt' | 'en'
-  // PDFs comitados em public/cv/; env vars servem como override opcional.
+
+  /* PDFs comitados em public/cv/; env vars servem como override opcional. */
   const cvUrl = (lang === 'en'
     ? import.meta.env.VITE_CV_URL_EN ?? `${import.meta.env.BASE_URL}cv/nicolas-cv-en.pdf`
     : import.meta.env.VITE_CV_URL_PT ?? `${import.meta.env.BASE_URL}cv/nicolas-cv-pt.pdf`) as string
 
+  /* Layout assimétrico 5/7 no desktop; empilha no estreito.
+     Media query em hook porque o layout mora em style inline. */
+  const [narrow, setNarrow] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 900px)')
+    setNarrow(mq.matches)
+    const onChange = (e: MediaQueryListEvent) => setNarrow(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  /* ---- Receita 3 — distorção cinética do glifo ----
+     Um feTurbulence alimenta um feDisplacementMap; o hover dispara
+     o <animate> da baseFrequency. Caro: exatamente UMA instância
+     na página, e é esta. */
+  const meltRef = useRef<SVGElement>(null)
+  const meltTimer = useRef<number | null>(null)
+  const [melting, setMelting] = useState(false)
+  const [wordHover, setWordHover] = useState(false)
+
+  useEffect(() => {
+    return () => {
+      if (meltTimer.current !== null) window.clearTimeout(meltTimer.current)
+    }
+  }, [])
+
+  const startMelt = () => {
+    setWordHover(true)
+    /* Reduced motion: sem filtro — só um deslocamento de opacidade
+       de 180ms, resolvido pelo estilo abaixo. */
+    if (shouldReduceMotion || melting) return
+    const node = meltRef.current as (SVGElement & { beginElement?: () => void }) | null
+    if (!node?.beginElement) return
+    setMelting(true)
+    node.beginElement()
+    meltTimer.current = window.setTimeout(() => setMelting(false), MELT_MS)
+  }
+
+  const endMelt = () => setWordHover(false)
+
+  const reveal = (children: React.ReactNode, style?: React.CSSProperties) => (
+    <span className="reveal-line" style={{ paddingBottom: '0.08em' }}>
+      <motion.span variants={!shouldReduceMotion ? maskLineUp : undefined} style={style}>
+        {children}
+      </motion.span>
+    </span>
+  )
+
   return (
     <header
+      id="hero"
+      className="bleed-section"
       style={{
-        minHeight: '100svh',
-        display: 'grid',
-        gridTemplateRows: 'auto 1fr auto',
-        paddingTop: 'var(--space-24)',
-        paddingBottom: 'var(--space-16)',
         position: 'relative',
+        minHeight: '100svh',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        gap: 'var(--space-12)',
+        paddingTop: 'calc(64px + var(--space-16))',
+        paddingBottom: 'var(--space-16)',
       }}
     >
-      <Container as="header">
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '5fr 7fr',
-          gap: 'var(--space-10)',
-          alignItems: 'center',
-          minHeight: '80vh',
-        }}>
-          {/* Texto */}
-          <motion.div
-            variants={!shouldReduceMotion ? staggerContainer(0.1, 0.2) : undefined}
-            initial={!shouldReduceMotion ? 'hidden' : undefined}
-            animate="show"
-            style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}
-          >
-            {/* Status pill */}
+      {/* Filtro de derretimento — instância única da página */}
+      <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>
+        <defs>
+          <filter id="hero-melt" x="-20%" y="-25%" width="140%" height="150%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.0001 0.0001"
+              numOctaves={1}
+              result="warp"
+            >
+              <animate
+                ref={meltRef}
+                attributeName="baseFrequency"
+                dur="2s"
+                values="0.0001 0.0001;0.02 0.008;0.0001 0.0001"
+                begin="indefinite"
+                fill="freeze"
+              />
+            </feTurbulence>
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="warp"
+              scale={28}
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
+
+      {/* Device 2 — label vertical na borda esquerda (some abaixo de md) */}
+      <VerticalLabel
+        index="01"
+        style={{
+          position: 'absolute',
+          left: 'var(--space-4)',
+          top: '38%',
+          zIndex: 1,
+        }}
+      >
+        {t('misc.label_index')}
+      </VerticalLabel>
+
+      {/* Device 1 — cartão flutuante */}
+      <Container>
+        <motion.div
+          className="surface-float"
+          variants={!shouldReduceMotion ? staggerContainer(0.08, 0.25) : undefined}
+          initial={!shouldReduceMotion ? 'hidden' : undefined}
+          animate="show"
+          style={{
+            position: 'relative',
+            display: 'grid',
+            gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 5fr) minmax(0, 7fr)',
+            gap: 'clamp(24px, 4vw, 56px)',
+            alignItems: 'center',
+            padding: 'clamp(24px, 3.5vw, 56px)',
+          }}
+        >
+          {/* Coluna de texto */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+            {/* Disponibilidade — chip acromático, ponto pulsante em tinta */}
             <motion.div variants={!shouldReduceMotion ? fadeUp : undefined}>
-              <span style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 'var(--space-2)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: 'var(--text-xs)',
-                letterSpacing: 'var(--tracking-wide)',
-                textTransform: 'uppercase',
-                color: 'var(--positive)',
-                padding: '4px 12px',
-                borderRadius: 'var(--radius-full)',
-                backgroundColor: 'rgba(46,158,107,0.08)',
-                border: '1px solid rgba(46,158,107,0.25)',
-              }}>
-                <span style={{
-                  width: 6, height: 6,
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--positive)',
-                  display: 'inline-block',
-                }} />
+              <span className="chip" style={{ gap: 'var(--space-2)', cursor: 'default' }}>
+                <motion.span
+                  aria-hidden="true"
+                  animate={!shouldReduceMotion ? { opacity: [1, 0.25, 1] } : undefined}
+                  transition={{ duration: 2.4, repeat: Infinity, ease: easings.micro }}
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: 'var(--radius-full)',
+                    backgroundColor: 'var(--text-primary)',
+                    display: 'inline-block',
+                  }}
+                />
                 {t('hero.available')}
               </span>
             </motion.div>
 
-            {/* Headline */}
-            <motion.h1
-              variants={!shouldReduceMotion ? fadeUp : undefined}
+            {/* Nome — grotesk, nunca serif: a serif é só da palavra de display */}
+            <h1 className="t-h1" style={{ margin: 0 }}>
+              {reveal(identity.name)}
+            </h1>
+
+            {/* Papel — mono meta */}
+            <p className="t-meta" style={{ margin: 0 }}>
+              {reveal(identity.headline[lang])}
+            </p>
+
+            <span
+              aria-hidden="true"
               style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(1.75rem, 3vw, var(--text-3xl))',
-                fontWeight: 'var(--weight-bold)',
-                lineHeight: 'var(--leading-tight)',
-                letterSpacing: 'var(--tracking-tight)',
-                color: 'var(--ink)',
+                display: 'block',
+                height: 1,
+                width: '100%',
+                backgroundColor: 'var(--border-hairline)',
               }}
-            >
-              {identity.name}
-            </motion.h1>
+            />
 
             {/* Tagline */}
-            <motion.p
-              variants={!shouldReduceMotion ? fadeUp : undefined}
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(1.1rem, 2vw, var(--text-xl))',
-                color: 'var(--muted)',
-                lineHeight: 'var(--leading-snug)',
-                maxWidth: '38ch',
-              }}
-            >
-              {identity.headline[lang]}
-            </motion.p>
+            <p className="t-h3" style={{ margin: 0, color: 'var(--text-secondary)', maxWidth: 'var(--measure-narrow)' }}>
+              {reveal(t('hero.tagline'))}
+            </p>
 
-            {/* Tagline principal */}
-            <motion.p
-              variants={!shouldReduceMotion ? fadeUp : undefined}
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 'var(--text-lg)',
-                color: 'var(--signal)',
-                fontWeight: 'var(--weight-semibold)',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {t('hero.tagline')}
-            </motion.p>
-
-            {/* CTAs */}
+            {/* CTAs — a lógica de CV com override por env fica intacta */}
             <motion.div
               variants={!shouldReduceMotion ? fadeUp : undefined}
               style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}
@@ -137,65 +230,85 @@ export function Hero() {
             {/* Coordenadas */}
             <motion.p
               variants={!shouldReduceMotion ? fadeUp : undefined}
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 'var(--text-xs)',
-                color: 'var(--muted-2)',
-                letterSpacing: 'var(--tracking-mono)',
-                marginTop: 'var(--space-2)',
-              }}
+              className="t-meta"
+              style={{ margin: 0 }}
             >
               {t('hero.coords')}
             </motion.p>
-          </motion.div>
+          </div>
 
-          {/* Viz — plano cartesiano */}
+          {/* Viz — plano cartesiano, agora sobre cream-0 */}
           <motion.div
-            initial={!shouldReduceMotion ? { opacity: 0 } : undefined}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 0.4 }}
+            variants={!shouldReduceMotion ? fadeUp : undefined}
             style={{
-              height: 'clamp(320px, 50vw, 520px)',
+              height: 'clamp(280px, 42vw, 460px)',
               position: 'relative',
             }}
           >
-            <Parallax offset={56} direction="down" style={{ height: '100%' }}>
-              <HeroPlane inView reducedMotion={!!shouldReduceMotion} lang={lang} />
-            </Parallax>
+            <HeroPlane inView reducedMotion={!!shouldReduceMotion} lang={lang} />
           </motion.div>
+        </motion.div>
+      </Container>
+
+      {/* Device 3 — palavra de display, alinhada ao grid do Container.
+          Único .t-display-hero da página. */}
+      <Container>
+        <div
+          aria-hidden="true"
+          style={{
+            userSelect: 'none',
+            lineHeight: 0,
+          }}
+        >
+          <motion.span
+            className="t-display-hero"
+            onPointerEnter={startMelt}
+            onPointerLeave={endMelt}
+            initial={!shouldReduceMotion ? { opacity: 0 } : undefined}
+            animate={{ opacity: shouldReduceMotion && wordHover ? 0.62 : 1 }}
+            transition={{
+              duration: shouldReduceMotion ? durations.micro : durations.reveal,
+              ease: shouldReduceMotion ? easings.micro : easings.reveal,
+              delay: shouldReduceMotion ? 0 : 0.5,
+            }}
+            style={{
+              display: 'inline-block',
+              color: 'var(--text-primary)',
+              filter: melting ? 'url(#hero-melt)' : undefined,
+              willChange: melting ? 'filter' : undefined,
+            }}
+          >
+            {t('misc.hero_word')}
+          </motion.span>
         </div>
       </Container>
 
-      {/* Scroll indicator */}
+      {/* Indicador de scroll — à direita, para não centralizar nada */}
       <motion.div
         initial={!shouldReduceMotion ? { opacity: 0 } : undefined}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.5, duration: 0.6 }}
+        transition={{ delay: shouldReduceMotion ? 0 : 1.4, duration: durations.ui, ease: easings.reveal }}
         style={{
           position: 'absolute',
+          right: 'var(--gutter)',
           bottom: 'var(--space-8)',
-          left: '50%',
-          transform: 'translateX(-50%)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           gap: 'var(--space-2)',
         }}
       >
-        <span style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 'var(--text-xs)',
-          color: 'var(--muted-2)',
-          letterSpacing: 'var(--tracking-wide)',
-          textTransform: 'uppercase',
-        }}>scroll</span>
-        <motion.div
+        <span className="t-meta">{t('misc.scroll')}</span>
+        <motion.span
+          aria-hidden="true"
           animate={!shouldReduceMotion ? { y: [0, 6, 0] } : undefined}
-          transition={{ duration: 1.5, repeat: Infinity }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: easings.micro }}
           style={{
+            display: 'block',
             width: 1,
             height: 32,
-            backgroundColor: 'var(--border)',
+            backgroundColor: 'var(--border-strong)',
+            opacity: 0.35,
           }}
         />
       </motion.div>

@@ -1,9 +1,33 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useLenis } from 'lenis/react'
 import { useTranslation } from 'react-i18next'
 import { Container } from '@/components/ui'
+import { identity } from '@/content/cv'
+import { easings, durations } from '@/lib/motion'
+
+/* ============================================================
+   NAV — Warm Editorial §7 "Nav"
+
+   Fixa, creme com blur, hairline inferior que só aparece depois
+   de 80px de rolagem. Wordmark serif à esquerda, links em mono
+   meta no centro, toggle de idioma à direita.
+
+   O hover do link NÃO troca cor — não existe cor para trocar.
+   Ele varre um sublinhado da esquerda para a direita
+   (--ease-micro, --dur-micro).
+
+   O scroll é lido do Lenis, não do window: as duas fontes
+   divergem durante a interpolação suave.
+   ============================================================ */
 
 const SECTIONS = ['#experience', '#projects', '#achievements', '#certifications', '#skills', '#contact']
+
+const NAV_HEIGHT = 64
+
+/* Wordmark curto derivado do nome completo — "Nicolas Xavier" */
+const parts = identity.name.split(' ')
+const WORDMARK = `${parts[0]} ${parts[parts.length - 1]}`
 
 export function Navbar() {
   const { t, i18n } = useTranslation()
@@ -13,23 +37,23 @@ export function Navbar() {
   const [activeSection, setActiveSection] = useState<string | null>(null)
   const lastScrollY = useRef(0)
 
-  useEffect(() => {
-    const handler = () => {
-      const current = window.scrollY
-      setScrolled(current > 20)
-      if (current < 80) {
-        setVisible(true)
-      } else if (current > lastScrollY.current + 8) {
-        setVisible(false)
-      } else if (current < lastScrollY.current - 8) {
-        setVisible(true)
-      }
-      lastScrollY.current = current
+  /* Uma única chamada: devolve a instância (para scrollTo) e
+     registra o callback de scroll (para esconder/mostrar). */
+  const lenis = useLenis((instance) => {
+    const current = instance.scroll
+    setScrolled(current > 80)
+    if (current < 80) {
+      setVisible(true)
+    } else if (current > lastScrollY.current + 8) {
+      setVisible(false)
+    } else if (current < lastScrollY.current - 8) {
+      setVisible(true)
     }
-    window.addEventListener('scroll', handler, { passive: true })
-    return () => window.removeEventListener('scroll', handler)
-  }, [])
+    lastScrollY.current = current
+  })
 
+  /* Link ativo — IntersectionObserver continua valendo: o Lenis
+     move o scroll nativo, então o observer enxerga tudo. */
   useEffect(() => {
     const observers: IntersectionObserver[] = []
     SECTIONS.forEach((href) => {
@@ -53,6 +77,21 @@ export function Navbar() {
     localStorage.setItem('portfolio-lang', next)
   }
 
+  /* Navegação por âncora via Lenis. `scroll-behavior: smooth` saiu
+     do CSS justamente para não brigar com isto. */
+  const scrollToHref = (e: React.MouseEvent, href: string) => {
+    const target = href === '#' ? null : document.querySelector(href)
+    if (href !== '#' && !target) return
+    e.preventDefault()
+    if (!lenis) {
+      if (target) (target as HTMLElement).scrollIntoView()
+      else window.scrollTo(0, 0)
+      return
+    }
+    if (href === '#') lenis.scrollTo(0)
+    else lenis.scrollTo(target as HTMLElement, { offset: -NAV_HEIGHT })
+  }
+
   const navLinks = [
     { href: '#experience', label: t('nav.experience') },
     { href: '#projects', label: t('nav.projects') },
@@ -62,162 +101,163 @@ export function Navbar() {
     { href: '#contact', label: t('nav.contact') },
   ]
 
+  const underlineTransition = {
+    duration: shouldReduceMotion ? 0 : durations.micro,
+    ease: easings.micro,
+  }
+
   return (
     <motion.nav
-      initial={!shouldReduceMotion ? { y: -60, opacity: 0 } : undefined}
-      animate={{
-        y: !shouldReduceMotion && !visible ? -80 : 0,
-        opacity: 1,
-      }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      initial={!shouldReduceMotion ? { y: -NAV_HEIGHT } : undefined}
+      animate={{ y: !shouldReduceMotion && !visible ? -(NAV_HEIGHT + 16) : 0 }}
+      transition={{ duration: durations.ui, ease: easings.reveal }}
       style={{
         position: 'fixed',
         top: 0,
         left: 0,
         right: 0,
         zIndex: 'var(--z-nav)' as unknown as number,
-        backgroundColor: scrolled ? 'rgba(20, 24, 31, 0.82)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(16px) saturate(1.5)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(255,255,255,0.08)' : '1px solid transparent',
-        transition: 'background-color 0.4s cubic-bezier(0.16,1,0.3,1), border-color 0.4s cubic-bezier(0.16,1,0.3,1), backdrop-filter 0.4s cubic-bezier(0.16,1,0.3,1)',
+        /* color-mix mantém o token como fonte da cor e ainda deixa
+           o backdrop-filter ter o que borrar. Nenhum hex cru. */
+        backgroundColor: 'color-mix(in srgb, var(--bg-canvas) 82%, transparent)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        borderBottom: '1px solid',
+        borderBottomColor: scrolled ? 'var(--border-hairline)' : 'transparent',
+        transition: 'border-color var(--dur-ui) var(--ease-micro)',
       }}
     >
-      {/* Skip link para acessibilidade */}
+      {/* Skip link */}
       <a
-        href="#experience"
+        href="#main-content"
         style={{
           position: 'absolute',
           left: '-9999px',
-          padding: '8px 16px',
-          backgroundColor: 'var(--signal)',
-          color: '#fff',
-          borderRadius: 'var(--radius-sm)',
-          zIndex: 9999,
+          top: 'var(--space-2)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          minHeight: 44,
+          padding: '0 var(--space-4)',
+          backgroundColor: 'var(--text-primary)',
+          color: 'var(--bg-canvas)',
+          borderRadius: 'var(--radius-full)',
+          fontFamily: 'var(--font-mono)',
+          fontSize: 'var(--fs-meta)',
+          letterSpacing: 'var(--ls-meta)',
+          textTransform: 'uppercase',
+          zIndex: 1,
         }}
-        onFocus={(e) => (e.currentTarget.style.left = '16px')}
+        onFocus={(e) => (e.currentTarget.style.left = 'var(--gutter)')}
         onBlur={(e) => (e.currentTarget.style.left = '-9999px')}
       >
-        Pular para o conteúdo
+        {t('misc.skip')}
       </a>
 
       <Container>
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          height: 60,
-        }}>
-          {/* Logo */}
-          <a href="#" style={{ textDecoration: 'none', lineHeight: 0 }}>
-            {/* Outer layer: continuous idle float */}
-            <motion.div
-              animate={!shouldReduceMotion ? { y: [0, -5, 0] } : undefined}
-              transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              {/* Inner layer: entry + hover interactions */}
-              <motion.img
-                src={`${import.meta.env.BASE_URL}logo/Gemini_Generated_Image_mc3d59mc3d59mc3d-removebg-preview.png`}
-                alt="Nicolas Xavier"
-                initial={!shouldReduceMotion ? { opacity: 0, scale: 0.75, rotate: -8 } : undefined}
-                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                transition={{ duration: 0.6, ease: [0.34, 1.56, 0.64, 1], delay: 0.2 }}
-                whileHover={!shouldReduceMotion ? {
-                  scale: 1.18,
-                  rotate: 6,
-                  filter: scrolled
-                    ? 'drop-shadow(0 0 14px rgba(255,255,255,0.65))'
-                    : 'drop-shadow(0 0 12px rgba(20,24,31,0.55))',
-                } : undefined}
-                whileTap={!shouldReduceMotion ? { scale: 0.88 } : undefined}
-                style={{
-                  height: 52,
-                  width: 'auto',
-                  display: 'block',
-                  cursor: 'pointer',
-                  filter: scrolled
-                    ? 'drop-shadow(0 0 6px rgba(255,255,255,0.22))'
-                    : 'drop-shadow(0 2px 10px rgba(20,24,31,0.38))',
-                  transition: 'filter 0.35s',
-                }}
-              />
-            </motion.div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 'var(--space-6)',
+            height: NAV_HEIGHT,
+          }}
+        >
+          {/* Wordmark — serif editorial, à esquerda */}
+          <a
+            href="#"
+            onClick={(e) => scrollToHref(e, '#')}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              minHeight: 44,
+              fontFamily: 'var(--font-editorial)',
+              fontSize: 'var(--fs-h3)',
+              lineHeight: 1,
+              letterSpacing: 'var(--ls-h3)',
+              color: 'var(--text-primary)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {WORDMARK}
           </a>
 
-          {/* Links desktop */}
+          {/* Links — mono meta, centro */}
           <ul
             role="list"
+            className="desktop-nav"
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 'var(--space-8)',
+              gap: 'var(--space-6)',
               listStyle: 'none',
+              margin: '0 auto',
             }}
-            className="desktop-nav"
           >
-            {navLinks.map(link => {
+            {navLinks.map((link) => {
               const isActive = activeSection === link.href
-              const baseColor = isActive
-                ? 'var(--signal)'
-                : scrolled ? 'rgba(232,234,230,0.8)' : 'var(--muted)'
               return (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: 'var(--text-sm)',
-                    fontWeight: isActive ? 'var(--weight-semibold)' : 'var(--weight-medium)',
-                    color: baseColor,
-                    textDecoration: 'none',
-                    transition: 'color 0.2s cubic-bezier(0.16,1,0.3,1)',
-                    position: 'relative',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = isActive ? 'var(--signal)' : (scrolled ? '#E8EAE6' : 'var(--ink)'))}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = baseColor)}
-                >
-                  {link.label}
-                  {isActive && (
-                    <span style={{
-                      position: 'absolute',
-                      bottom: -2,
-                      left: 0,
-                      right: 0,
-                      height: 1,
-                      backgroundColor: 'var(--signal)',
-                      borderRadius: 1,
-                    }} />
-                  )}
-                </a>
-              </li>
+                <li key={link.href}>
+                  <motion.a
+                    href={link.href}
+                    onClick={(e) => scrollToHref(e, link.href)}
+                    aria-current={isActive ? 'true' : undefined}
+                    initial={false}
+                    animate={isActive ? 'on' : 'off'}
+                    whileHover="on"
+                    whileFocus="on"
+                    style={{
+                      position: 'relative',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      minHeight: 44,
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: 'var(--fs-meta)',
+                      letterSpacing: 'var(--ls-meta)',
+                      textTransform: 'uppercase',
+                      color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
+                      whiteSpace: 'nowrap',
+                      transition: 'color var(--dur-micro) var(--ease-micro)',
+                    }}
+                  >
+                    {link.label}
+                    {/* Sublinhado que varre da esquerda — não há cor
+                        de acento para trocar, então o movimento é o
+                        estado de hover. */}
+                    <motion.span
+                      aria-hidden="true"
+                      variants={{ off: { scaleX: 0 }, on: { scaleX: 1 } }}
+                      transition={underlineTransition}
+                      style={{
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        bottom: 12,
+                        height: 1,
+                        originX: 0,
+                        backgroundColor: 'var(--text-primary)',
+                      }}
+                    />
+                  </motion.a>
+                </li>
               )
             })}
-
-            {/* Toggle idioma */}
-            <li>
-              <button
-                onClick={toggleLang}
-                aria-label={`Switch to ${i18n.language === 'pt' ? 'English' : 'Português'}`}
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 'var(--text-xs)',
-                  fontWeight: 'var(--weight-medium)',
-                  letterSpacing: 'var(--tracking-wide)',
-                  textTransform: 'uppercase',
-                  color: scrolled ? 'rgba(75,107,255,0.9)' : 'var(--signal)',
-                  padding: '4px 10px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: scrolled ? '1px solid rgba(75,107,255,0.9)' : '1px solid var(--signal)',
-                  backgroundColor: 'transparent',
-                  cursor: 'pointer',
-                  transition: 'background-color var(--duration-fast), color 0.35s, border-color 0.35s',
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--signal-dim)')}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-              >
-                {i18n.language === 'pt' ? 'EN' : 'PT'}
-              </button>
-            </li>
           </ul>
+
+          {/* Toggle de idioma — chip acromático, à direita */}
+          <button
+            type="button"
+            onClick={toggleLang}
+            className="chip"
+            aria-label={`Switch to ${i18n.language === 'pt' ? 'English' : 'Português'}`}
+            style={{
+              minWidth: 44,
+              justifyContent: 'center',
+              cursor: 'pointer',
+            }}
+          >
+            {i18n.language === 'pt' ? 'EN' : 'PT'}
+          </button>
         </div>
       </Container>
     </motion.nav>

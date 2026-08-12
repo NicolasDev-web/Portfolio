@@ -49,17 +49,23 @@ export function ChurnCurve({ reducedMotion = false, inView = false }: ChurnCurve
   if (shouldReduceMotion) {
     return (
       <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-label="Curva de sobrevivência de coorte">
-        {/* Estado estático simplificado */}
+        {/* Estado estático simplificado — mesma codificação do estado final:
+            alto risco = ponto cheio dentro de um anel; baixo risco = círculo
+            vazado e menor. */}
         <path d={survivalPath(svgW, svgH, pad)} fill="none" stroke="var(--signal)" strokeWidth={2} />
-        {COHORT.slice(0, 20).map((pt, i) => (
-          <circle key={i}
-            cx={pad + pt.x * (svgW - pad * 2)}
-            cy={pad + pt.y * (svgH - pad * 2)}
-            r={3}
-            fill={pt.survived ? 'var(--muted-2)' : 'var(--signal)'}
-            opacity={0.7}
-          />
-        ))}
+        {COHORT.slice(0, 20).map((pt, i) => {
+          const cx = pad + pt.x * (svgW - pad * 2)
+          const cy = pad + pt.y * (svgH - pad * 2)
+          const isHighRisk = pt.risk > 0.72
+          return isHighRisk ? (
+            <g key={i}>
+              <circle cx={cx} cy={cy} r={4} fill="var(--signal)" />
+              <circle cx={cx} cy={cy} r={8} fill="none" stroke="var(--signal)" strokeWidth={1} opacity={0.55} />
+            </g>
+          ) : (
+            <circle key={i} cx={cx} cy={cy} r={2.5} fill="none" stroke="var(--muted-2)" strokeWidth={1.2} opacity={0.8} />
+          )
+        })}
       </svg>
     )
   }
@@ -69,6 +75,14 @@ export function ChurnCurve({ reducedMotion = false, inView = false }: ChurnCurve
   return (
     <div style={{ position: 'relative' }}>
       <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-hidden="true">
+        <defs>
+          {/* Hachura 45° — substitui o preenchimento tingido sob a curva.
+              Textura, não matiz; puramente decorativa (a curva carrega o dado). */}
+          <pattern id="churn-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--grid)" strokeWidth="1.4" />
+          </pattern>
+        </defs>
+
         {/* Eixos */}
         <line x1={pad} y1={svgH - pad} x2={svgW - pad} y2={svgH - pad} stroke="var(--grid)" strokeWidth={1} />
         <line x1={pad} y1={pad} x2={pad} y2={svgH - pad} stroke="var(--grid)" strokeWidth={1} />
@@ -90,54 +104,76 @@ export function ChurnCurve({ reducedMotion = false, inView = false }: ChurnCurve
           />
         )}
 
-        {/* Área sob a curva — opacity reduzida (Tufte: fill raramente adiciona informação) */}
+        {/* Área sob a curva — hachura leve (Tufte: fill raramente adiciona informação) */}
         {phase >= 2 && (
           <motion.path
             d={`${path} L ${svgW - pad},${svgH - pad} L ${pad},${svgH - pad} Z`}
-            fill="var(--signal)"
+            fill="url(#churn-hatch)"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.04 }}
+            animate={{ opacity: 0.5 }}
             transition={{ duration: 0.6, delay: 0.8 }}
           />
         )}
 
-        {/* Pontos de coorte — aparecem e alguns "somem" */}
+        {/* Pontos de coorte — aparecem e alguns "somem".
+            Sem matiz disponível, o risco é codificado por FORMA + TAMANHO:
+            baixo risco = círculo vazado pequeno (traço fino);
+            alto risco  = ponto cheio, maior, envolvido por um anel. */}
         {COHORT.map((pt, i) => {
           const cx = pad + pt.x * (svgW - pad * 2)
           const cy = pad + pt.y * (svgH - pad * 2)
           const isHighRisk = pt.risk > 0.72
+          const lit = isHighRisk && phase >= 3
           const vanished = !pt.survived && phase >= 2
 
           return (
-            <motion.circle
-              key={i}
-              cx={cx}
-              cy={cy}
-              r={isHighRisk && phase >= 3 ? 4.5 : 2.5}
-              fill={isHighRisk && phase >= 3 ? 'var(--signal)' : 'var(--muted-2)'}
-              opacity={vanished ? 0 : (isHighRisk && phase >= 3 ? 0.9 : 0.5)}
-              initial={{ opacity: 0, r: 0 }}
-              animate={{
-                opacity: phase >= 1 ? (vanished ? 0 : (isHighRisk && phase >= 3 ? 0.9 : 0.5)) : 0,
-                r: phase >= 1 ? (isHighRisk && phase >= 3 ? 4.5 : 2.5) : 0,
-                scale: isHighRisk && phase === 3 ? [1, 1.5, 1] : 1,
-              }}
-              transition={{
-                opacity: { duration: 0.4, delay: 0.04 * i },
-                r: { duration: 0.3, delay: 0.04 * i },
-                scale: { duration: 0.6, delay: 0.05 * i + 0.3 },
-              }}
-            />
+            <g key={i}>
+              {/* Anel de destaque — só no alto risco */}
+              {lit && !vanished && (
+                <motion.circle
+                  cx={cx}
+                  cy={cy}
+                  r={9}
+                  fill="none"
+                  stroke="var(--signal)"
+                  strokeWidth={1}
+                  initial={{ opacity: 0, scale: 0.4 }}
+                  animate={{ opacity: 0.55, scale: 1 }}
+                  transition={{ duration: 0.5, delay: 0.05 * i + 0.3, ease: [0.16, 1, 0.3, 1] }}
+                />
+              )}
+              <motion.circle
+                cx={cx}
+                cy={cy}
+                r={lit ? 4 : 2.5}
+                fill={lit ? 'var(--signal)' : 'none'}
+                stroke={lit ? 'none' : 'var(--muted-2)'}
+                strokeWidth={1.2}
+                opacity={vanished ? 0 : (lit ? 0.95 : 0.65)}
+                initial={{ opacity: 0, r: 0 }}
+                animate={{
+                  opacity: phase >= 1 ? (vanished ? 0 : (lit ? 0.95 : 0.65)) : 0,
+                  r: phase >= 1 ? (lit ? 4 : 2.5) : 0,
+                  scale: isHighRisk && phase === 3 ? [1, 1.4, 1] : 1,
+                }}
+                transition={{
+                  opacity: { duration: 0.4, delay: 0.04 * i },
+                  r: { duration: 0.3, delay: 0.04 * i },
+                  scale: { duration: 0.6, delay: 0.05 * i + 0.3 },
+                }}
+              />
+            </g>
           )
         })}
 
-        {/* Legenda */}
+        {/* Legenda — as amostras repetem exatamente a forma dos pontos */}
         {phase >= 3 && (
           <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-            <circle cx={svgW - pad - 60} cy={pad + 16} r={4.5} fill="var(--signal)" />
+            <circle cx={svgW - pad - 64} cy={pad + 16} r={3.5} fill="var(--signal)" />
+            <circle cx={svgW - pad - 64} cy={pad + 16} r={7.5} fill="none" stroke="var(--signal)" strokeWidth={1} opacity={0.55} />
             <text x={svgW - pad - 52} y={pad + 20} fontFamily="var(--font-mono)" fontSize={8} fill="var(--signal)">alto risco</text>
-            <circle cx={svgW - pad - 60} cy={pad + 32} r={2.5} fill="var(--muted-2)" opacity={0.5} />
-            <text x={svgW - pad - 52} y={pad + 36} fontFamily="var(--font-mono)" fontSize={8} fill="var(--muted)">baixo risco</text>
+            <circle cx={svgW - pad - 64} cy={pad + 34} r={2.5} fill="none" stroke="var(--muted-2)" strokeWidth={1.2} />
+            <text x={svgW - pad - 52} y={pad + 38} fontFamily="var(--font-mono)" fontSize={8} fill="var(--muted)">baixo risco</text>
           </motion.g>
         )}
       </svg>
@@ -150,7 +186,7 @@ export function ChurnCurve({ reducedMotion = false, inView = false }: ChurnCurve
           marginTop: 'var(--space-2)',
           textAlign: 'center',
         }}>
-          Modelo ML identifica clientes de alto risco (azul) antes do cancelamento.
+          Modelo ML identifica clientes de alto risco (ponto cheio com anel) antes do cancelamento.
         </p>
       )}
     </div>

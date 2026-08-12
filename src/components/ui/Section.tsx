@@ -6,16 +6,38 @@ interface SectionProps {
   id?: string
   children: ReactNode
   className?: string
+  /** Faixa inverse (device 5) — tinta quente full-bleed, quebra de ritmo.
+   *  No máximo uma ou duas por página. */
+  inverse?: boolean
+  /** Permite que um filho sangre para fora da tela sem criar scroll
+   *  horizontal na página. overflow-x mora aqui, nunca no body. */
+  bleed?: boolean
+  /** Dispensa o Container quando a seção controla o próprio layout */
+  bare?: boolean
 }
 
-export function Section({ id, children, className = '' }: SectionProps) {
+export function Section({
+  id,
+  children,
+  className = '',
+  inverse = false,
+  bleed = false,
+  bare = false,
+}: SectionProps) {
+  const classes = [inverse ? 'inverse' : '', bleed ? 'bleed-section' : '', className]
+    .filter(Boolean)
+    .join(' ')
+
   return (
     <section
       id={id}
-      style={{ paddingTop: 'var(--section-gap)', paddingBottom: 'var(--section-gap)' }}
-      className={className}
+      style={{
+        paddingTop: 'var(--space-section-y)',
+        paddingBottom: 'var(--space-section-y)',
+      }}
+      className={classes}
     >
-      <Container>{children}</Container>
+      {bare ? children : <Container>{children}</Container>}
     </section>
   )
 }
@@ -25,19 +47,19 @@ interface SectionTitleProps {
   style?: React.CSSProperties
 }
 
-/** h2 section title with a left-to-right underline draw on scroll entry */
+/**
+ * Título de seção — grotesk, não serif.
+ * A serif editorial fica reservada para hero words e display headings;
+ * usá-la aqui quebraria a regra de uma escala de display por seção.
+ */
 export function SectionTitle({ children, style }: SectionTitleProps) {
   const shouldReduceMotion = useReducedMotion()
+
   return (
     <div style={{ position: 'relative', display: 'inline-block' }}>
       <h2
-        style={{
-          fontFamily: 'var(--font-display)',
-          fontSize: 'var(--text-3xl)',
-          fontWeight: 'var(--weight-bold)',
-          letterSpacing: 'var(--tracking-tight)',
-          ...style,
-        }}
+        className="t-h1"
+        style={{ color: 'var(--text-primary)', ...style }}
       >
         {children}
       </h2>
@@ -46,16 +68,16 @@ export function SectionTitle({ children, style }: SectionTitleProps) {
           initial={{ scaleX: 0 }}
           whileInView={{ scaleX: 1 }}
           viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           style={{
             position: 'absolute',
-            bottom: -2,
+            bottom: -6,
             left: 0,
             right: 0,
             height: 1,
-            backgroundColor: 'var(--signal)',
+            backgroundColor: 'currentColor',
             transformOrigin: 'left',
-            opacity: 0.4,
+            opacity: 0.28,
           }}
         />
       )}

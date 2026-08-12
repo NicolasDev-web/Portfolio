@@ -11,14 +11,14 @@ export function Divider({ className = '', label }: DividerProps) {
           display: 'flex',
           alignItems: 'center',
           gap: 'var(--space-4)',
-          margin: 'var(--space-8) 0',
+          margin: 'var(--space-12) 0',
         }}
         className={className}
         role="separator"
       >
-        <span style={{ flex: 1, height: 1, backgroundColor: 'var(--border)' }} />
-        <span className="eyebrow" style={{ margin: 0 }}>{label}</span>
-        <span style={{ flex: 1, height: 1, backgroundColor: 'var(--border)' }} />
+        <span style={{ flex: 1, height: 1, backgroundColor: 'var(--border-hairline)' }} />
+        <span className="t-meta" style={{ margin: 0 }}>{label}</span>
+        <span style={{ flex: 1, height: 1, backgroundColor: 'var(--border-hairline)' }} />
       </div>
     )
   }
@@ -27,8 +27,8 @@ export function Divider({ className = '', label }: DividerProps) {
     <hr
       style={{
         border: 'none',
-        borderTop: 'var(--border-base)',
-        margin: 'var(--space-8) 0',
+        borderTop: '1px solid var(--border-hairline)',
+        margin: 'var(--space-12) 0',
       }}
       className={className}
     />

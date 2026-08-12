@@ -12,48 +12,44 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* scroll-behavior: smooth foi REMOVIDO — o Lenis dirige o scroll
+     e as duas coisas brigam. Ver App.tsx. */
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  background: var(--bg-canvas);
 }
 
 body {
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-normal);
-  letter-spacing: var(--tracking-normal);
-  color: var(--ink);
-  background-color: var(--paper);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-body);
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  /* overflow-x: hidden foi REMOVIDO do body de propósito: quebra
+     position: sticky. Quem sangra para fora da tela (a palavra do
+     herói) declara overflow-x na própria seção. */
 }
 
-/* Tipografia base */
+/* Tipografia base — h1..h6 ficam no GROTESK.
+   A serif editorial é opt-in via .t-display-* / --font-editorial. */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  color: var(--ink);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  line-height: var(--lh-h2);
+  letter-spacing: var(--ls-h2);
+  color: var(--text-primary);
 }
 
 a {
-  color: var(--signal);
+  color: var(--text-primary);
   text-decoration: none;
-  transition: opacity var(--duration-fast) var(--ease-out-expo);
+  transition: opacity var(--dur-micro) var(--ease-micro);
 }
-a:hover { opacity: 0.75; }
+a:hover { opacity: 0.72; }
 
 img, video, canvas, svg {
   display: block;
@@ -61,43 +57,216 @@ img, video, canvas, svg {
 }
 
 /* ============================================================
-   FUNDO — GRADE CARTESIANA "CADERNO DE LABORATÓRIO"
-   Duas camadas: grade maior + subdividing minor
+   GRAIN — OBRIGATÓRIO
+   É o que impede a paleta acromática de ler como bege digital
+   chapado. Montado uma vez na raiz (ui/Grain.tsx).
+
+   Implementado como background data-URI em vez de filter: url(#id):
+   o feTurbulence já é um gerador, então usar os dois empilha ruído
+   em cima de ruído. Um mecanismo só, mesmo resultado visual.
    ============================================================ */
 
-body::before {
-  content: '';
+.grain {
   position: fixed;
   inset: 0;
-  z-index: -1;
-  opacity: 0.85; /* grade ligeiramente mais presente — assinatura visual */
-  background-image:
-    /* linhas verticais maiores */
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
-    /* linhas horizontais maiores */
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px),
-    /* linhas verticais menores */
-    linear-gradient(to right, var(--grid-faint) 1px, transparent 1px),
-    /* linhas horizontais menores */
-    linear-gradient(to bottom, var(--grid-faint) 1px, transparent 1px);
-  background-size:
-    calc(var(--grid-cell) * 4) calc(var(--grid-cell) * 4),
-    calc(var(--grid-cell) * 4) calc(var(--grid-cell) * 4),
-    var(--grid-cell) var(--grid-cell),
-    var(--grid-cell) var(--grid-cell);
+  z-index: var(--z-grain);
   pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* body::after removido (Chanel cut): o radial-gradient que apagava a grade
-   contradiz a identidade "caderno de laboratório". Um instrumento de precisão
-   não tem vinheta decorativa — a grade existe inteira ou não existe. */
+/* Grain é textura, não movimento — permanece sob reduced-motion. */
 
 /* ============================================================
-   FOCO DE TECLADO — acessibilidade visível
+   TIPOGRAFIA — UTILITÁRIOS
+   ============================================================ */
+
+/* Serif editorial. Só hero words e display headings.
+   Uma escala de display por seção; um display-hero por página. */
+.t-display-hero {
+  font-family: var(--font-editorial);
+  font-size: var(--fs-display-hero);
+  line-height: var(--lh-display-hero);
+  letter-spacing: var(--ls-display-hero);
+  font-weight: 500;
+}
+
+.t-display-1 {
+  font-family: var(--font-editorial);
+  font-size: var(--fs-display-1);
+  line-height: var(--lh-display-1);
+  letter-spacing: var(--ls-display-1);
+  font-weight: 500;
+}
+
+.t-display-2 {
+  font-family: var(--font-editorial);
+  font-size: var(--fs-display-2);
+  line-height: var(--lh-display-2);
+  letter-spacing: var(--ls-display-2);
+  font-weight: 500;
+}
+
+.t-h1 { font-family: var(--font-ui); font-size: var(--fs-h1); line-height: var(--lh-h1); letter-spacing: var(--ls-h1); font-weight: 500; }
+.t-h2 { font-family: var(--font-ui); font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); font-weight: 500; }
+.t-h3 { font-family: var(--font-ui); font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); font-weight: 500; }
+.t-h4 { font-family: var(--font-ui); font-size: var(--fs-h4); line-height: var(--lh-h4); font-weight: 500; }
+
+.t-body-lg { font-size: var(--fs-body-lg); line-height: var(--lh-body-lg); max-width: var(--measure); }
+.t-body    { font-size: var(--fs-body);    line-height: var(--lh-body);    max-width: var(--measure); }
+.t-body-sm { font-size: var(--fs-body-sm); line-height: var(--lh-body-lg); }
+.t-caption { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); }
+
+/* O eyebrow — tecido conjuntivo do sistema, aparece nas 4 referências. */
+.t-meta,
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+  letter-spacing: var(--ls-meta);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.font-mono { font-family: var(--font-mono); }
+.font-display { font-family: var(--font-ui); }
+.font-editorial { font-family: var(--font-editorial); }
+
+.text-mono {
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+  font-feature-settings: "tnum" 1; /* numerais tabelados */
+}
+
+/* ============================================================
+   DEVICES DE LAYOUT ASSINATURA
+   ============================================================ */
+
+/* Device 1 — cartão flutuante sobre tela tingida (ref-editorial) */
+.surface-float {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+}
+
+/* Device 2 — label vertical rotacionado (ref-editorial, "Categories +") */
+.label-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--ls-meta);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Device 3 — sangria de display fora da tela.
+   overflow-x mora AQUI, na seção, nunca no body. */
+.bleed-section {
+  overflow-x: clip;
+}
+
+/* Device 4 — pill / chip (ref-dark-3d, "VISUAL IDENTITY") */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* alvo de toque acessível */
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--ls-meta);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: transparent;
+  transition: color var(--dur-micro) var(--ease-micro),
+              border-color var(--dur-micro) var(--ease-micro),
+              background-color var(--dur-micro) var(--ease-micro);
+}
+
+.chip:hover {
+  color: var(--bg-canvas);
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+/* Botão circular magnético (ref-editorial "Slide") */
+.btn-circle {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-full);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: var(--ls-meta);
+  text-transform: uppercase;
+  color: var(--text-primary);
+  cursor: pointer;
+  will-change: transform;
+  transition: background-color var(--dur-ui) var(--ease-micro),
+              color var(--dur-ui) var(--ease-micro),
+              border-color var(--dur-ui) var(--ease-micro);
+}
+
+.btn-circle:hover {
+  background: var(--text-primary);
+  color: var(--bg-canvas);
+  border-color: var(--text-primary);
+}
+
+/* ============================================================
+   LOGOS DE MARCA DE TERCEIROS
+   O sistema é acromático, mas apagar a cor de uma marca apaga o
+   reconhecimento. Solução: cinza em repouso, cor plena na interação.
+   ============================================================ */
+
+.brand-logo {
+  filter: grayscale(1) contrast(0.9);
+  opacity: 0.75;
+  transition: filter var(--dur-ui) var(--ease-micro),
+              opacity var(--dur-ui) var(--ease-micro);
+}
+
+a:hover .brand-logo,
+a:focus-visible .brand-logo,
+button:hover .brand-logo,
+button:focus-visible .brand-logo,
+.brand-logo:hover,
+[data-logo-host]:hover .brand-logo,
+[data-logo-host]:focus-within .brand-logo {
+  filter: grayscale(0) contrast(1);
+  opacity: 1;
+}
+
+/* ============================================================
+   RECEITAS DE MOTION — estados de repouso
+   ============================================================ */
+
+/* Receita 1 — line mask reveal. O workhorse. */
+.reveal-line { overflow: hidden; display: block; }
+.reveal-line > * {
+  display: block;
+  transform: translateY(110%);
+  will-change: transform;
+}
+
+/* Receita 9 — image reveal */
+.reveal-image { overflow: hidden; clip-path: inset(100% 0 0 0); }
+.reveal-image > img { transform: scale(1.15); will-change: transform; }
+
+/* ============================================================
+   FOCO DE TECLADO
    ============================================================ */
 
 :focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
@@ -107,84 +276,68 @@ body::before {
 }
 
 /* ============================================================
-   UTILITÁRIOS DE TIPOGRAFIA
-   ============================================================ */
-
-.font-mono { font-family: var(--font-mono); }
-.font-display { font-family: var(--font-display); }
-
-.text-mono {
-  font-family: var(--font-mono);
-  letter-spacing: var(--tracking-mono);
-  font-feature-settings: "tnum" 1;  /* numerais tabelados */
-}
-
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* ============================================================
-   SELEÇÃO DE TEXTO
+   SELEÇÃO E SCROLLBAR
    ============================================================ */
 
 ::selection {
-  background-color: var(--signal-dim);
-  color: var(--ink);
+  background-color: var(--ink-900);
+  color: var(--cream-100);
 }
 
-/* ============================================================
-   SCROLLBAR DISCRETA
-   ============================================================ */
+.inverse ::selection {
+  background-color: var(--cream-100);
+  color: var(--ink-900);
+}
 
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: var(--ink-200);
   border-radius: var(--radius-full);
 }
-::-webkit-scrollbar-thumb:hover { background: var(--muted-2); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-300); }
 
 /* ============================================================
-   ANIMAÇÃO: PONTO DO LOGO NX. — cursor de instrumento ativo
-   Loop único e sutil: opacidade 100→30→100 uma vez ao carregar,
-   depois mantém estável. Respeitado por prefers-reduced-motion.
+   REDUCED MOTION
+   Toda receita precisa de um ramo aqui. Zerar durações NÃO basta:
+   receitas cujo estado de repouso é invisível (máscaras, clip-path)
+   têm que resolver para o estado FINAL, senão o conteúdo some.
    ============================================================ */
 
-@keyframes logo-dot-pulse {
-  0%   { opacity: 1; }
-  45%  { opacity: 0.2; }
-  55%  { opacity: 0.2; }
-  100% { opacity: 1; }
-}
-
-.logo-dot {
-  color: var(--signal);
-  display: inline-block;
-  animation: logo-dot-pulse 2s var(--ease-out-expo) 0.6s 1 forwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .logo-dot { animation: none; }
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Reveals resolvem para o fim, não para o escondido. */
+  .reveal-line > * { transform: none; }
+  .reveal-image { clip-path: none; }
+  .reveal-image > img { transform: none; }
+
+  /* Grain permanece: é textura, não movimento. */
 }
 
 /* ============================================================
-   RESPONSIVIDADE MOBILE
+   MOBILE
    ============================================================ */
 
 @media (max-width: 768px) {
   :root {
-    --container-pad: 1rem;
-    --section-gap: clamp(3rem, 8vw, 5rem);
-    --grid-cell: 30px; /* grade menor em mobile */
+    --gutter: 16px;
+    --space-section-y: clamp(64px, 10vh, 96px);
   }
 
   /* Oculta nav desktop em mobile */
   .desktop-nav {
     display: none !important;
+  }
+
+  /* Device 2 escondido abaixo de md, conforme o sistema */
+  .label-vertical {
+    display: none;
   }
 }

@@ -34,6 +34,15 @@ function useCountUp(target: string, active: boolean) {
   return display
 }
 
+/**
+ * Bloco de KPI. O número fica em mono com numerais tabelados — num
+ * portfólio de dados o alinhamento em coluna vale mais que a elegância
+ * da serif, e o mono é a terceira família, então não conflita com a
+ * regra de "uma escala de display por seção".
+ *
+ * O salto de escala entre o número e o label é o que carrega a
+ * hierarquia aqui, já que não há cor para carregá-la.
+ */
 export function Kpi({ label, value, description, inView = true, animate = true }: KpiProps) {
   const displayed = useCountUp(value, inView && animate)
   const ref = useRef<HTMLDivElement>(null)
@@ -41,41 +50,31 @@ export function Kpi({ label, value, description, inView = true, animate = true }
   return (
     <div
       ref={ref}
-      style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}
+      style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}
     >
       <span
         className="text-mono"
         style={{
           fontFamily: 'var(--font-mono)',
-          fontSize: 'var(--text-2xl)',
-          fontWeight: 'var(--weight-bold)',
-          color: 'var(--signal)',
+          fontSize: 'var(--fs-h1)',
+          fontWeight: 500,
+          color: 'var(--text-primary)',
           lineHeight: 1,
-          letterSpacing: 'var(--tracking-mono)',
-          fontFeatureSettings: '"tnum" 1', /* numerais tabelados: alinhamento em colunas */
+          letterSpacing: '-0.02em',
+          fontFeatureSettings: '"tnum" 1',
           fontVariantNumeric: 'tabular-nums',
         }}
       >
         {displayed}
       </span>
-      <span
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 'var(--text-xs)',
-          fontWeight: 'var(--weight-medium)',
-          letterSpacing: 'var(--tracking-wide)',
-          textTransform: 'uppercase',
-          color: 'var(--muted)',
-        }}
-      >
-        {label}
-      </span>
+      <span className="t-meta">{label}</span>
       {description && (
         <span
           style={{
-            fontSize: 'var(--text-sm)',
-            color: 'var(--muted-2)',
-            lineHeight: 'var(--leading-snug)',
+            fontSize: 'var(--fs-caption)',
+            color: 'var(--text-muted)',
+            lineHeight: 'var(--lh-caption)',
+            maxWidth: 'var(--measure-narrow)',
           }}
         >
           {description}

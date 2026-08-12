@@ -2,26 +2,37 @@ import type { ReactNode } from 'react'
 
 interface TagProps {
   children: ReactNode
+  /**
+   * Sem cor disponível, a hierarquia vem do preenchimento:
+   * default = hairline · signal = tinta sólida · value = hairline forte
+   */
   variant?: 'default' | 'signal' | 'value'
   className?: string
 }
 
+/**
+ * Device 4 — pill / chip.
+ * (ref-dark-3d, a linha "VISUAL IDENTITY" "WEB DESIGN")
+ *
+ * Hover inverte para tinta sólida. Numa linha, escalonar a entrada
+ * em 60ms (ver chipStagger em lib/motion).
+ */
 export function Tag({ children, variant = 'default', className = '' }: TagProps) {
   const styles: Record<string, React.CSSProperties> = {
     default: {
-      backgroundColor: 'var(--surface-2)',
-      color: 'var(--muted)',
-      border: 'var(--border-base)',
+      backgroundColor: 'transparent',
+      color: 'var(--text-secondary)',
+      border: '1px solid var(--border-hairline)',
     },
     signal: {
-      backgroundColor: 'var(--signal-dim)',
-      color: 'var(--signal)',
-      border: '1px solid var(--signal)',
+      backgroundColor: 'var(--text-primary)',
+      color: 'var(--bg-canvas)',
+      border: '1px solid var(--text-primary)',
     },
     value: {
-      backgroundColor: 'rgba(221,163,43,0.1)',
-      color: 'var(--value)',
-      border: '1px solid var(--value)',
+      backgroundColor: 'transparent',
+      color: 'var(--text-primary)',
+      border: '1px solid var(--border-strong)',
     },
   }
 
@@ -31,13 +42,13 @@ export function Tag({ children, variant = 'default', className = '' }: TagProps)
         display: 'inline-flex',
         alignItems: 'center',
         fontFamily: 'var(--font-mono)',
-        fontSize: 'var(--text-xs)',
-        fontWeight: 'var(--weight-medium)',
-        letterSpacing: 'var(--tracking-wide)', /* uppercase exige tracking deliberado */
+        fontSize: 'var(--fs-meta)',
+        fontWeight: 500,
+        letterSpacing: 'var(--ls-meta)',
         textTransform: 'uppercase',
-        padding: '2px 8px',
-        borderRadius: 'var(--radius-sm)',
-        lineHeight: 1.6,
+        padding: '5px 12px',
+        borderRadius: 'var(--radius-full)',
+        lineHeight: 1.5,
         ...styles[variant],
       }}
       className={className}

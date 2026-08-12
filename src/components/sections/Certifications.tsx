@@ -7,6 +7,14 @@ import { fadeUp, staggerContainer } from '@/lib/motion'
 
 const LOGO_BASE = `${import.meta.env.BASE_URL}logos/`
 
+/* ============================================================
+   04 — CURSOS & CERTIFICAÇÕES
+
+   Orçamento de motion (limite: 2 por altura de tela):
+   1. Entrada escalonada dos cards
+   (o hover de elevação do Card é micro-interação, não receita)
+   ============================================================ */
+
 export function Certifications() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Lang
@@ -20,81 +28,103 @@ export function Certifications() {
         whileInView="show"
         viewport={{ once: true, margin: '-80px' }}
       >
-        <motion.div variants={!shouldReduceMotion ? fadeUp : undefined} style={{ marginBottom: 'var(--space-10)' }}>
-          <Eyebrow>{t('sections.certifications')}</Eyebrow>
+        <motion.div
+          variants={!shouldReduceMotion ? fadeUp : undefined}
+          style={{ marginBottom: 'var(--space-16)', maxWidth: 'var(--measure)' }}
+        >
+          <Eyebrow index="04">{t('nav.certifications')}</Eyebrow>
           <SectionTitle>{t('sections.certifications')}</SectionTitle>
         </motion.div>
 
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-          gap: 'var(--space-4)',
-        }}>
-          {certifications.map((cert) => (
-            <motion.div key={cert.id} variants={!shouldReduceMotion ? fadeUp : undefined}>
-              <motion.div
-                whileHover={!shouldReduceMotion ? { y: -3 } : undefined}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                style={{ height: '100%', willChange: 'transform' }}
-              >
-                <Card as="article" style={{ height: '100%' }}>
-                  <div style={{ display: 'flex', gap: 'var(--space-4)', alignItems: 'flex-start' }}>
-                    {/* Logo da instituição */}
-                    <div style={{
-                      width: 46,
-                      height: 46,
-                      flexShrink: 0,
-                      borderRadius: 'var(--radius-sm)',
-                      backgroundColor: 'var(--surface-2)',
-                      border: 'var(--border-base)',
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
+            gap: 'var(--space-6)',
+            alignItems: 'start',
+            marginLeft: 'clamp(0px, 5vw, 96px)',
+          }}
+        >
+          {certifications.map((cert, i) => (
+            <motion.div
+              key={cert.id}
+              variants={!shouldReduceMotion ? fadeUp : undefined}
+              /* Ancestral "hoverável" do logo: devolve a cor da marca
+                 na interação sem sujar a paleta acromática em repouso. */
+              data-logo-host
+              style={{ height: '100%' }}
+            >
+              <Card as="article" style={{ height: '100%', padding: 'var(--space-8)' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--space-6)',
+                    height: '100%',
+                  }}
+                >
+                  <div
+                    style={{
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
+                      justifyContent: 'space-between',
+                      gap: 'var(--space-4)',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 48,
+                        height: 48,
+                        flexShrink: 0,
+                        borderRadius: 'var(--radius-md)',
+                        backgroundColor: 'var(--bg-alt)',
+                        border: '1px solid var(--border-hairline)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
                       <img
                         src={`${LOGO_BASE}${cert.logo}`}
-                        alt={cert.org}
+                        alt=""
+                        aria-hidden="true"
                         width={26}
                         height={26}
                         loading="lazy"
-                        style={{ display: 'block', objectFit: 'contain', maxWidth: 26, maxHeight: 26 }}
+                        className="brand-logo"
+                        style={{ objectFit: 'contain', maxWidth: 26, maxHeight: 26 }}
                       />
-                    </div>
+                    </span>
 
-                    {/* Texto */}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <h3 style={{
-                        fontFamily: 'var(--font-display)',
-                        fontSize: 'var(--text-base)',
-                        fontWeight: 'var(--weight-semibold)',
-                        lineHeight: 'var(--leading-snug)',
-                        marginBottom: 'var(--space-1)',
-                      }}>
-                        {cert.name}
-                      </h3>
-                      <p style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: 'var(--text-xs)',
-                        color: 'var(--muted)',
-                        letterSpacing: 'var(--tracking-mono)',
-                      }}>
-                        {cert.org} · {cert.date[lang]}
-                      </p>
-                      {'credentialId' in cert && cert.credentialId && (
-                        <p style={{
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: 'var(--text-xs)',
-                          color: 'var(--muted-2)',
-                          letterSpacing: 'var(--tracking-mono)',
-                          marginTop: 'var(--space-2)',
-                        }}>
-                          ID: {cert.credentialId}
-                        </p>
-                      )}
-                    </div>
+                    <span className="t-meta" aria-hidden="true" style={{ opacity: 0.6 }}>
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
                   </div>
-                </Card>
-              </motion.div>
+
+                  <div style={{ flex: 1 }}>
+                    <p className="t-meta" style={{ marginBottom: 'var(--space-3)' }}>
+                      {cert.org} · {cert.date[lang]}
+                    </p>
+
+                    <h3 className="t-h4" style={{ maxWidth: 'var(--measure)' }}>
+                      {cert.name}
+                    </h3>
+                  </div>
+
+                  {'credentialId' in cert && cert.credentialId && (
+                    <p
+                      className="t-meta"
+                      style={{
+                        paddingTop: 'var(--space-4)',
+                        borderTop: '1px solid var(--border-hairline)',
+                        wordBreak: 'break-all',
+                      }}
+                    >
+                      ID {cert.credentialId}
+                    </p>
+                  )}
+                </div>
+              </Card>
             </motion.div>
           ))}
         </div>

@@ -1,11 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { easings, durations } from '@/lib/motion'
 
 interface HeroPlaneProps {
   reducedMotion?: boolean
   inView?: boolean
   lang?: 'pt' | 'en'
 }
+
+/* ============================================================
+   HERO PLANE — plano cartesiano interativo.
+
+   Repintado para a rampa de tinta: agora vive dentro do cartão
+   flutuante, sobre --cream-0, sem a grade global de fundo que
+   existia antes.
+
+   Onde a cor separava as camadas, agora separam peso de traço,
+   padrão de tracejado, forma do marcador e opacidade:
+   • eixos      — traço contínuo, hairline
+   • ticks      — traço contínuo mais curto, opacidade menor
+   • projetos   — disco sólido + halo, marcador CHEIO
+   • crosshair  — tracejado + anel VAZADO, nunca sólido
+   ============================================================ */
 
 const PROJECTS = [
   { x: 0.22, y: 0.55, label: 'Churn' },
@@ -57,7 +73,6 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
   const ticksY = Math.floor(h / 60)
 
   return (
-    <>
     <svg
       ref={svgRef}
       viewBox={`0 0 ${w} ${h}`}
@@ -69,21 +84,21 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
       aria-hidden="true"
       style={{ display: 'block', overflow: 'visible' }}
     >
-      {/* Eixos */}
-      <line x1={0} y1={h * 0.8} x2={w} y2={h * 0.8} stroke="var(--grid)" strokeWidth={1} />
-      <line x1={w * 0.1} y1={0} x2={w * 0.1} y2={h} stroke="var(--grid)" strokeWidth={1} />
+      {/* Eixos — hairline contínua */}
+      <line x1={0} y1={h * 0.8} x2={w} y2={h * 0.8} stroke="var(--ink-300)" strokeWidth={1} />
+      <line x1={w * 0.1} y1={0} x2={w * 0.1} y2={h} stroke="var(--ink-300)" strokeWidth={1} />
 
       {/* Ticks eixo X */}
       {Array.from({ length: ticksX }, (_, i) => {
         const tx = w * 0.1 + (i + 1) * ((w * 0.9) / ticksX)
         return (
           <g key={`tx-${i}`}>
-            <line x1={tx} y1={h * 0.8 - 3} x2={tx} y2={h * 0.8 + 3} stroke="var(--muted-2)" strokeWidth={1} />
+            <line x1={tx} y1={h * 0.8 - 3} x2={tx} y2={h * 0.8 + 3} stroke="var(--ink-300)" strokeWidth={1} opacity={0.7} />
             <text
               x={tx}
               y={h * 0.8 + 14}
               textAnchor="middle"
-              fill="var(--muted-2)"
+              fill="var(--text-muted)"
               fontFamily="var(--font-mono)"
               fontSize={9}
             >
@@ -98,12 +113,12 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
         const ty = h * 0.8 - (i + 1) * ((h * 0.75) / ticksY)
         return (
           <g key={`ty-${i}`}>
-            <line x1={w * 0.1 - 3} y1={ty} x2={w * 0.1 + 3} y2={ty} stroke="var(--muted-2)" strokeWidth={1} />
+            <line x1={w * 0.1 - 3} y1={ty} x2={w * 0.1 + 3} y2={ty} stroke="var(--ink-300)" strokeWidth={1} opacity={0.7} />
             <text
               x={w * 0.1 - 8}
               y={ty + 4}
               textAnchor="end"
-              fill="var(--muted-2)"
+              fill="var(--text-muted)"
               fontFamily="var(--font-mono)"
               fontSize={9}
             >
@@ -113,25 +128,45 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
         )
       })}
 
-      {/* Seta eixo X */}
+      {/* Setas dos eixos */}
       <polygon
         points={`${w},${h * 0.8} ${w - 8},${h * 0.8 - 4} ${w - 8},${h * 0.8 + 4}`}
-        fill="var(--muted-2)"
+        fill="var(--ink-300)"
       />
-      {/* Seta eixo Y */}
       <polygon
         points={`${w * 0.1},0 ${w * 0.1 - 4},8 ${w * 0.1 + 4},8`}
-        fill="var(--muted-2)"
+        fill="var(--ink-300)"
       />
 
-      {/* Label eixos */}
-      <text x={w - 2} y={h * 0.8 + 14} textAnchor="end" fill="var(--muted)" fontFamily="var(--font-mono)" fontSize={9}>{lang === 'en' ? 'experience' : 'experiência'}</text>
-      <text x={w * 0.1 + 6} y={12} fill="var(--muted)" fontFamily="var(--font-mono)" fontSize={9}>{lang === 'en' ? 'impact' : 'impacto'}</text>
+      {/* Rótulos dos eixos — meta, mais pesado que os ticks */}
+      <text
+        x={w - 2}
+        y={h * 0.8 + 14}
+        textAnchor="end"
+        fill="var(--text-secondary)"
+        fontFamily="var(--font-mono)"
+        fontSize={9}
+        letterSpacing="0.14em"
+      >
+        {lang === 'en' ? 'EXPERIENCE' : 'EXPERIÊNCIA'}
+      </text>
+      <text
+        x={w * 0.1 + 6}
+        y={12}
+        fill="var(--text-secondary)"
+        fontFamily="var(--font-mono)"
+        fontSize={9}
+        letterSpacing="0.14em"
+      >
+        {lang === 'en' ? 'IMPACT' : 'IMPACTO'}
+      </text>
 
-      {/* Pontos de projeto */}
+      {/* Pontos de projeto — marcador CHEIO, o oposto do crosshair vazado */}
       {PROJECTS.map((pt, i) => {
         const px = w * 0.1 + pt.x * w * 0.88
         const py = h * 0.8 - pt.y * h * 0.75
+        /* Rótulo à esquerda quando o ponto está perto da borda direita */
+        const flip = pt.x > 0.66
         return (
           <motion.g
             key={pt.label}
@@ -140,19 +175,30 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
               show: {
                 opacity: 1,
                 scale: 1,
-                transition: { delay: 0.8 + i * 0.12, duration: 0.3, ease: [0.34, 1.56, 0.64, 1] },
+                transition: { delay: 0.8 + i * 0.12, duration: durations.ui, ease: easings.reveal },
               },
             } : undefined}
             initial={!shouldReduceMotion && inView ? 'hidden' : undefined}
             animate={!shouldReduceMotion && inView ? 'show' : undefined}
           >
-            <circle cx={px} cy={py} r={4} fill="var(--signal)" opacity={0.8} />
-            <circle cx={px} cy={py} r={8} fill="var(--signal)" opacity={0.1} />
+            <circle cx={px} cy={py} r={9} fill="var(--text-primary)" opacity={0.08} />
+            <circle cx={px} cy={py} r={3.5} fill="var(--text-primary)" />
+            <text
+              x={flip ? px - 9 : px + 9}
+              y={py - 7}
+              textAnchor={flip ? 'end' : 'start'}
+              fill="var(--text-muted)"
+              fontFamily="var(--font-mono)"
+              fontSize={9}
+              letterSpacing="0.06em"
+            >
+              {pt.label}
+            </text>
           </motion.g>
         )
       })}
 
-      {/* Crosshair que segue o cursor — aparece apenas após onMouseEnter */}
+      {/* Crosshair — tracejado + anel VAZADO. Só após onMouseEnter. */}
       {!shouldReduceMotion && cursorActive && (
         <motion.g
           animate={{ x: cx, y: cy, opacity: 1 }}
@@ -160,22 +206,21 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
           transition={{ type: 'spring', stiffness: 200, damping: 28, mass: 0.5 }}
           style={{ originX: '0px', originY: '0px' }}
         >
-          <line x1={-w} y1={0} x2={w} y2={0} stroke="var(--signal)" strokeWidth={0.5} strokeDasharray="3 4" opacity={0.4} />
-          <line x1={0} y1={-h} x2={0} y2={h} stroke="var(--signal)" strokeWidth={0.5} strokeDasharray="3 4" opacity={0.4} />
-          <circle cx={0} cy={0} r={3} fill="var(--signal)" opacity={0.6} />
+          <line x1={-w} y1={0} x2={w} y2={0} stroke="var(--text-primary)" strokeWidth={0.75} strokeDasharray="3 5" opacity={0.45} />
+          <line x1={0} y1={-h} x2={0} y2={h} stroke="var(--text-primary)" strokeWidth={0.75} strokeDasharray="3 5" opacity={0.45} />
+          <circle cx={0} cy={0} r={5} fill="none" stroke="var(--text-primary)" strokeWidth={1} opacity={0.8} />
           <text
-            x={6}
-            y={-6}
-            fill="var(--signal)"
+            x={9}
+            y={-9}
+            fill="var(--text-primary)"
             fontFamily="var(--font-mono)"
             fontSize={8}
-            opacity={0.7}
+            opacity={0.75}
           >
             ({(cursor.x * 100).toFixed(0)}, {((1 - cursor.y) * 100).toFixed(0)})
           </text>
         </motion.g>
       )}
     </svg>
-    </>
   )
 }

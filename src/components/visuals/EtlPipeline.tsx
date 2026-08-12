@@ -5,16 +5,36 @@ interface EtlPipelineProps {
   inView?: boolean
 }
 
-const NODES = [
-  { id: 'extract', label: 'Extract', sub: 'Salesforce · SQL Server', x: 60, y: 100 },
-  { id: 'transform', label: 'Transform', sub: 'Pentaho PDI · Python', x: 240, y: 100 },
-  { id: 'load', label: 'Load', sub: 'Power BI · Data Lake', x: 420, y: 100 },
+/* `mark` — forma do estágio. Sem matiz, a forma é o canal categórico
+   mais forte disponível: círculo → quadrado → triângulo. */
+type Mark = 'circle' | 'square' | 'triangle'
+
+const NODES: { id: string; label: string; sub: string; x: number; y: number; mark: Mark }[] = [
+  { id: 'extract', label: 'Extract', sub: 'Salesforce · SQL Server', x: 60, y: 100, mark: 'circle' },
+  { id: 'transform', label: 'Transform', sub: 'Pentaho PDI · Python', x: 240, y: 100, mark: 'square' },
+  { id: 'load', label: 'Load', sub: 'Power BI · Data Lake', x: 420, y: 100, mark: 'triangle' },
 ]
 
 const EDGES = [
   { from: 0, to: 1 },
   { from: 1, to: 2 },
 ]
+
+/* Marcador de estágio — desenhado como path para caber num único elemento */
+function StageMark({ type, cx, cy, r = 4.5 }: { type: Mark; cx: number; cy: number; r?: number }) {
+  if (type === 'circle') {
+    return <circle cx={cx} cy={cy} r={r} fill="var(--signal)" />
+  }
+  if (type === 'square') {
+    return <rect x={cx - r} y={cy - r} width={r * 2} height={r * 2} fill="var(--signal)" />
+  }
+  return (
+    <polygon
+      points={`${cx},${cy - r * 1.15} ${cx + r * 1.1},${cy + r * 0.85} ${cx - r * 1.1},${cy + r * 0.85}`}
+      fill="var(--signal)"
+    />
+  )
+}
 
 /* Pacote de dados que flui na aresta */
 function Packet({ x1, y1, x2, y2, delay, shouldReduceMotion }: {
@@ -74,7 +94,7 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
               {/* Seta */}
               <polygon
                 points={`${x2},${y2} ${x2 - 8},${y2 - 4} ${x2 - 8},${y2 + 4}`}
-                fill="var(--muted-2)"
+                fill="var(--muted)"
               />
               {/* Pacotes */}
               {inView && (
@@ -108,7 +128,7 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
               stroke="var(--border)"
               strokeWidth={1}
             />
-            {/* Indicador de cor na borda esquerda */}
+            {/* Régua de tinta na borda esquerda */}
             <rect
               x={node.x - nodeW / 2}
               y={node.y + 8}
@@ -117,6 +137,8 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
               rx={2}
               fill="var(--signal)"
             />
+            {/* Marcador de forma — identifica o estágio sem recorrer a matiz */}
+            <StageMark type={node.mark} cx={node.x + nodeW / 2 - 13} cy={node.y + 15} />
             <text
               x={node.x - nodeW / 2 + 14}
               y={node.y + 22}
@@ -145,7 +167,11 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
           animate={inView ? { opacity: 1, scale: [1, 1.04, 1] } : undefined}
           transition={{ duration: 0.5, delay: 1.2, ease: [0.34, 1.56, 0.64, 1], repeat: 1 }}
         >
-          <rect x={190} y={170} width={130} height={36} rx={8} fill="var(--positive)" opacity={0.12} stroke="var(--positive)" strokeWidth={1} />
+          <rect
+            x={190} y={170} width={130} height={36} rx={8}
+            fill="var(--signal)" fillOpacity={0.08}
+            stroke="var(--signal)" strokeWidth={1}
+          />
           <text
             x={255}
             y={185}
@@ -153,7 +179,7 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
             fontFamily="var(--font-mono)"
             fontSize={13}
             fontWeight={700}
-            fill="var(--positive)"
+            fill="var(--signal)"
           >
             −15h/semana
           </text>
@@ -163,8 +189,7 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
             textAnchor="middle"
             fontFamily="var(--font-mono)"
             fontSize={8}
-            fill="var(--positive)"
-            opacity={0.8}
+            fill="var(--muted)"
           >
             TRABALHO MANUAL ELIMINADO
           </text>

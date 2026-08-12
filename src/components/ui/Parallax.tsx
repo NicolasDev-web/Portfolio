@@ -1,24 +1,48 @@
-import { useRef, type ReactNode } from 'react'
-import { motion, useScroll, useTransform, useReducedMotion, useSpring } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion'
 
 interface ParallaxProps {
   children: ReactNode
-  /** Deslocamento vertical total em px ao cruzar o viewport (positivo = sobe ao rolar) */
+  /** Deslocamento vertical total em px ao cruzar o viewport */
   offset?: number
   /** Direção do movimento */
   direction?: 'up' | 'down'
+  /**
+   * Receita 10 — fator de profundidade para parallax de ponteiro (0.02–0.12).
+   * Quando definido, o elemento também responde ao mouse.
+   */
+  depth?: number
   style?: React.CSSProperties
   className?: string
 }
 
 /**
- * Envolve um elemento e o move suavemente no eixo Y conforme a página rola,
- * criando profundidade (parallax) dirigida pelo scroll. Amortecido com spring
- * para um movimento fluido. Respeita `prefers-reduced-motion`.
+ * Receita 10 — parallax de prop flutuante.
+ *
+ * Move o elemento no eixo Y conforme a página rola e, opcionalmente,
+ * em direção ao ponteiro por um fator de profundidade. Só transform,
+ * sempre com will-change — nunca animar top/left.
+ *
+ * Reduced motion: props ficam em repouso, deriva desligada.
  */
-export function Parallax({ children, offset = 48, direction = 'up', style, className }: ParallaxProps) {
+export function Parallax({
+  children,
+  offset = 48,
+  direction = 'up',
+  depth,
+  style,
+  className,
+}: ParallaxProps) {
   const ref = useRef<HTMLDivElement>(null)
   const shouldReduceMotion = useReducedMotion()
+  const [pointerFine, setPointerFine] = useState(false)
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -26,14 +50,58 @@ export function Parallax({ children, offset = 48, direction = 'up', style, class
   })
 
   const sign = direction === 'up' ? 1 : -1
-  const raw = useTransform(scrollYProgress, [0, 1], [offset * sign, -offset * sign])
-  const y = useSpring(raw, { stiffness: 120, damping: 30, mass: 0.4 })
+  const rawY = useTransform(scrollYProgress, [0, 1], [offset * sign, -offset * sign])
+  const scrollY = useSpring(rawY, { stiffness: 120, damping: 30, mass: 0.4 })
+
+  /* Deslocamento de ponteiro, somado ao de scroll */
+  const pointerX = useMotionValue(0)
+  const pointerY = useMotionValue(0)
+  const px = useSpring(pointerX, { stiffness: 60, damping: 20, mass: 0.8 })
+  const py = useSpring(pointerY, { stiffness: 60, damping: 20, mass: 0.8 })
+
+  useEffect(() => {
+    if (!depth) return
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)')
+    setPointerFine(mq.matches)
+    const onChange = (e: MediaQueryListEvent) => setPointerFine(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [depth])
+
+  const pointerActive = !!depth && pointerFine && !shouldReduceMotion
+
+  const handleMove = useCallback(
+    (e: PointerEvent) => {
+      if (!pointerActive) return
+      const cx = window.innerWidth / 2
+      const cy = window.innerHeight / 2
+      pointerX.set((e.clientX - cx) * depth!)
+      pointerY.set((e.clientY - cy) * depth!)
+    },
+    [pointerActive, depth, pointerX, pointerY],
+  )
+
+  useEffect(() => {
+    if (!pointerActive) return
+    window.addEventListener('pointermove', handleMove, { passive: true })
+    return () => window.removeEventListener('pointermove', handleMove)
+  }, [pointerActive, handleMove])
+
+  /* Soma scroll + ponteiro num único transform */
+  const combinedY = useTransform([scrollY, py] as never, (values: number[]) =>
+    pointerActive ? values[0] + values[1] : values[0],
+  )
 
   return (
     <motion.div
       ref={ref}
       className={className}
-      style={{ ...style, y: shouldReduceMotion ? 0 : y, willChange: 'transform' }}
+      style={{
+        ...style,
+        x: pointerActive ? px : 0,
+        y: shouldReduceMotion ? 0 : combinedY,
+        willChange: 'transform',
+      }}
     >
       {children}
     </motion.div>

@@ -38,6 +38,21 @@ const pt = {
     current: 'Atual',
     view_project: 'Ver projeto',
     view_code: 'Ver código',
+    skip: 'Pular para o conteúdo',
+    scroll: 'rolar',
+    /* Palavra de display do herói — sangra pela esquerda, uma por página */
+    hero_word: 'Dados.',
+    /* Marquee divisor: repetido em loop, nunca conteúdo primário */
+    marquee: 'Dados · Decisões · Impacto',
+    /* Labels verticais rotacionados (device 2) */
+    label_index: 'Índice',
+    label_selected: 'Selecionados',
+  },
+  footer: {
+    word: 'Falar.',
+    rights: '© 2026 Nicolas dos Santos Xavier',
+    place: 'Fortaleza, CE · Brasil',
+    built: 'Feito com React, TypeScript e teimosia tipográfica',
   },
 }
 
@@ -78,6 +93,18 @@ const en: typeof pt = {
     current: 'Present',
     view_project: 'View project',
     view_code: 'View code',
+    skip: 'Skip to content',
+    scroll: 'scroll',
+    hero_word: 'Data.',
+    marquee: 'Data · Decisions · Impact',
+    label_index: 'Index',
+    label_selected: 'Selected',
+  },
+  footer: {
+    word: 'Talk.',
+    rights: '© 2026 Nicolas dos Santos Xavier',
+    place: 'Fortaleza, BR · Brazil',
+    built: 'Built with React, TypeScript and typographic stubbornness',
   },
 }
 

@@ -1,66 +1,113 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { identity } from '@/content/cv'
-import { Section, SectionTitle, Eyebrow, Button } from '@/components/ui'
+import { Section, SectionTitle, Eyebrow, Button, MagneticButton } from '@/components/ui'
 import { fadeUp, staggerContainer } from '@/lib/motion'
+
+/* ============================================================
+   07 — CONTATO · FAIXA INVERSE (device 5)
+
+   Segunda e última faixa inverse da página. O rodapé logo abaixo
+   também é inverse e carrega a palavra em serif display; por isso
+   AQUI a tipografia fica toda no grotesk (SectionTitle) — duas
+   faixas escuras adjacentes não podem brigar pela mesma atenção.
+
+   Orçamento de motion (limite: 2 por altura de tela):
+   1. Entrada escalonada dos blocos
+   2. Receita 7 — botão circular magnético (já guardado por
+      (hover:hover) and (pointer:fine) dentro do componente)
+   ============================================================ */
 
 export function Contact() {
   const { t } = useTranslation()
   const shouldReduceMotion = useReducedMotion()
 
   return (
-    <Section id="contact">
+    <Section id="contact" inverse>
       <motion.div
         variants={!shouldReduceMotion ? staggerContainer(0.12) : undefined}
         initial={!shouldReduceMotion ? 'hidden' : undefined}
         whileInView="show"
         viewport={{ once: true, margin: '-80px' }}
-        style={{ maxWidth: 560 }}
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          gap: 'var(--space-12)',
+        }}
       >
-        <motion.div variants={!shouldReduceMotion ? fadeUp : undefined} style={{ marginBottom: 'var(--space-6)' }}>
-          <Eyebrow>{t('sections.contact')}</Eyebrow>
-          <SectionTitle>{t('contact.title')}</SectionTitle>
-        </motion.div>
+        {/* Bloco editorial — à esquerda, medida travada */}
+        <div style={{ flex: '1 1 420px', maxWidth: 'var(--measure)' }}>
+          <motion.div
+            variants={!shouldReduceMotion ? fadeUp : undefined}
+            style={{ marginBottom: 'var(--space-8)' }}
+          >
+            <Eyebrow index="07">{t('nav.contact')}</Eyebrow>
+            <SectionTitle>{t('contact.title')}</SectionTitle>
+          </motion.div>
 
-        <motion.p
+          <motion.p
+            variants={!shouldReduceMotion ? fadeUp : undefined}
+            className="t-body-lg"
+            style={{ color: 'var(--text-secondary)', marginBottom: 'var(--space-10)' }}
+          >
+            {t('contact.subtitle')}
+          </motion.p>
+
+          <motion.div
+            variants={!shouldReduceMotion ? fadeUp : undefined}
+            style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}
+          >
+            <Button href={identity.linkedin} variant="secondary" target="_blank" rel="noopener noreferrer">
+              {t('contact.linkedin_cta')}
+            </Button>
+            <Button href={identity.github} variant="secondary" target="_blank" rel="noopener noreferrer">
+              {t('contact.github_cta')}
+            </Button>
+          </motion.div>
+        </div>
+
+        {/* CTA principal — receita 7, o momento certo para ela */}
+        <motion.div
           variants={!shouldReduceMotion ? fadeUp : undefined}
           style={{
-            fontSize: 'var(--text-lg)',
-            color: 'var(--muted)',
-            lineHeight: 'var(--leading-normal)',
-            marginBottom: 'var(--space-8)',
+            flex: '0 1 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: 'var(--space-6)',
           }}
         >
-          {t('contact.subtitle')}
-        </motion.p>
+          <MagneticButton href={`mailto:${identity.email}`} ariaLabel={t('contact.email_cta')}>
+            <span
+              style={{
+                display: 'block',
+                textAlign: 'center',
+                lineHeight: 1.4,
+                padding: '0 var(--space-3)',
+              }}
+            >
+              {t('contact.email_cta')}
+            </span>
+          </MagneticButton>
 
-        <motion.div
-          variants={!shouldReduceMotion ? fadeUp : undefined}
-          style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}
-        >
-          <Button href={`mailto:${identity.email}`} variant="primary">
-            {t('contact.email_cta')}
-          </Button>
-          <Button href={identity.linkedin} variant="secondary" target="_blank" rel="noopener noreferrer">
-            {t('contact.linkedin_cta')}
-          </Button>
-          <Button href={identity.github} variant="ghost" target="_blank" rel="noopener noreferrer">
-            {t('contact.github_cta')}
-          </Button>
-        </motion.div>
-
-        <motion.div
-          variants={!shouldReduceMotion ? fadeUp : undefined}
-          style={{ marginTop: 'var(--space-8)' }}
-        >
-          <p style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 'var(--text-xs)',
-            color: 'var(--muted-2)',
-            letterSpacing: 'var(--tracking-mono)',
-          }}>
-            {identity.email} · {identity.phone}
-          </p>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {/* Alvo de toque de 44px mesmo com tipografia de 11px */}
+            <a
+              href={`mailto:${identity.email}`}
+              className="t-meta"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                minHeight: 44,
+                color: 'var(--text-primary)',
+              }}
+            >
+              {identity.email}
+            </a>
+            <span className="t-meta">{identity.phone}</span>
+          </div>
         </motion.div>
       </motion.div>
     </Section>

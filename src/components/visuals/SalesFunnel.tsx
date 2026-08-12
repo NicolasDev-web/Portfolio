@@ -5,12 +5,20 @@ interface SalesFunnelProps {
   inView?: boolean
 }
 
+/* Acromático: a largura da barra carrega a magnitude e o wash de tinta
+   sobe monotonicamente etapa a etapa (concentração). O estágio terminal
+   (Convertidos) é marcado por hachura 45° + régua de tinta sólida à
+   esquerda — canal de forma/textura, nunca matiz. */
 const STAGES = [
-  { id: 'leads',       label: 'Leads Gerados',    value: '12.4K',  pct: 1.0,  color: 'var(--signal)' },
-  { id: 'qualified',   label: 'Leads Qualificados',value: '4.1K',   pct: 0.72, color: 'var(--signal)' },
-  { id: 'proposal',    label: 'Em Proposta',       value: '1.2K',   pct: 0.48, color: 'var(--signal)' },
-  { id: 'converted',   label: 'Convertidos',       value: '312',    pct: 0.28, color: 'var(--positive)' },
+  { id: 'leads',       label: 'Leads Gerados',     value: '12.4K', pct: 1.0,  wash: 0.10, terminal: false },
+  { id: 'qualified',   label: 'Leads Qualificados',value: '4.1K',  pct: 0.72, wash: 0.15, terminal: false },
+  { id: 'proposal',    label: 'Em Proposta',       value: '1.2K',  pct: 0.48, wash: 0.20, terminal: false },
+  { id: 'converted',   label: 'Convertidos',       value: '312',   pct: 0.28, wash: 0.26, terminal: true  },
 ]
+
+/* Hachura a 45° — textura do estágio terminal */
+const HATCH_45 =
+  'repeating-linear-gradient(45deg, var(--signal) 0 1px, transparent 1px 6px)'
 
 const KPIS = [
   { label: 'VGV', value: 'R$2B+' },
@@ -61,11 +69,27 @@ export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunn
                     left: 0,
                     top: 0,
                     height: '100%',
-                    backgroundColor: stage.color,
-                    opacity: 0.15 + (1 - i * 0.15),
+                    backgroundColor: 'var(--signal)',
+                    opacity: stage.wash,
+                    backgroundImage: stage.terminal ? HATCH_45 : undefined,
                     borderRadius: 'var(--radius-sm)',
                   }}
                 />
+                {/* Régua terminal — marca o estágio de conversão sem usar matiz */}
+                {stage.terminal && (
+                  <span
+                    aria-hidden
+                    style={{
+                      position: 'absolute',
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: 3,
+                      backgroundColor: 'var(--signal)',
+                      borderRadius: '2px 0 0 2px',
+                    }}
+                  />
+                )}
                 <div
                   style={{
                     position: 'absolute',
@@ -90,7 +114,7 @@ export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunn
                     fontFamily: 'var(--font-mono)',
                     fontSize: 'var(--text-sm)',
                     fontWeight: 'var(--weight-bold)',
-                    color: stage.color,
+                    color: 'var(--ink)',
                   }}>
                     {stage.value}
                   </span>
@@ -136,7 +160,9 @@ export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunn
               fontFamily: 'var(--font-mono)',
               fontSize: 'var(--text-lg)',
               fontWeight: 'var(--weight-bold)',
-              color: kpi.value.startsWith('↓') ? 'var(--positive)' : 'var(--signal)',
+              /* A direção já é literal no glifo ↓ do próprio valor —
+                 não há matiz para codificá-la. */
+              color: 'var(--ink)',
               letterSpacing: 'var(--tracking-mono)',
             }}>
               {kpi.value}
