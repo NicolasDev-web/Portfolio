@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 interface ProgressArcProps {
   reducedMotion?: boolean
   inView?: boolean
+  lang?: 'pt' | 'en'
 }
 
 const DATA_POINTS = [
@@ -20,7 +21,7 @@ function buildPath(pts: typeof DATA_POINTS, w: number, h: number, pad: number) {
   ).join(' ')
 }
 
-export function ProgressArc({ reducedMotion = false, inView = false }: ProgressArcProps) {
+export function ProgressArc({ reducedMotion = false, inView = false, lang = 'pt' }: ProgressArcProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
   const svgW = 420, svgH = 200, pad = 36
 
@@ -31,7 +32,7 @@ export function ProgressArc({ reducedMotion = false, inView = false }: ProgressA
 
   return (
     <div style={{ padding: 'var(--space-4)' }}>
-      <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-label="Curva de progressão UniGym">
+      <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-label={lang === 'en' ? 'UniGym progression curve' : 'Curva de progressão UniGym'}>
         <defs>
           {/* Hachura 45° no lugar do preenchimento tingido — textura, não matiz */}
           <pattern id="progress-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -115,7 +116,9 @@ export function ProgressArc({ reducedMotion = false, inView = false }: ProgressA
           marginTop: 'var(--space-2)',
           textAlign: 'center',
         }}>
-          Progressão de força em 21 semanas com coaching GenAI em tempo real.
+          {lang === 'en'
+            ? '21-week strength progression with real-time GenAI coaching.'
+            : 'Progressão de força em 21 semanas com coaching GenAI em tempo real.'}
         </p>
       )}
 
@@ -142,7 +145,9 @@ export function ProgressArc({ reducedMotion = false, inView = false }: ProgressA
           fontSize: 'var(--text-xs)',
           color: 'var(--muted)',
         }}>
-          "Aumente o peso em 5% semana que vem."
+          {lang === 'en'
+            ? '"Increase the weight by 5% next week."'
+            : '"Aumente o peso em 5% semana que vem."'}
         </span>
       </motion.div>
     </div>

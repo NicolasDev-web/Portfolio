@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 interface VectorSpaceProps {
   reducedMotion?: boolean
   inView?: boolean
+  lang?: 'pt' | 'en'
 }
 
 /* ------------------------------------------------------------------

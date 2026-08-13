@@ -6,7 +6,8 @@ import type { Lang } from '@/content/cv'
 import { Section, SectionTitle, Eyebrow, Tag, Parallax } from '@/components/ui'
 import { Lakehouse } from '@/components/visuals'
 import { fadeUp, staggerContainer } from '@/lib/motion'
-import databricksLogo from '@/assets/databricks.png'
+
+const LOGO_BASE = `${import.meta.env.BASE_URL}logos/`
 
 /* ============================================================
    03 — CONQUISTAS · FAIXA INVERSE (device 5)
@@ -52,7 +53,9 @@ export function Achievements() {
             variants={!shouldReduceMotion ? fadeUp : undefined}
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+              gridTemplateColumns: item.visual
+                ? 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))'
+                : '1fr',
               gap: 'var(--space-12)',
               alignItems: 'start',
               paddingTop: 'var(--space-10)',
@@ -87,7 +90,7 @@ export function Achievements() {
                   {/* Marca de terceiro: dessaturada em repouso, cor plena
                       na interação (regra .brand-logo do global.css). */}
                   <img
-                    src={databricksLogo}
+                    src={`${LOGO_BASE}${item.logo}`}
                     alt=""
                     aria-hidden="true"
                     width={26}
@@ -121,19 +124,21 @@ export function Achievements() {
               </div>
             </div>
 
-            {/* Visualização — receita 10 */}
-            <Parallax offset={40} direction="up">
-              <div
-                style={{
-                  backgroundColor: 'var(--bg-elevated)',
-                  border: '1px solid var(--border-hairline)',
-                  borderRadius: 'var(--radius-lg)',
-                  padding: 'var(--space-6)',
-                }}
-              >
-                <Lakehouse inView={inView} reducedMotion={!!shouldReduceMotion} />
-              </div>
-            </Parallax>
+            {/* Visualização — receita 10 (só quando o achievement tem um visual temático) */}
+            {item.visual === 'Lakehouse' && (
+              <Parallax offset={40} direction="up">
+                <div
+                  style={{
+                    backgroundColor: 'var(--bg-elevated)',
+                    border: '1px solid var(--border-hairline)',
+                    borderRadius: 'var(--radius-lg)',
+                    padding: 'var(--space-6)',
+                  }}
+                >
+                  <Lakehouse inView={inView} reducedMotion={!!shouldReduceMotion} />
+                </div>
+              </Parallax>
+            )}
           </motion.article>
         ))}
       </motion.div>

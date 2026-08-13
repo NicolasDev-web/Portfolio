@@ -223,25 +223,12 @@ img, video, canvas, svg {
 
 /* ============================================================
    LOGOS DE MARCA DE TERCEIROS
-   O sistema é acromático, mas apagar a cor de uma marca apaga o
-   reconhecimento. Solução: cinza em repouso, cor plena na interação.
+   Sempre em cor plena — a marca é mais reconhecível assim do que
+   dessaturada, então nada de grayscale/opacity aqui.
    ============================================================ */
 
 .brand-logo {
-  filter: grayscale(1) contrast(0.9);
-  opacity: 0.75;
-  transition: filter var(--dur-ui) var(--ease-micro),
-              opacity var(--dur-ui) var(--ease-micro);
-}
-
-a:hover .brand-logo,
-a:focus-visible .brand-logo,
-button:hover .brand-logo,
-button:focus-visible .brand-logo,
-.brand-logo:hover,
-[data-logo-host]:hover .brand-logo,
-[data-logo-host]:focus-within .brand-logo {
-  filter: grayscale(0) contrast(1);
+  filter: none;
   opacity: 1;
 }
 

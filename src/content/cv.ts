@@ -9,6 +9,7 @@ export const identity = {
   email: 'nicolasxavier445@gmail.com',
   linkedin: 'https://www.linkedin.com/in/nicolas-santos-986861304/',
   github: 'https://github.com/NicolasDev-web',
+  whatsapp: 'https://wa.me/5585996595310',
   headline: {
     pt: 'Analista de Dados · Business Intelligence · IA Aplicada',
     en: 'Data Analyst · Business Intelligence · Applied AI',
@@ -55,6 +56,7 @@ export const experience = [
     ],
     tags: ['SQL', 'Python', 'Power BI', 'Tableau', 'Salesforce', 'ML', 'GenAI'],
     visual: 'SalesFunnel',
+    logo: 'mrv.png',
   },
   {
     id: 'accord',
@@ -159,6 +161,33 @@ export const achievements = [
     },
     tags: ['Lakehouse', 'Delta Lake', 'Apache Spark', 'Unity Catalog', 'MLflow', 'Data Engineering'],
     visual: 'Lakehouse',
+    logo: 'databricks.svg',
+  },
+  {
+    id: 'google-ambassador',
+    title: { pt: 'Google Student Ambassador', en: 'Google Student Ambassador' },
+    org: 'Google',
+    period: { pt: 'Ago/2026 — Atual', en: 'Aug 2026 — Present' },
+    description: {
+      pt: 'Representante do Google na universidade, organizando eventos e conectando estudantes a programas e recursos do ecossistema Google.',
+      en: 'Google representative at the university, organizing events and connecting students to Google programs and resources.',
+    },
+    tags: ['Liderança', 'Comunidade', 'Google'],
+    visual: null,
+    logo: 'google.png',
+  },
+  {
+    id: 'aspire-leaders',
+    title: { pt: 'Aspire Leaders Program', en: 'Aspire Leaders Program' },
+    org: 'Aspire Institute',
+    period: { pt: 'Jul/2026 — Atual', en: 'Jul 2026 — Present' },
+    description: {
+      pt: 'Programa global de formação de lideranças jovens, com mentoria, workshops de soft skills e desenvolvimento de projetos de impacto social.',
+      en: 'Global leadership development program for young leaders, featuring mentorship, soft-skills workshops, and social-impact project work.',
+    },
+    tags: ['Liderança', 'Mentoria', 'Impacto Social'],
+    visual: null,
+    logo: 'aspire-institute.png',
   },
 ] as const
 

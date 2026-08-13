@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 interface KpiDashboardProps {
   reducedMotion?: boolean
   inView?: boolean
+  lang?: 'pt' | 'en'
 }
 
 /* Easing padrão do sistema (mesma dos demais visuais) */
@@ -48,7 +49,7 @@ const TREND_GLYPH: Record<'up' | 'down', string> = { up: '▲', down: '▼' }
 
 /* 12 indicadores operacionais — "12 indicadores monitorados" (custo · produtividade · SLA) */
 interface Kpi {
-  label: string
+  label: { pt: string; en: string }
   value: string
   cat: Cat
   trend?: 'up' | 'down' // positivo do ponto de vista do negócio
@@ -57,18 +58,18 @@ interface Kpi {
 }
 
 const KPIS: Kpi[] = [
-  { label: 'SLA',     value: '98,2%', cat: 'sla',   trend: 'up',   spark: [0.4, 0.55, 0.5, 0.7, 0.82, 0.9], live: true },
-  { label: 'CUSTO',   value: '↓9%',   cat: 'custo', trend: 'down' },
-  { label: 'PROD.',   value: '↑14%',  cat: 'prod',  trend: 'up',   spark: [0.3, 0.35, 0.5, 0.48, 0.62, 0.78] },
-  { label: 'OTIF',    value: '96%',   cat: 'sla',   trend: 'up' },
-  { label: 'TICKET',  value: '4,2h',  cat: 'sla' },
-  { label: 'BACKLOG', value: '23',    cat: 'prod',  trend: 'down' },
-  { label: 'RETRAB.', value: '↓6%',   cat: 'prod',  trend: 'down' },
-  { label: 'CUMPR.',  value: '94%',   cat: 'sla',   trend: 'up',   spark: [0.5, 0.45, 0.6, 0.7, 0.68, 0.84] },
-  { label: 'CAPEX',   value: 'R$1,2M',cat: 'custo' },
-  { label: 'FTE',     value: '18',    cat: 'prod' },
-  { label: 'DESVIO',  value: '↓3%',   cat: 'custo', trend: 'down' },
-  { label: 'NPS OP.', value: '72',    cat: 'sla',   trend: 'up' },
+  { label: { pt: 'SLA', en: 'SLA' },         value: '98,2%', cat: 'sla',   trend: 'up',   spark: [0.4, 0.55, 0.5, 0.7, 0.82, 0.9], live: true },
+  { label: { pt: 'CUSTO', en: 'COST' },      value: '↓9%',   cat: 'custo', trend: 'down' },
+  { label: { pt: 'PROD.', en: 'PROD.' },     value: '↑14%',  cat: 'prod',  trend: 'up',   spark: [0.3, 0.35, 0.5, 0.48, 0.62, 0.78] },
+  { label: { pt: 'OTIF', en: 'OTIF' },       value: '96%',   cat: 'sla',   trend: 'up' },
+  { label: { pt: 'TICKET', en: 'TICKET' },   value: '4,2h',  cat: 'sla' },
+  { label: { pt: 'BACKLOG', en: 'BACKLOG' }, value: '23',    cat: 'prod',  trend: 'down' },
+  { label: { pt: 'RETRAB.', en: 'REWORK' },  value: '↓6%',   cat: 'prod',  trend: 'down' },
+  { label: { pt: 'CUMPR.', en: 'COMPL.' },   value: '94%',   cat: 'sla',   trend: 'up',   spark: [0.5, 0.45, 0.6, 0.7, 0.68, 0.84] },
+  { label: { pt: 'CAPEX', en: 'CAPEX' },     value: 'R$1,2M',cat: 'custo' },
+  { label: { pt: 'FTE', en: 'FTE' },         value: '18',    cat: 'prod' },
+  { label: { pt: 'DESVIO', en: 'VAR.' },     value: '↓3%',   cat: 'custo', trend: 'down' },
+  { label: { pt: 'NPS OP.', en: 'NPS OP.' }, value: '72',    cat: 'sla',   trend: 'up' },
 ]
 
 /* Sparkline em SVG.
@@ -118,7 +119,7 @@ function Sparkline({ points, color, dash, animate, delay }: {
   )
 }
 
-export function KpiDashboard({ reducedMotion = false, inView = false }: KpiDashboardProps) {
+export function KpiDashboard({ reducedMotion = false, inView = false, lang = 'pt' }: KpiDashboardProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
 
   return (
@@ -133,7 +134,7 @@ export function KpiDashboard({ reducedMotion = false, inView = false }: KpiDashb
           letterSpacing: 'var(--tracking-wide)',
           textTransform: 'uppercase',
         }}>
-          Painel Operacional
+          {lang === 'en' ? 'Operational Panel' : 'Painel Operacional'}
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
           <motion.span
@@ -172,7 +173,7 @@ export function KpiDashboard({ reducedMotion = false, inView = false }: KpiDashb
           const showGlyph = !!kpi.trend && !/^[↑↓]/.test(kpi.value)
           return (
             <motion.div
-              key={kpi.label}
+              key={kpi.label.pt}
               initial={!shouldReduceMotion ? { opacity: 0, y: 10, scale: 0.94 } : undefined}
               animate={inView ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 10, scale: 0.94 }}
               transition={{
@@ -213,7 +214,7 @@ export function KpiDashboard({ reducedMotion = false, inView = false }: KpiDashb
                 letterSpacing: 'var(--tracking-wide)',
                 textTransform: 'uppercase',
               }}>
-                {kpi.label}
+                {kpi.label[lang]}
               </span>
               <span style={{
                 display: 'inline-flex',
@@ -266,7 +267,9 @@ export function KpiDashboard({ reducedMotion = false, inView = false }: KpiDashb
           fontStyle: 'italic',
           margin: 0,
         }}>
-          12 KPIs (custo · produtividade · SLA) acompanhados em relatórios semanais no Excel Avançado.
+          {lang === 'en'
+            ? '12 KPIs (cost · productivity · SLA) tracked in weekly Advanced Excel reports.'
+            : '12 KPIs (custo · produtividade · SLA) acompanhados em relatórios semanais no Excel Avançado.'}
         </p>
       )}
     </div>

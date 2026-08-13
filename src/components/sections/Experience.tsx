@@ -7,11 +7,13 @@ import { Section, SectionTitle, Eyebrow, Card, Tag, Parallax } from '@/component
 import { SalesFunnel, EtlPipeline, KpiDashboard } from '@/components/visuals'
 import { fadeUp, staggerContainer } from '@/lib/motion'
 
-const VISUAL_MAP: Record<string, React.ComponentType<{ inView: boolean; reducedMotion: boolean }>> = {
+const VISUAL_MAP: Record<string, React.ComponentType<{ inView: boolean; reducedMotion: boolean; lang: Lang }>> = {
   SalesFunnel,
   EtlPipeline,
   KpiDashboard,
 }
+
+const LOGO_BASE = `${import.meta.env.BASE_URL}logos/`
 
 /* Grade que colapsa para uma coluna sem media query — inline styles
    não têm breakpoints, então a queda vem do próprio auto-fit. */
@@ -89,7 +91,7 @@ function ExperienceCard({
 }: {
   job: typeof experience[number]
   lang: Lang
-  Visual: React.ComponentType<{ inView: boolean; reducedMotion: boolean }> | null
+  Visual: React.ComponentType<{ inView: boolean; reducedMotion: boolean; lang: Lang }> | null
   index: number
   total: number
   shouldReduceMotion: boolean
@@ -135,9 +137,21 @@ function ExperienceCard({
               <span style={{ opacity: 0.7 }}>{job.location[lang]}</span>
             </p>
 
-            <h3 className="t-h2" style={{ marginBottom: 'var(--space-2)' }}>
-              {job.company}
-            </h3>
+            <div data-logo-host style={{ marginBottom: 'var(--space-2)' }}>
+              {'logo' in job && job.logo ? (
+                <img
+                  src={`${LOGO_BASE}${job.logo}`}
+                  alt={job.company}
+                  loading="lazy"
+                  className="brand-logo"
+                  style={{ display: 'block', height: 40, width: 'auto', objectFit: 'contain' }}
+                />
+              ) : (
+                <h3 className="t-h2" style={{ margin: 0 }}>
+                  {job.company}
+                </h3>
+              )}
+            </div>
 
             <p
               className="t-body"
@@ -207,7 +221,7 @@ function ExperienceCard({
                   padding: 'var(--space-6)',
                 }}
               >
-                <Visual inView={inView} reducedMotion={shouldReduceMotion} />
+                <Visual inView={inView} reducedMotion={shouldReduceMotion} lang={lang} />
               </div>
             </Parallax>
           )}

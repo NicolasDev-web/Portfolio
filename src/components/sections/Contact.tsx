@@ -65,6 +65,9 @@ export function Contact() {
             <Button href={identity.github} variant="secondary" target="_blank" rel="noopener noreferrer">
               {t('contact.github_cta')}
             </Button>
+            <Button href={identity.whatsapp} variant="secondary" target="_blank" rel="noopener noreferrer">
+              {t('contact.whatsapp_cta')}
+            </Button>
           </motion.div>
         </div>
 

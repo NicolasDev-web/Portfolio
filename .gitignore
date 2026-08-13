@@ -19,7 +19,7 @@ dist-ssr
 
 # CV — os PDFs servidos em public/cv/ SÃO comitados (para o download funcionar no deploy).
 # Ignoramos apenas as cópias-fonte soltas em logo/.
-logo/*.pdf
+logo/
 
 # Claude Code — config local da máquina (não comitar)
 .claude/settings.local.json

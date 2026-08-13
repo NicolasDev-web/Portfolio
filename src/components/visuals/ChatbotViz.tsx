@@ -4,22 +4,23 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 interface ChatbotVizProps {
   reducedMotion?: boolean
   inView?: boolean
+  lang?: 'pt' | 'en'
 }
 
 type Message = {
   id: number
   role: 'user' | 'bot'
-  text: string
+  text: { pt: string; en: string }
   highlight?: boolean
   delay: number
 }
 
 const MESSAGES: Message[] = [
-  { id: 1, role: 'user', text: 'Protocolo p/ diabetes tipo 2?',  delay: 0.3  },
-  { id: 2, role: 'bot',  text: 'Lendo 4 protocolos clínicos…',   delay: 1.0  },
-  { id: 3, role: 'bot',  text: 'HbA1c alvo: < 7% · SBD 2024',   delay: 1.8, highlight: true },
-  { id: 4, role: 'user', text: 'Resumo das diretrizes',          delay: 2.8  },
-  { id: 5, role: 'bot',  text: 'Resumo gerado ✓',                delay: 3.6  },
+  { id: 1, role: 'user', text: { pt: 'Protocolo p/ diabetes tipo 2?', en: 'Protocol for type 2 diabetes?' }, delay: 0.3 },
+  { id: 2, role: 'bot',  text: { pt: 'Lendo 4 protocolos clínicos…', en: 'Reading 4 clinical protocols…' }, delay: 1.0 },
+  { id: 3, role: 'bot',  text: { pt: 'HbA1c alvo: < 7% · SBD 2024', en: 'HbA1c target: < 7% · SBD 2024' }, delay: 1.8, highlight: true },
+  { id: 4, role: 'user', text: { pt: 'Resumo das diretrizes', en: 'Summarize the guidelines' }, delay: 2.8 },
+  { id: 5, role: 'bot',  text: { pt: 'Resumo gerado ✓', en: 'Summary generated ✓' }, delay: 3.6 },
 ]
 
 const TYPING_DELAY = 3.1   // typing indicator appears before msg 5
@@ -52,7 +53,7 @@ function TypingDots() {
   )
 }
 
-export function ChatbotViz({ reducedMotion = false, inView = false }: ChatbotVizProps) {
+export function ChatbotViz({ reducedMotion = false, inView = false, lang = 'pt' }: ChatbotVizProps) {
   const systemReduceMotion = useReducedMotion()
   const shouldReduce = systemReduceMotion || reducedMotion
 
@@ -239,7 +240,7 @@ export function ChatbotViz({ reducedMotion = false, inView = false }: ChatbotViz
               >
                 {msg.highlight ? (
                   <>
-                    HbA1c alvo:{' '}
+                    {lang === 'en' ? 'HbA1c target:' : 'HbA1c alvo:'}{' '}
                     {/* O destaque era verde; agora é peso + sublinhado. */}
                     <span style={{
                       fontWeight: 'var(--weight-bold)',
@@ -252,7 +253,7 @@ export function ChatbotViz({ reducedMotion = false, inView = false }: ChatbotViz
                     {' · SBD 2024'}
                   </>
                 ) : (
-                  msg.text
+                  msg.text[lang]
                 )}
               </span>
             </motion.div>

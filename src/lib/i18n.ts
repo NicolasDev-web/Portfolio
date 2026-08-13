@@ -33,6 +33,7 @@ const pt = {
     email_cta: 'Enviar e-mail',
     linkedin_cta: 'LinkedIn',
     github_cta: 'GitHub',
+    whatsapp_cta: 'WhatsApp',
   },
   misc: {
     current: 'Atual',
@@ -88,6 +89,7 @@ const en: typeof pt = {
     email_cta: 'Send email',
     linkedin_cta: 'LinkedIn',
     github_cta: 'GitHub',
+    whatsapp_cta: 'WhatsApp',
   },
   misc: {
     current: 'Present',

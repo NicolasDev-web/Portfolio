@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 interface SalesFunnelProps {
   reducedMotion?: boolean
   inView?: boolean
+  lang?: 'pt' | 'en'
 }
 
 /* Acromático: a largura da barra carrega a magnitude e o wash de tinta
@@ -10,10 +11,10 @@ interface SalesFunnelProps {
    (Convertidos) é marcado por hachura 45° + régua de tinta sólida à
    esquerda — canal de forma/textura, nunca matiz. */
 const STAGES = [
-  { id: 'leads',       label: 'Leads Gerados',     value: '12.4K', pct: 1.0,  wash: 0.10, terminal: false },
-  { id: 'qualified',   label: 'Leads Qualificados',value: '4.1K',  pct: 0.72, wash: 0.15, terminal: false },
-  { id: 'proposal',    label: 'Em Proposta',       value: '1.2K',  pct: 0.48, wash: 0.20, terminal: false },
-  { id: 'converted',   label: 'Convertidos',       value: '312',   pct: 0.28, wash: 0.26, terminal: true  },
+  { id: 'leads',     label: { pt: 'Leads Gerados', en: 'Leads Generated' },     value: '12.4K', pct: 1.0,  wash: 0.10, terminal: false },
+  { id: 'qualified', label: { pt: 'Leads Qualificados', en: 'Qualified Leads' }, value: '4.1K',  pct: 0.72, wash: 0.15, terminal: false },
+  { id: 'proposal',  label: { pt: 'Em Proposta', en: 'In Proposal' },          value: '1.2K',  pct: 0.48, wash: 0.20, terminal: false },
+  { id: 'converted', label: { pt: 'Convertidos', en: 'Converted' },            value: '312',   pct: 0.28, wash: 0.26, terminal: true  },
 ]
 
 /* Hachura a 45° — textura do estágio terminal */
@@ -21,14 +22,14 @@ const HATCH_45 =
   'repeating-linear-gradient(45deg, var(--signal) 0 1px, transparent 1px 6px)'
 
 const KPIS = [
-  { label: 'VGV', value: 'R$2B+' },
-  { label: 'VSO', value: '6,8%' },
-  { label: 'CAC', value: '↓18%' },
-  { label: 'CPL', value: '↓12%' },
+  { label: { pt: 'VGV', en: 'GSV' }, value: 'R$2B+' },
+  { label: { pt: 'VSO', en: 'SOR' }, value: '6,8%' },
+  { label: { pt: 'CAC', en: 'CAC' }, value: '↓18%' },
+  { label: { pt: 'CPL', en: 'CPL' }, value: '↓12%' },
 ]
 
 
-export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunnelProps) {
+export function SalesFunnel({ reducedMotion = false, inView = false, lang = 'pt' }: SalesFunnelProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
   const W = 280
   const barH = 36
@@ -108,7 +109,7 @@ export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunn
                     letterSpacing: 'var(--tracking-wide)',
                     textTransform: 'uppercase',
                   }}>
-                    {stage.label}
+                    {stage.label[lang]}
                   </span>
                   <span style={{
                     fontFamily: 'var(--font-mono)',
@@ -135,7 +136,9 @@ export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunn
           fontStyle: 'italic',
           margin: 0,
         }}>
-          Funil de ~12K leads → 312 convertidos; KPIs monitorados em tempo real.
+          {lang === 'en'
+            ? 'Funnel of ~12K leads → 312 converted; KPIs monitored in real time.'
+            : 'Funil de ~12K leads → 312 convertidos; KPIs monitorados em tempo real.'}
         </p>
       )}
 
@@ -149,7 +152,7 @@ export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunn
       }}>
         {KPIS.map((kpi, i) => (
           <motion.div
-            key={kpi.label}
+            key={kpi.label.pt}
             initial={!shouldReduceMotion ? { opacity: 0, y: 8 } : undefined}
             animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
             transition={{ delay: shouldReduceMotion ? 0 : 0.6 + i * 0.1, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
@@ -174,7 +177,7 @@ export function SalesFunnel({ reducedMotion = false, inView = false }: SalesFunn
               letterSpacing: 'var(--tracking-wide)',
               textTransform: 'uppercase',
             }}>
-              {kpi.label}
+              {kpi.label[lang]}
             </div>
           </motion.div>
         ))}

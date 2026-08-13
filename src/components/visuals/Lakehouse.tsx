@@ -48,17 +48,6 @@ const MEDALLION = [
 const MED_W = 74
 const MED_H = 32
 
-/* Selo do tier — o nível de preenchimento é o rank */
-function TierSeal({ cx, cy, ink, fill }: { cx: number; cy: number; ink: string; fill: number }) {
-  return (
-    <g>
-      <circle cx={cx} cy={cy} r={4.5} fill={fill === 2 ? ink : 'none'} stroke={ink} strokeWidth={1.3} />
-      {fill === 1 && <circle cx={cx} cy={cy} r={1.9} fill={ink} />}
-      {fill === 2 && <circle cx={cx} cy={cy} r={7.5} fill="none" stroke={ink} strokeWidth={1} opacity={0.55} />}
-    </g>
-  )
-}
-
 /* Partícula de dados percorrendo uma conexão (fluxo do lakehouse) */
 function FlowParticle({ x1, y1, x2, y2, delay, active, r = 2.6, color = INK }: {
   x1: number; y1: number; x2: number; y2: number

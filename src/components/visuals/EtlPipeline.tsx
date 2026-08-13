@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 interface EtlPipelineProps {
   reducedMotion?: boolean
   inView?: boolean
+  lang?: 'pt' | 'en'
 }
 
 /* `mark` — forma do estágio. Sem matiz, a forma é o canal categórico
@@ -10,9 +11,9 @@ interface EtlPipelineProps {
 type Mark = 'circle' | 'square' | 'triangle'
 
 const NODES: { id: string; label: string; sub: string; x: number; y: number; mark: Mark }[] = [
-  { id: 'extract', label: 'Extract', sub: 'Salesforce · SQL Server', x: 60, y: 100, mark: 'circle' },
-  { id: 'transform', label: 'Transform', sub: 'Pentaho PDI · Python', x: 240, y: 100, mark: 'square' },
-  { id: 'load', label: 'Load', sub: 'Power BI · Data Lake', x: 420, y: 100, mark: 'triangle' },
+  { id: 'extract', label: 'Extract', sub: 'Salesforce · SQL Server', x: 85, y: 100, mark: 'circle' },
+  { id: 'transform', label: 'Transform', sub: 'Pentaho PDI · Python', x: 335, y: 100, mark: 'square' },
+  { id: 'load', label: 'Load', sub: 'Power BI · Data Lake', x: 585, y: 100, mark: 'triangle' },
 ]
 
 const EDGES = [
@@ -63,11 +64,11 @@ function Packet({ x1, y1, x2, y2, delay, shouldReduceMotion }: {
   )
 }
 
-export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipelineProps) {
+export function EtlPipeline({ reducedMotion = false, inView = false, lang = 'pt' }: EtlPipelineProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
 
-  const nodeW = 100, nodeH = 54
-  const svgW = 510, svgH = 220
+  const nodeW = 150, nodeH = 54
+  const svgW = 670, svgH = 220
 
   return (
     <div style={{ padding: 'var(--space-4)' }}>
@@ -168,12 +169,12 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
           transition={{ duration: 0.5, delay: 1.2, ease: [0.34, 1.56, 0.64, 1], repeat: 1 }}
         >
           <rect
-            x={190} y={170} width={130} height={36} rx={8}
+            x={270} y={170} width={130} height={36} rx={8}
             fill="var(--signal)" fillOpacity={0.08}
             stroke="var(--signal)" strokeWidth={1}
           />
           <text
-            x={255}
+            x={335}
             y={185}
             textAnchor="middle"
             fontFamily="var(--font-mono)"
@@ -184,14 +185,14 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
             −15h/semana
           </text>
           <text
-            x={255}
+            x={335}
             y={199}
             textAnchor="middle"
             fontFamily="var(--font-mono)"
             fontSize={8}
             fill="var(--muted)"
           >
-            TRABALHO MANUAL ELIMINADO
+            {lang === 'en' ? 'MANUAL WORK ELIMINATED' : 'TRABALHO MANUAL ELIMINADO'}
           </text>
         </motion.g>
       </svg>
@@ -204,7 +205,9 @@ export function EtlPipeline({ reducedMotion = false, inView = false }: EtlPipeli
           marginTop: 'var(--space-2)',
           textAlign: 'center',
         }}>
-          Automação Pentaho PDI + SQL eliminou −15h/semana de trabalho manual.
+          {lang === 'en'
+            ? 'Pentaho PDI + SQL automation eliminated −15h/week of manual work.'
+            : 'Automação Pentaho PDI + SQL eliminou −15h/semana de trabalho manual.'}
         </p>
       )}
     </div>

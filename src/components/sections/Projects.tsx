@@ -8,7 +8,7 @@ import { Section, SectionTitle, Eyebrow, Card, Tag, Button, VerticalLabel } from
 import { ChurnCurve, VectorSpace, ProgressArc, ChatbotViz } from '@/components/visuals'
 import { fadeUp, staggerContainer, imageRevealWrap, imageRevealInner } from '@/lib/motion'
 
-const VISUAL_MAP: Record<string, React.ComponentType<{ inView: boolean; reducedMotion: boolean }>> = {
+const VISUAL_MAP: Record<string, React.ComponentType<{ inView: boolean; reducedMotion: boolean; lang: Lang }>> = {
   ChurnCurve,
   VectorSpace,
   ProgressArc,
@@ -124,7 +124,7 @@ function ProjectCard({
 }: {
   project: typeof projects[number]
   lang: Lang
-  Visual: React.ComponentType<{ inView: boolean; reducedMotion: boolean }>
+  Visual: React.ComponentType<{ inView: boolean; reducedMotion: boolean; lang: Lang }>
   index: number
   shouldReduceMotion: boolean
   t: (key: string) => string
@@ -164,7 +164,7 @@ function ProjectCard({
           }}
         >
           <motion.div variants={!shouldReduceMotion ? imageRevealInner : undefined}>
-            <Visual inView={inView} reducedMotion={shouldReduceMotion} />
+            <Visual inView={inView} reducedMotion={shouldReduceMotion} lang={lang} />
           </motion.div>
         </motion.div>
 
