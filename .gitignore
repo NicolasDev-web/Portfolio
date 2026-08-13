@@ -18,8 +18,12 @@ dist-ssr
 !.env.example
 
 # CV — os PDFs servidos em public/cv/ SÃO comitados (para o download funcionar no deploy).
-# Ignoramos apenas as cópias-fonte soltas em logo/.
+# Ignoramos apenas as cópias-fonte soltas em logo/ e na raiz.
 logo/
+/*_CV.pdf
+
+# Gravação de demo — frames PNG e vídeo gerados, não versionados.
+recordings/
 
 # Claude Code — config local da máquina (não comitar)
 .claude/settings.local.json
