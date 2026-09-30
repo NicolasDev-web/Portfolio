@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { MQ, useMediaQuery } from '@/lib/responsive'
 import {
   motion,
   useMotionValue,
@@ -31,6 +32,11 @@ interface ParallaxProps {
  * sempre com will-change — nunca animar top/left.
  *
  * Reduced motion: props ficam em repouso, deriva desligada.
+ *
+ * Tela compacta: também em repouso. Em coluna única o painel flutuante
+ * não tem vizinho lateral contra o qual derivar — ele só escorregaria
+ * por cima do texto acima/abaixo — e uma spring por visual a cada frame
+ * de scroll é custo sem retorno num celular.
  */
 export function Parallax({
   children,
@@ -42,6 +48,8 @@ export function Parallax({
 }: ParallaxProps) {
   const ref = useRef<HTMLDivElement>(null)
   const shouldReduceMotion = useReducedMotion()
+  const compact = useMediaQuery(MQ.compact)
+  const still = !!shouldReduceMotion || compact
   const [pointerFine, setPointerFine] = useState(false)
 
   const { scrollYProgress } = useScroll({
@@ -99,8 +107,8 @@ export function Parallax({
       style={{
         ...style,
         x: pointerActive ? px : 0,
-        y: shouldReduceMotion ? 0 : combinedY,
-        willChange: 'transform',
+        y: still ? 0 : combinedY,
+        willChange: still ? undefined : 'transform',
       }}
     >
       {children}

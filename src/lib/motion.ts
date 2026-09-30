@@ -11,6 +11,22 @@
    ============================================================ */
 
 import type { Variants } from 'framer-motion'
+import { MQ } from '@/lib/responsive'
+
+/* ------------------------------------------------------------
+   ESCALA COMPACTA
+   As mesmas receitas, com menos curso e menos tempo em tela estreita.
+
+   Num celular o conteúdo entra em viewport muito mais vezes por
+   rolagem (coluna única, blocos menores) e o dedo já está em
+   movimento: um reveal de 800ms com 20px de curso ainda está
+   assentando quando o bloco sai de cena. Encurtar mantém a receita
+   legível como a MESMA receita, só que no ritmo do gesto.
+
+   Lido uma vez, no carregamento: variants são objetos estáticos e
+   girar o aparelho não justifica reconstruí-los.
+   ------------------------------------------------------------ */
+const COMPACT = typeof window !== 'undefined' && window.matchMedia(MQ.compact).matches
 
 /* Curvas — espelham as custom properties de tokens.css */
 export const easings = {
@@ -33,24 +49,31 @@ export const easings = {
 /* Durações — em segundos (framer), espelhando os ms dos tokens */
 export const durations = {
   micro: 0.18,
-  ui: 0.32,
-  reveal: 0.8,
-  wipe: 1.1,
+  ui: COMPACT ? 0.26 : 0.32,
+  reveal: COMPACT ? 0.55 : 0.8,
+  wipe: COMPACT ? 0.8 : 1.1,
   page: 1.4,
 
   /* Aliases retrocompatíveis */
   fast: 0.18,
   base: 0.32,
-  slow: 0.8,
-  long: 0.8,
+  slow: COMPACT ? 0.55 : 0.8,
+  long: COMPACT ? 0.55 : 0.8,
   crawl: 1.2,
+} as const
+
+/* Curso das entradas (px). Pequeno de propósito: opacidade + um
+   deslocamento curto, nunca elementos viajando pela tela. */
+export const travel = {
+  y: COMPACT ? 12 : 20,
+  x: COMPACT ? 12 : 24,
 } as const
 
 /* Staggers */
 export const staggers = {
   char: 0.022,
-  line: 0.08,
-  gridItem: 0.06,
+  line: COMPACT ? 0.06 : 0.08,
+  gridItem: COMPACT ? 0.04 : 0.06,
 } as const
 
 /* ============================================================
@@ -72,7 +95,7 @@ export const orchestratedReveal = (delay: number = 0.15): Variants => ({
   hidden: {},
   show: {
     transition: {
-      staggerChildren: 0.15,
+      staggerChildren: COMPACT ? 0.1 : 0.15,
       delayChildren: delay,
     },
   },
@@ -130,7 +153,7 @@ export const imageRevealWrap: Variants = {
   hidden: { clipPath: 'inset(100% 0 0 0)' },
   show: {
     clipPath: 'inset(0% 0 0 0)',
-    transition: { duration: 1.0, ease: easings.reveal },
+    transition: { duration: COMPACT ? 0.7 : 1.0, ease: easings.reveal },
   },
 }
 
@@ -138,7 +161,7 @@ export const imageRevealInner: Variants = {
   hidden: { scale: 1.15 },
   show: {
     scale: 1,
-    transition: { duration: 1.2, ease: easings.reveal },
+    transition: { duration: COMPACT ? 0.85 : 1.2, ease: easings.reveal },
   },
 }
 
@@ -149,7 +172,7 @@ export const imageRevealInner: Variants = {
 /* Fade + sobe levemente — ainda útil para elementos que não são
    linhas de texto (cards, blocos). Para texto, prefira maskLineUp. */
 export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: travel.y },
   show: {
     opacity: 1,
     y: 0,
@@ -166,7 +189,7 @@ export const fadeIn: Variants = {
 }
 
 export const slideInLeft: Variants = {
-  hidden: { opacity: 0, x: -24 },
+  hidden: { opacity: 0, x: -travel.x },
   show: {
     opacity: 1,
     x: 0,

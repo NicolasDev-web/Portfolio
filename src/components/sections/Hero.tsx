@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { MQ, useMediaQuery } from '@/lib/responsive'
 import { useTranslation } from 'react-i18next'
 import { identity } from '@/content/cv'
 import { Container, Button, VerticalLabel } from '@/components/ui'
@@ -36,14 +37,16 @@ export function Hero() {
 
   /* Layout assimétrico 5/7 no desktop; empilha no estreito.
      Media query em hook porque o layout mora em style inline. */
-  const [narrow, setNarrow] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 900px)')
-    setNarrow(mq.matches)
-    const onChange = (e: MediaQueryListEvent) => setNarrow(e.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
+  const narrow = useMediaQuery('(max-width: 900px)')
+  /* Compacto: o primeiro viewport precisa entregar nome, papel e CTAs.
+     O respiro desktop (128px no topo, 48px entre blocos) empurrava os
+     botões para baixo da dobra. */
+  const compact = useMediaQuery(MQ.compact)
+  /* Celular deitado: largo o bastante para o layout de duas colunas,
+     mas com ~390px de altura — o respiro vertical desktop comeria um
+     terço da tela. */
+  const short = useMediaQuery('(max-height: 480px)')
+  const tight = compact || short
 
   /* ---- Receita 3 — distorção cinética do glifo ----
      Um feTurbulence alimenta um feDisplacementMap; o hover dispara
@@ -92,9 +95,11 @@ export function Hero() {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
-        gap: 'var(--space-12)',
-        paddingTop: 'calc(64px + var(--space-16))',
-        paddingBottom: 'var(--space-16)',
+        gap: tight ? 'var(--space-8)' : 'var(--space-12)',
+        paddingTop: tight
+          ? 'calc(var(--nav-height) + env(safe-area-inset-top, 0px) + var(--space-4))'
+          : 'calc(64px + var(--space-16))',
+        paddingBottom: tight ? 'var(--space-10)' : 'var(--space-16)',
       }}
     >
       {/* Filtro de derretimento — instância única da página */}
@@ -153,11 +158,11 @@ export function Hero() {
             gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 5fr) minmax(0, 7fr)',
             gap: 'clamp(24px, 4vw, 56px)',
             alignItems: 'center',
-            padding: 'clamp(24px, 3.5vw, 56px)',
+            padding: compact ? 'var(--space-5)' : 'clamp(24px, 3.5vw, 56px)',
           }}
         >
           {/* Coluna de texto */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? 'var(--space-5)' : 'var(--space-6)' }}>
             {/* Disponibilidade — chip acromático, ponto pulsante em tinta */}
             <motion.div variants={!shouldReduceMotion ? fadeUp : undefined}>
               <span className="chip" style={{ gap: 'var(--space-2)', cursor: 'default' }}>
@@ -205,7 +210,7 @@ export function Hero() {
             {/* CTAs — a lógica de CV com override por env fica intacta */}
             <motion.div
               variants={!shouldReduceMotion ? fadeUp : undefined}
-              style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}
+              className="cta-row"
             >
               <Button href="#projects" variant="primary">
                 {t('hero.cta_primary')}
@@ -241,7 +246,7 @@ export function Hero() {
           <motion.div
             variants={!shouldReduceMotion ? fadeUp : undefined}
             style={{
-              height: 'clamp(280px, 42vw, 460px)',
+              height: compact ? 'clamp(200px, 58vw, 260px)' : 'clamp(280px, 42vw, 460px)',
               position: 'relative',
             }}
           >
@@ -288,6 +293,7 @@ export function Hero() {
         initial={!shouldReduceMotion ? { opacity: 0 } : undefined}
         animate={{ opacity: 1 }}
         transition={{ delay: shouldReduceMotion ? 0 : 1.4, duration: durations.ui, ease: easings.reveal }}
+        className="scroll-cue"
         style={{
           position: 'absolute',
           right: 'var(--gutter)',

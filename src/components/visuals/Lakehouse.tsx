@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useContainerWidth } from '@/lib/responsive'
 
 interface LakehouseProps {
   reducedMotion?: boolean
@@ -15,24 +16,52 @@ const ON_INK = 'var(--paper)'
 const MUTED = 'var(--muted)'
 const MUTED_2 = 'var(--muted-2)'
 
-const svgW = 460
 const svgH = 300
 
-/* Pilares habilitados pelo Delta Lake (tier superior) */
-const PILLARS = [
-  { id: 'spark', label: 'Apache Spark', sub: 'Distributed Compute', cx: 80 },
-  { id: 'unity', label: 'Unity Catalog', sub: 'Unified Governance', cx: 230 },
-  { id: 'mlflow', label: 'MLflow', sub: 'ML Lifecycle', cx: 380 },
-]
-const PILLAR_W = 100
 const PILLAR_H = 46
 const PILLAR_TOP = 52
 const PILLAR_BOTTOM = PILLAR_TOP + PILLAR_H // 98
+const MED_H = 32
 
-/* Delta Lake — camada unificadora (foundation) */
-const DELTA = { x: 40, y: 140, w: 380, h: 48 }
-const DELTA_TOP = DELTA.y // 140
-const DELTA_BOTTOM = DELTA.y + DELTA.h // 188
+/* Duas geometrias horizontais para a mesma arquitetura de três tiers.
+   A vertical (o que é fundação, o que ela habilita) não muda — é a
+   informação. O que muda é a largura do viewBox:
+
+   WIDE    — 460 de largura, com folga lateral.
+   COMPACT — 320, blocos encostados nas bordas, legendas encurtadas e
+             corpo maior. Encolher o de 460 num contêiner de ~300px
+             levava as legendas a ~4px. */
+const WIDE = {
+  svgW: 460,
+  headX: 44,
+  /* Pilares habilitados pelo Delta Lake (tier superior) */
+  pillars: [
+    { id: 'spark', label: 'Apache Spark', sub: 'Distributed Compute', cx: 80 },
+    { id: 'unity', label: 'Unity Catalog', sub: 'Unified Governance', cx: 230 },
+    { id: 'mlflow', label: 'MLflow', sub: 'ML Lifecycle', cx: 380 },
+  ],
+  pillarW: 100,
+  /* Delta Lake — camada unificadora (foundation) */
+  delta: { x: 40, y: 140, w: 380, h: 48 },
+  medCx: [120, 230, 340],
+  medW: 74,
+  fs: { head: 9, pillar: 10.5, sub: 8, delta: 13, note: 8.5, side: 8, med: 9.5, tiny: 7, badge: 9 },
+}
+
+const COMPACT: typeof WIDE = {
+  svgW: 320,
+  headX: 6,
+  pillars: [
+    { id: 'spark', label: 'Apache Spark', sub: 'Compute', cx: 52 },
+    { id: 'unity', label: 'Unity Catalog', sub: 'Governance', cx: 160 },
+    { id: 'mlflow', label: 'MLflow', sub: 'ML Lifecycle', cx: 268 },
+  ],
+  pillarW: 100,
+  delta: { x: 2, y: 140, w: 316, h: 48 },
+  medCx: [52, 160, 268],
+  medW: 88,
+  fs: { head: 9.5, pillar: 10.5, sub: 9, delta: 14, note: 9, side: 8.5, med: 10, tiny: 8.5, badge: 9.5 },
+}
 
 /* Arquitetura medallion subindo em direção ao Delta Lake (tier inferior).
    Bronze/prata/ouro eram três matizes. Agora são um ramp ORDINAL duplo:
@@ -40,13 +69,11 @@ const DELTA_BOTTOM = DELTA.y + DELTA.h // 188
    preenchimento crescente do selo (vazado → miolo → cheio + anel).
    Ordinal e monotônico: sobrevive à escala de cinza; os nomes dos tiers
    continuam impressos ao lado. */
-const MEDALLION = [
-  { id: 'bronze', label: 'Bronze', desc: 'Raw',     ink: MUTED_2, fill: 0, cx: 120, cy: 258 },
-  { id: 'silver', label: 'Silver', desc: 'Refined', ink: MUTED,   fill: 1, cx: 230, cy: 246 },
-  { id: 'gold',   label: 'Gold',   desc: 'Curated', ink: INK,     fill: 2, cx: 340, cy: 234 },
+const MEDALLION_TIERS = [
+  { id: 'bronze', label: 'Bronze', desc: 'Raw',     ink: MUTED_2, fill: 0, cy: 258 },
+  { id: 'silver', label: 'Silver', desc: 'Refined', ink: MUTED,   fill: 1, cy: 246 },
+  { id: 'gold',   label: 'Gold',   desc: 'Curated', ink: INK,     fill: 2, cy: 234 },
 ]
-const MED_W = 74
-const MED_H = 32
 
 /* Partícula de dados percorrendo uma conexão (fluxo do lakehouse) */
 function FlowParticle({ x1, y1, x2, y2, delay, active, r = 2.6, color = INK }: {
@@ -82,16 +109,33 @@ export function Lakehouse({ reducedMotion = false, inView = false }: LakehousePr
     return () => timers.forEach(clearTimeout)
   }, [inView, shouldReduceMotion])
 
+  const { ref, compact } = useContainerWidth<HTMLDivElement>(440)
+  const G = compact ? COMPACT : WIDE
+  const { svgW, headX, fs } = G
+  const PILLARS = G.pillars
+  const PILLAR_W = G.pillarW
+  const DELTA = G.delta
+  const DELTA_TOP = DELTA.y
+  const DELTA_BOTTOM = DELTA.y + DELTA.h
+  const MEDALLION = MEDALLION_TIERS.map((m, i) => ({ ...m, cx: G.medCx[i] }))
+  const MED_W = G.medW
+
   const flowActive = phase >= 4 && !shouldReduceMotion
   const mlflow = PILLARS[2]
 
   return (
     <div
+      ref={ref}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      style={{ padding: 'var(--space-4)' }}
+      style={{ padding: 'var(--viz-pad)' }}
     >
-      <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-label="Databricks Lakehouse Platform architecture">
+      <svg
+        viewBox={`0 0 ${svgW} ${svgH}`}
+        width="100%"
+        aria-label="Databricks Lakehouse Platform architecture"
+        style={compact ? { maxWidth: 400, marginInline: 'auto' } : undefined}
+      >
         <defs>
           <filter id="lava-glow" x="-60%" y="-60%" width="220%" height="220%">
             <feGaussianBlur stdDeviation="9" />
@@ -108,8 +152,8 @@ export function Lakehouse({ reducedMotion = false, inView = false }: LakehousePr
           animate={phase >= 1 ? { opacity: 1 } : undefined}
           transition={{ duration: 0.4 }}
         >
-          <circle cx={44} cy={16} r={3} fill={INK} />
-          <text x={54} y={20} fontFamily="var(--font-mono)" fontSize={9} fontWeight={600} fill="var(--muted)" letterSpacing="1.5">
+          <circle cx={headX} cy={16} r={3} fill={INK} />
+          <text x={headX + 10} y={20} fontFamily="var(--font-mono)" fontSize={fs.head} fontWeight={600} fill="var(--muted)" letterSpacing="1.5">
             LAKEHOUSE PLATFORM
           </text>
         </motion.g>
@@ -140,16 +184,16 @@ export function Lakehouse({ reducedMotion = false, inView = false }: LakehousePr
           {/* trilho de fluxo unificado dentro da barra */}
           <line x1={DELTA.x + 16} y1={DELTA.y + DELTA.h / 2} x2={DELTA.x + DELTA.w - 16} y2={DELTA.y + DELTA.h / 2}
             stroke={INK} strokeWidth={1} strokeDasharray="2 5" opacity={0.35} />
-          <text x={DELTA.x + 20} y={DELTA.y + 22} fontFamily="var(--font-mono)" fontSize={13} fontWeight={700} fill={INK} letterSpacing="0.3">
+          <text x={DELTA.x + (compact ? 12 : 20)} y={DELTA.y + 22} fontFamily="var(--font-mono)" fontSize={fs.delta} fontWeight={700} fill={ON_INK} letterSpacing="0.3">
             Delta Lake
           </text>
-          <text x={DELTA.x + 20} y={DELTA.y + 37} fontFamily="var(--font-mono)" fontSize={8.5} fill={ON_INK} letterSpacing="0.5">
-            Unified Lakehouse Foundation · ACID
+          <text x={DELTA.x + (compact ? 12 : 20)} y={DELTA.y + 37} fontFamily="var(--font-mono)" fontSize={fs.note} fill={ON_INK} letterSpacing={compact ? 0 : 0.5}>
+            {compact ? 'Lakehouse Foundation · ACID' : 'Unified Lakehouse Foundation · ACID'}
           </text>
-          <text x={DELTA.x + DELTA.w - 14} y={DELTA.y + 22} textAnchor="end" fontFamily="var(--font-mono)" fontSize={8} fill={ON_INK} opacity={0.85}>
+          <text x={DELTA.x + DELTA.w - (compact ? 10 : 14)} y={DELTA.y + 22} textAnchor="end" fontFamily="var(--font-mono)" fontSize={fs.side} fill={ON_INK} opacity={0.85}>
             storage
           </text>
-          <text x={DELTA.x + DELTA.w - 14} y={DELTA.y + 34} textAnchor="end" fontFamily="var(--font-mono)" fontSize={8} fill={ON_INK} opacity={0.85}>
+          <text x={DELTA.x + DELTA.w - (compact ? 10 : 14)} y={DELTA.y + 34} textAnchor="end" fontFamily="var(--font-mono)" fontSize={fs.side} fill={ON_INK} opacity={0.85}>
             + governance
           </text>
         </motion.g>
@@ -185,10 +229,10 @@ export function Lakehouse({ reducedMotion = false, inView = false }: LakehousePr
             <rect x={p.cx - PILLAR_W / 2} y={PILLAR_TOP} width={PILLAR_W} height={PILLAR_H} rx={8}
               fill="var(--surface)" stroke="var(--border)" strokeWidth={1} />
             <rect x={p.cx - PILLAR_W / 2} y={PILLAR_TOP + 8} width={3} height={PILLAR_H - 16} rx={2} fill={INK} opacity={0.85} />
-            <text x={p.cx - PILLAR_W / 2 + 13} y={PILLAR_TOP + 20} fontFamily="var(--font-mono)" fontSize={10.5} fontWeight={600} fill="var(--ink)">
+            <text x={p.cx - PILLAR_W / 2 + 13} y={PILLAR_TOP + 20} fontFamily="var(--font-mono)" fontSize={fs.pillar} fontWeight={600} fill="var(--ink)">
               {p.label}
             </text>
-            <text x={p.cx - PILLAR_W / 2 + 13} y={PILLAR_TOP + 34} fontFamily="var(--font-mono)" fontSize={8} fill="var(--muted)">
+            <text x={p.cx - PILLAR_W / 2 + 13} y={PILLAR_TOP + 34} fontFamily="var(--font-mono)" fontSize={fs.sub} fill="var(--muted)">
               {p.sub}
             </text>
           </motion.g>
@@ -206,7 +250,7 @@ export function Lakehouse({ reducedMotion = false, inView = false }: LakehousePr
           <text x={mlflow.cx} y={26} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={10} fontWeight={600} fill="var(--ink)">
             AutoML
           </text>
-          <text x={mlflow.cx} y={35} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={7} fill="var(--muted)">
+          <text x={mlflow.cx} y={36} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={fs.tiny} fill="var(--muted)">
             on MLflow
           </text>
         </motion.g>
@@ -247,10 +291,10 @@ export function Lakehouse({ reducedMotion = false, inView = false }: LakehousePr
             <rect x={m.cx - MED_W / 2} y={m.cy - MED_H / 2} width={MED_W} height={MED_H} rx={7}
               fill="var(--surface)" stroke="var(--border)" strokeWidth={1} />
             <circle cx={m.cx - MED_W / 2 + 12} cy={m.cy} r={4} fill={m.ink} />
-            <text x={m.cx - MED_W / 2 + 22} y={m.cy - 1} fontFamily="var(--font-mono)" fontSize={9.5} fontWeight={600} fill="var(--ink)">
+            <text x={m.cx - MED_W / 2 + 22} y={m.cy - 1} fontFamily="var(--font-mono)" fontSize={fs.med} fontWeight={600} fill="var(--ink)">
               {m.label}
             </text>
-            <text x={m.cx - MED_W / 2 + 22} y={m.cy + 9} fontFamily="var(--font-mono)" fontSize={7} fill="var(--muted)">
+            <text x={m.cx - MED_W / 2 + 22} y={m.cy + 10} fontFamily="var(--font-mono)" fontSize={fs.tiny} fill="var(--muted)">
               {m.desc}
             </text>
           </motion.g>
@@ -281,16 +325,20 @@ export function Lakehouse({ reducedMotion = false, inView = false }: LakehousePr
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, ease: [0.34, 1.56, 0.64, 1] }}
           >
-            <rect x={svgW - 148} y={svgH - 26} width={140} height={20} rx={6}
+            <rect x={svgW - (compact ? 162 : 148)} y={svgH - 26} width={compact ? 160 : 140} height={20} rx={6}
               fill={INK} opacity={0.1} stroke={INK} strokeWidth={1} />
-            <text x={svgW - 78} y={svgH - 12} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={9} fontWeight={700} fill={INK}>
+            <text x={svgW - (compact ? 82 : 78)} y={svgH - 12} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={fs.badge} fontWeight={700} fill={INK}>
               Databricks Student Fellow
             </text>
           </motion.g>
         )}
       </svg>
-      {inView && (
+      {/* Sempre no fluxo — só a opacidade muda. Montar no inView empurrava
+          o conteúdo abaixo e desalinhava a navegação por âncora. */}
+      {(
         <p style={{
+          opacity: inView ? 1 : 0,
+          transition: 'opacity var(--dur-ui) var(--ease-micro)',
           fontFamily: 'var(--font-mono)',
           fontSize: 'var(--text-xs)',
           color: 'var(--muted)',

@@ -31,24 +31,26 @@ const KPIS = [
 
 export function SalesFunnel({ reducedMotion = false, inView = false, lang = 'pt' }: SalesFunnelProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
-  const W = 280
   const barH = 36
   const gap = 10
-  const maxW = W
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', padding: 'var(--space-4)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', padding: 'var(--viz-pad)' }}>
       {/* Funil */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: gap }}>
         {STAGES.map((stage, i) => {
-          const barWidth = stage.pct * maxW
+          /* Percentual do trilho, não px: o trilho ocupa a largura que
+             o contêiner tiver. Com 280px fixos ele estourava o card em
+             telas estreitas. */
+          const barWidth = `${stage.pct * 100}%`
           return (
             <div key={stage.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
               <motion.div
                 whileHover={!shouldReduceMotion ? { scale: 1.015 } : undefined}
                 transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 style={{
-                  width: maxW,
+                  flex: 1,
+                  minWidth: 0,
                   height: barH,
                   backgroundColor: 'var(--surface-2)',
                   borderRadius: 'var(--radius-sm)',
@@ -58,8 +60,8 @@ export function SalesFunnel({ reducedMotion = false, inView = false, lang = 'pt'
                 }}
               >
                 <motion.div
-                  initial={!shouldReduceMotion ? { width: 0 } : { width: barWidth }}
-                  animate={inView ? { width: barWidth } : { width: 0 }}
+                  initial={!shouldReduceMotion ? { width: '0%' } : { width: barWidth }}
+                  animate={inView ? { width: barWidth } : { width: '0%' }}
                   transition={{
                     duration: shouldReduceMotion ? 0 : 0.7,
                     delay: shouldReduceMotion ? 0 : i * 0.15,
@@ -108,6 +110,10 @@ export function SalesFunnel({ reducedMotion = false, inView = false, lang = 'pt'
                     color: 'var(--ink)',
                     letterSpacing: 'var(--tracking-wide)',
                     textTransform: 'uppercase',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    minWidth: 0,
                   }}>
                     {stage.label[lang]}
                   </span>
@@ -116,6 +122,8 @@ export function SalesFunnel({ reducedMotion = false, inView = false, lang = 'pt'
                     fontSize: 'var(--text-sm)',
                     fontWeight: 'var(--weight-bold)',
                     color: 'var(--ink)',
+                    flexShrink: 0,
+                    paddingLeft: 'var(--space-2)',
                   }}>
                     {stage.value}
                   </span>
@@ -128,8 +136,12 @@ export function SalesFunnel({ reducedMotion = false, inView = false, lang = 'pt'
       </div>
 
       {/* State-line Tufte */}
-      {inView && (
+      {/* Sempre no fluxo — só a opacidade muda. Montar no inView empurrava
+          o conteúdo abaixo e desalinhava a navegação por âncora. */}
+      {(
         <p style={{
+          opacity: inView ? 1 : 0,
+          transition: 'opacity var(--dur-ui) var(--ease-micro)',
           fontFamily: 'var(--font-mono)',
           fontSize: 'var(--text-xs)',
           color: 'var(--muted)',

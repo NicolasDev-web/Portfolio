@@ -5,7 +5,8 @@ import { experience } from '@/content/cv'
 import type { Lang } from '@/content/cv'
 import { Section, SectionTitle, Eyebrow, Card, Tag, Parallax } from '@/components/ui'
 import { SalesFunnel, EtlPipeline, KpiDashboard } from '@/components/visuals'
-import { fadeUp, staggerContainer } from '@/lib/motion'
+import { durations, easings, fadeUp, staggerContainer, travel } from '@/lib/motion'
+import { MQ, useMediaQuery } from '@/lib/responsive'
 
 const VISUAL_MAP: Record<string, React.ComponentType<{ inView: boolean; reducedMotion: boolean; lang: Lang }>> = {
   SalesFunnel,
@@ -45,7 +46,7 @@ export function Experience() {
         {/* Cabeçalho assimétrico — ancorado à esquerda, medida curta */}
         <motion.div
           variants={!shouldReduceMotion ? fadeUp : undefined}
-          style={{ marginBottom: 'var(--space-16)', maxWidth: 'var(--measure)' }}
+          style={{ marginBottom: 'var(--head-gap)', maxWidth: 'var(--measure)' }}
         >
           <Eyebrow index="01">{t('nav.experience')}</Eyebrow>
           <SectionTitle>{t('sections.experience')}</SectionTitle>
@@ -57,8 +58,8 @@ export function Experience() {
           style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: 'var(--space-12)',
-            marginLeft: 'clamp(0px, 5vw, 96px)',
+            gap: 'var(--stack-gap)',
+            marginLeft: 'var(--indent)',
           }}
         >
           {experience.map((job, i) => {
@@ -96,20 +97,26 @@ function ExperienceCard({
   total: number
   shouldReduceMotion: boolean
 }) {
-  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.15 })
+  /* Limiar em px, não em fração: um card de 1.200px de altura em
+     coluna única só cruzaria 15% depois de 180px já visíveis e ainda
+     transparentes. */
+  const { ref, inView } = useInView({ triggerOnce: true, rootMargin: '0px 0px -80px 0px' })
+  /* Em coluna única cada card entra sozinho na tela — o atraso por
+     índice só faria o terceiro esperar 200ms à toa. */
+  const compact = useMediaQuery(MQ.compact)
 
   return (
     <motion.div
       ref={ref}
-      initial={!shouldReduceMotion ? { opacity: 0, y: 24 } : undefined}
+      initial={!shouldReduceMotion ? { opacity: 0, y: travel.y } : undefined}
       animate={inView ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: 0.8, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: durations.reveal, delay: compact ? 0 : index * 0.1, ease: easings.reveal }}
     >
       {/* O hover de elevação vive no primitivo Card (repouso --shadow-card
           → --shadow-float + translateY(-4px)). Não duplicar aqui. */}
       <Card
         as="article"
-        style={{ padding: 'clamp(var(--space-6), 3.5vw, var(--space-12))' }}
+        style={{ padding: 'var(--card-pad)' }}
       >
         <div
           style={{
@@ -120,7 +127,7 @@ function ExperienceCard({
           }}
         >
           {/* Coluna de texto */}
-          <div>
+          <div style={{ minWidth: 0 }}>
             <p
               className="t-meta"
               style={{
@@ -144,7 +151,8 @@ function ExperienceCard({
                   alt={job.company}
                   loading="lazy"
                   className="brand-logo"
-                  style={{ display: 'block', height: 40, width: 'auto', objectFit: 'contain' }}
+                  decoding="async"
+                  style={{ display: 'block', height: 40, width: 'auto', maxWidth: '100%', objectFit: 'contain' }}
                 />
               ) : (
                 <h3 className="t-h2" style={{ margin: 0 }}>
@@ -212,15 +220,10 @@ function ExperienceCard({
           {/* Visualização — painel recuado dentro do card.
               Receita 10: o painel inteiro flutua, direção alternando. */}
           {Visual && (
-            <Parallax offset={34} direction={index % 2 === 0 ? 'up' : 'down'}>
-              <div
-                style={{
-                  backgroundColor: 'var(--bg-alt)',
-                  border: '1px solid var(--border-hairline)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: 'var(--space-6)',
-                }}
-              >
+            <Parallax offset={34} direction={index % 2 === 0 ? 'up' : 'down'} style={{ minWidth: 0 }}>
+              {/* .viz-panel--bottom: no compacto o painel sangra até as
+                  bordas do card e vira a base dele (global.css). */}
+              <div className="viz-panel viz-panel--bottom">
                 <Visual inView={inView} reducedMotion={shouldReduceMotion} lang={lang} />
               </div>
             </Parallax>

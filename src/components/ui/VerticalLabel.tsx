@@ -18,12 +18,9 @@ export function VerticalLabel({ children, index, style }: VerticalLabelProps) {
   return (
     <div
       className="label-vertical"
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 'var(--space-4)',
-        ...style,
-      }}
+      /* display/gap vêm de .label-vertical: inline aqui venceria o
+         display:none do bloco compact e o label vazaria no mobile. */
+      style={style}
       aria-hidden="true"
     >
       {index && <span style={{ opacity: 0.55 }}>{index}</span>}

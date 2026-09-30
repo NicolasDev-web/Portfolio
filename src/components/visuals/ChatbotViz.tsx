@@ -185,14 +185,19 @@ export function ChatbotViz({ reducedMotion = false, inView = false, lang = 'pt' 
 
       {/* ── Message list ──────────────────────────────────────────── */}
       <div
+        /* Altura FIXA, do tamanho da conversa completa. Crescendo com o
+           conteúdo, a lista esticava e encolhia o card a cada ciclo do
+           loop — a página abaixo pulava ~70px e a navegação por âncora
+           errava o alvo. E `hidden` em vez de `auto`: uma área rolável
+           aqui dentro prenderia o dedo no meio da rolagem da página. */
         style={{
-          flex: 1,
+          flex: '0 0 224px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'flex-end',
           gap: 'var(--space-2)',
           padding: 'var(--space-3)',
-          overflowY: 'auto',
+          overflow: 'hidden',
         }}
       >
         <AnimatePresence initial={false}>

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useContainerWidth } from '@/lib/responsive'
 
 interface KpiDashboardProps {
   reducedMotion?: boolean
@@ -121,9 +122,13 @@ function Sparkline({ points, color, dash, animate, delay }: {
 
 export function KpiDashboard({ reducedMotion = false, inView = false, lang = 'pt' }: KpiDashboardProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
+  /* Três colunas são a identidade do painel (4×3 = "12 indicadores").
+     Quando o contêiner aperta, o que cede é o respiro do tile e o
+     tracking do rótulo — não a grade, e não o tamanho da fonte. */
+  const { ref, compact } = useContainerWidth<HTMLDivElement>(360)
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', padding: 'var(--space-4)' }}>
+    <div ref={ref} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', padding: 'var(--viz-pad)' }}>
       {/* Cabeçalho do painel — título + indicador "ao vivo" */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{
@@ -187,7 +192,8 @@ export function KpiDashboard({ reducedMotion = false, inView = false, lang = 'pt
                 backgroundColor: 'var(--surface-2)',
                 border: 'var(--border-base)',
                 borderRadius: 'var(--radius-sm)',
-                padding: 'var(--space-2) var(--space-3)',
+                padding: compact ? 'var(--space-2) 6px var(--space-2) 10px' : 'var(--space-2) var(--space-3)',
+                minWidth: 0,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 2,
@@ -211,8 +217,9 @@ export function KpiDashboard({ reducedMotion = false, inView = false, lang = 'pt
                 fontFamily: 'var(--font-mono)',
                 fontSize: 'var(--text-xs)',
                 color: 'var(--muted-2)',
-                letterSpacing: 'var(--tracking-wide)',
+                letterSpacing: compact ? '0.04em' : 'var(--tracking-wide)',
                 textTransform: 'uppercase',
+                whiteSpace: 'nowrap',
               }}>
                 {kpi.label[lang]}
               </span>
@@ -224,15 +231,16 @@ export function KpiDashboard({ reducedMotion = false, inView = false, lang = 'pt
                 fontSize: 'var(--text-sm)',
                 fontWeight: 'var(--weight-bold)',
                 color: 'var(--ink)',
-                letterSpacing: 'var(--tracking-mono)',
+                letterSpacing: compact ? 0 : 'var(--tracking-mono)',
                 lineHeight: 1.1,
+                whiteSpace: 'nowrap',
               }}>
                 {kpi.value}
                 {showGlyph && (
                   <span
                     aria-hidden
                     style={{
-                      fontSize: '0.6em',
+                      fontSize: '0.72em',
                       fontWeight: 'var(--weight-regular)',
                       color: 'var(--muted)',
                       lineHeight: 1,
@@ -259,8 +267,12 @@ export function KpiDashboard({ reducedMotion = false, inView = false, lang = 'pt
       </div>
 
       {/* State-line Tufte */}
-      {inView && (
+      {/* Sempre no fluxo — só a opacidade muda. Montar no inView empurrava
+          o conteúdo abaixo e desalinhava a navegação por âncora. */}
+      {(
         <p style={{
+          opacity: inView ? 1 : 0,
+          transition: 'opacity var(--dur-ui) var(--ease-micro)',
           fontFamily: 'var(--font-mono)',
           fontSize: 'var(--text-xs)',
           color: 'var(--muted)',

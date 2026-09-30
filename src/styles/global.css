@@ -49,7 +49,20 @@ a {
   text-decoration: none;
   transition: opacity var(--dur-micro) var(--ease-micro);
 }
-a:hover { opacity: 0.72; }
+
+a, button {
+  /* O flash cinza padrão do WebKit sai; o feedback de toque é o
+     :active de cada componente, no vocabulário do sistema. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hover só onde existe hover. No toque, :hover "gruda" no último
+   elemento tocado até o próximo toque — então ele mora atrás desta
+   guarda, e o toque ganha :active no lugar. */
+@media (hover: hover) and (pointer: fine) {
+  a:hover { opacity: 0.72; }
+}
+a:active { opacity: 0.6; }
 
 img, video, canvas, svg {
   display: block;
@@ -73,7 +86,10 @@ img, video, canvas, svg {
   pointer-events: none;
   opacity: var(--grain-opacity);
   mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Ladrilho de 256px: o feTurbulence rasteriza uma vez, pequeno, e
+     repete — em vez de gerar ruído do tamanho da viewport inteira. */
+  background-size: 256px 256px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Grain é textura, não movimento — permanece sob reduced-motion. */
@@ -161,6 +177,11 @@ img, video, canvas, svg {
   text-transform: uppercase;
   color: var(--text-muted);
   white-space: nowrap;
+  /* display mora AQUI (não inline no componente) para que o bloco
+     compact consiga escondê-lo. */
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
 }
 
 /* Device 3 — sangria de display fora da tela.
@@ -188,7 +209,16 @@ img, video, canvas, svg {
               background-color var(--dur-micro) var(--ease-micro);
 }
 
-.chip:hover {
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    color: var(--bg-canvas);
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+  }
+}
+
+/* Só o chip que é BOTÃO responde ao toque; os de skill são rótulos. */
+button.chip:active {
   color: var(--bg-canvas);
   background: var(--text-primary);
   border-color: var(--text-primary);
@@ -215,10 +245,262 @@ img, video, canvas, svg {
               border-color var(--dur-ui) var(--ease-micro);
 }
 
-.btn-circle:hover {
+@media (hover: hover) and (pointer: fine) {
+  .btn-circle:hover {
+    background: var(--text-primary);
+    color: var(--bg-canvas);
+    border-color: var(--text-primary);
+  }
+}
+
+.btn-circle:active {
   background: var(--text-primary);
   color: var(--bg-canvas);
   border-color: var(--text-primary);
+}
+
+/* ============================================================
+   BOTÃO E CARD — estados de interação
+   As cores/medidas continuam inline nos componentes; aqui ficam só
+   os estados que style={{}} não sabe expressar (:hover, :active).
+   ============================================================ */
+
+.btn {
+  /* Rótulo de botão nunca quebra: em duas linhas ele vira parágrafo. */
+  white-space: nowrap;
+  transition: background-color var(--dur-ui) var(--ease-micro),
+              color var(--dur-ui) var(--ease-micro),
+              border-color var(--dur-ui) var(--ease-micro),
+              transform var(--dur-micro) var(--ease-micro),
+              opacity var(--dur-micro) var(--ease-micro);
+}
+
+/* Resposta de toque: o botão cede sob o dedo. Curta e sem mola —
+   precisa terminar antes de o dedo levantar. */
+.btn:active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+
+.card {
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--dur-ui) var(--ease-micro),
+              transform var(--dur-ui) var(--ease-micro);
+}
+
+.card--elevated { box-shadow: var(--shadow-float); }
+
+/* Repouso --shadow-card → hover --shadow-float + translateY(-4px).
+   Só com ponteiro fino: no toque a elevação ficaria presa. */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-float);
+  }
+}
+
+/* ============================================================
+   COMPOSIÇÕES QUE MUDAM DE FORMA
+   Cada uma tem um layout largo (aqui) e um estreito (bloco COMPACT).
+   ============================================================ */
+
+/* Painel que emoldura um visual dentro de um card. */
+.viz-panel {
+  background-color: var(--bg-alt);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--panel-pad);
+  min-width: 0;
+}
+
+/* Linha de CTAs */
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Grade de projetos — o deslocamento alternado só existe quando há
+   duas colunas para alternar. */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-8);
+  align-items: start;
+}
+
+/* Linha de educação: índice / conteúdo / período */
+.edu-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-6);
+  align-items: baseline;
+  padding: var(--space-10) 0;
+  border-top: 1px solid var(--border-hairline);
+}
+.edu-row__period { white-space: nowrap; }
+
+/* Linha de skills: rail de rótulo + pills */
+.skill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding-block: var(--space-10);
+  border-top: 1px solid var(--border-hairline);
+}
+.skill-rail { flex: 0 0 auto; width: 200px; max-width: 100%; }
+.skill-rail__count { margin-top: var(--space-2); opacity: 0.6; }
+.skill-list {
+  flex: 1 1 360px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Card de certificação */
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--space-6);
+  align-items: start;
+}
+.cert-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  height: 100%;
+}
+.cert-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.cert-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.cert-id {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-hairline);
+  word-break: break-all;
+}
+
+/* Rodapé — bloco de créditos alinhado à direita no largo */
+.footer-credits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-end;
+  text-align: right;
+}
+
+/* ============================================================
+   NAVEGAÇÃO
+   ============================================================ */
+
+.nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-nav);
+  padding-top: env(safe-area-inset-top, 0px);
+  /* color-mix mantém o token como fonte da cor e ainda deixa o
+     backdrop-filter ter o que borrar. Nenhum hex cru. */
+  background-color: color-mix(in srgb, var(--bg-canvas) 82%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur-ui) var(--ease-micro),
+              background-color var(--dur-ui) var(--ease-micro);
+}
+.nav-bar[data-scrolled='true'] { border-bottom-color: var(--border-hairline); }
+
+/* Com o menu aberto a barra fica transparente sobre a faixa inverse:
+   wordmark e botões viram creme pelos tokens, sem recolorir nada. */
+.nav-bar[data-menu-open='true'] {
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nav-toggle { display: none; }
+
+/* Menu de tela cheia — só existe abaixo do corte de navegação. */
+.nav-menu {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-nav) - 1);
+  /* dvh: acompanha a barra de endereço que encolhe/expande. */
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding:
+    calc(var(--nav-height) + env(safe-area-inset-top, 0px) + var(--space-6))
+    var(--gutter)
+    calc(var(--space-8) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Links ancorados embaixo — a zona confortável do polegar. margin-top
+   auto (e não justify-content: flex-end) para que, quando a lista for
+   mais alta que a tela, o topo continue alcançável pela rolagem. */
+.nav-menu__list {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.nav-menu__link {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  min-height: 56px;
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--border-hairline);
+  font-family: var(--font-ui);
+  font-size: clamp(1.5rem, 7vw, 2rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: var(--ls-h2);
+  color: var(--text-primary);
+}
+.nav-menu__link[aria-current='true'] .nav-menu__label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.nav-menu__index { flex: 0 0 2.2em; opacity: 0.6; }
+
+.nav-menu__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+}
+.nav-menu__foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-primary);
 }
 
 /* ============================================================
@@ -305,26 +587,138 @@ img, video, canvas, svg {
   .reveal-image { clip-path: none; }
   .reveal-image > img { transform: none; }
 
+  /* Estados de toque/hover ficam só com a troca de cor. */
+  .btn:active { transform: none; }
+  .card:hover { transform: none; }
+
   /* Grain permanece: é textura, não movimento. */
 }
 
 /* ============================================================
-   MOBILE
+   RESPONSIVO — dois cortes, ambos derivados do conteúdo.
+
+   NAV     < 1024px  os 6 links deixam de caber ao lado do wordmark
+   COMPACT <  768px  as seções viram coluna única: somem os recuos,
+                     os cards apertam, os visuais sangram até a borda
+
+   Quase tudo abaixo é REDEFINIÇÃO DE TOKEN. Os componentes leem
+   var(--indent), var(--card-pad) etc. e se reorganizam sozinhos —
+   é o que evita uma media query por componente.
+   (Espelhados em lib/responsive.ts para o que precisa de JS.)
    ============================================================ */
 
-@media (max-width: 768px) {
+@media (max-width: 1023.98px) {
+  .desktop-nav { display: none !important; }
+  .nav-toggle { display: inline-flex; }
+}
+
+@media (min-width: 1024px) {
+  .nav-menu { display: none; }
+}
+
+@media (min-width: 768px) {
+  /* Deslocamento alternado: o grid é regular, o ritmo não. */
+  .project-grid > :nth-child(even) { margin-top: var(--space-12); }
+}
+
+@media (max-width: 767.98px) {
   :root {
-    --gutter: 16px;
     --space-section-y: clamp(64px, 10vh, 96px);
+
+    --indent:         0px;
+    --head-gap:       var(--space-10);
+    --stack-gap:      var(--space-6);
+    --card-pad:       var(--space-5);
+    --card-pad-tight: var(--space-5);
+    --panel-pad:      var(--space-1);
+    --viz-pad:        var(--space-3);
+
+    /* Títulos respondem à largura do aparelho, não só ao piso do
+       clamp desktop: 28px em 320, 36px em 430. */
+    --fs-h1: clamp(1.75rem, 8.4vw, 2.25rem);
+    --fs-h2: clamp(1.375rem, 6.4vw, 1.75rem);
+
+    /* Sombras mais curtas: o card está a um dedo da tela, não
+       flutuando sobre uma mesa — e blur de 120px custa caro. */
+    --shadow-card:  0 12px 28px -14px rgba(24, 19, 16, 0.16), 0 1px 3px rgba(24, 19, 16, 0.05);
+    --shadow-float: 0 24px 48px -20px rgba(24, 19, 16, 0.22), 0 2px 8px -2px rgba(24, 19, 16, 0.06);
   }
 
-  /* Oculta nav desktop em mobile */
-  .desktop-nav {
-    display: none !important;
+  h1, h2, h3, .t-h1, .t-h2, .t-h3, .t-meta { text-wrap: balance; }
+  .t-body, .t-body-lg, .t-body-sm { text-wrap: pretty; }
+
+  /* Grain sem blend: multiply a 4% sobre creme é visualmente o mesmo
+     que opacidade simples, e poupa recompor a página a cada frame. */
+  .grain { mix-blend-mode: normal; }
+
+  /* Device 2 some: não há margem para ele. */
+  .label-vertical { display: none; }
+
+  /* Rolar é o gesto nativo — a dica só faz sentido com mouse. */
+  .scroll-cue { display: none !important; }
+
+  /* Botões: alvo de 48px e, na linha de CTA, dividem a largura. */
+  .btn { min-height: 48px !important; }
+  .cta-row > .btn {
+    flex: 1 1 0;
+    min-width: min-content;
+    padding-inline: var(--space-4) !important;
   }
 
-  /* Device 2 escondido abaixo de md, conforme o sistema */
-  .label-vertical {
-    display: none;
+  /* O visual sangra até as bordas do card: recupera os ~50px que o
+     padding levaria de cada lado, e lê como mídia do card. */
+  .viz-panel--bottom {
+    margin-inline: calc(var(--card-pad) * -1);
+    margin-bottom: calc(var(--card-pad) * -1);
+    border-width: 1px 0 0;
+    border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px);
   }
+  .viz-panel--top {
+    margin-inline: calc(var(--card-pad-tight) * -1);
+    margin-top: calc(var(--card-pad-tight) * -1);
+    border-width: 0 0 1px;
+    border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  }
+
+  .project-grid { gap: var(--stack-gap); }
+
+  /* Educação: o período desce para baixo do curso em vez de
+     disputar a linha com o nome da instituição. */
+  .edu-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3) var(--space-4);
+    padding: var(--space-8) 0;
+  }
+  .edu-row__period { grid-column: 2; white-space: normal; }
+
+  /* Skills: rótulo e contagem numa linha só; pills compactas
+     (são rótulos, não alvos de toque). */
+  .skill-row { gap: var(--space-4); padding-block: var(--space-8); }
+  .skill-rail {
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .skill-rail__count { margin-top: 0; }
+  .skill-list { flex-basis: 100%; gap: var(--space-2); }
+  .chip--static {
+    min-height: 36px;
+    padding-inline: var(--space-3);
+  }
+
+  /* Certificações: linha compacta — logo à esquerda, texto à direita. */
+  .cert-grid { gap: var(--space-3); }
+  .cert-body { flex-direction: row; gap: var(--space-4); align-items: flex-start; }
+  .cert-head { flex-direction: column; gap: var(--space-2); }
+  .cert-main { gap: var(--space-3); }
+  .cert-id { padding-top: var(--space-3); }
+
+  .footer-credits { align-items: flex-start; text-align: left; }
+}
+
+/* Paisagem em celular: a altura é o recurso escasso. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .nav-menu__link { min-height: 48px; font-size: 1.375rem; }
 }

@@ -65,7 +65,7 @@ export function Skills() {
         initial={!shouldReduceMotion ? 'hidden' : undefined}
         whileInView="show"
         viewport={{ once: true, margin: '-80px' }}
-        style={{ marginBottom: 'var(--space-16)', maxWidth: 'var(--measure)' }}
+        style={{ marginBottom: 'var(--head-gap)', maxWidth: 'var(--measure)' }}
       >
         <motion.div variants={!shouldReduceMotion ? fadeUp : undefined}>
           <Eyebrow index="05">{t('nav.skills')}</Eyebrow>
@@ -81,37 +81,22 @@ export function Skills() {
             initial={!shouldReduceMotion ? 'hidden' : undefined}
             whileInView="show"
             viewport={{ once: true, margin: '-60px' }}
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: 'var(--space-8)',
-              paddingTop: 'var(--space-10)',
-              paddingBottom: 'var(--space-10)',
-              borderTop: '1px solid var(--border-hairline)',
-            }}
+            className="skill-row"
           >
-            {/* Rail de rótulo — estreito, fixo: a assimetria da linha */}
-            <div style={{ flex: '0 0 auto', width: 200, maxWidth: '100%' }}>
+            {/* Rail de rótulo — estreito, fixo: a assimetria da linha.
+                No compacto vira uma linha só: categoria à esquerda,
+                contagem à direita. */}
+            <div className="skill-rail">
               <p className="t-meta" style={{ color: 'var(--text-primary)' }}>
                 {group.category[lang]}
               </p>
-              <p className="t-meta" aria-hidden="true" style={{ marginTop: 'var(--space-2)', opacity: 0.6 }}>
+              <p className="t-meta skill-rail__count" aria-hidden="true">
                 {String(group.items.length).padStart(2, '0')}
               </p>
             </div>
 
             {/* Linha de pills */}
-            <ul
-              style={{
-                flex: '1 1 360px',
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: 'var(--space-3)',
-                listStyle: 'none',
-                margin: 0,
-                padding: 0,
-              }}
-            >
+            <ul className="skill-list">
               {group.items.map((item) => {
                 const logo = SKILL_LOGOS[item]
                 const label = lang === 'en' ? (ITEM_LABELS_EN[item] ?? item) : item
@@ -120,7 +105,9 @@ export function Skills() {
                   <motion.li
                     key={item}
                     variants={!shouldReduceMotion ? scaleIn : undefined}
-                    className="chip"
+                    /* chip--static: é rótulo, não alvo de toque — no
+                       compacto não precisa dos 44px. */
+                    className="chip chip--static"
                     data-logo-host
                     style={{
                       gap: 'var(--space-3)',

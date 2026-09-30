@@ -38,6 +38,11 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
   const [cursor, setCursor] = useState({ x: 0.5, y: 0.4 })
   const [cursorActive, setCursorActive] = useState(false)
   const [size, setSize] = useState({ w: 600, h: 420 })
+  const hideTimer = useRef<number | null>(null)
+
+  useEffect(() => () => {
+    if (hideTimer.current !== null) window.clearTimeout(hideTimer.current)
+  }, [])
 
   useEffect(() => {
     const el = svgRef.current?.parentElement
@@ -49,21 +54,38 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
     return () => ro.disconnect()
   }, [])
 
-  const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
-    if (shouldReduceMotion) return
+  /* Pointer events, não mouse events: o crosshair também responde ao
+     dedo. No toque não existe "hover", então ele aparece onde o dedo
+     encosta, acompanha o arrasto horizontal e permanece um instante
+     depois de soltar — tempo de ler a coordenada que o dedo cobria.
+     `touch-action: pan-y` (no svg) mantém a rolagem vertical da página. */
+  const track = (e: React.PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
     setCursor({
-      x: (e.clientX - rect.left) / rect.width,
-      y: (e.clientY - rect.top) / rect.height,
+      x: Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)),
+      y: Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height)),
     })
   }
 
-  const handleMouseEnter = () => {
-    if (!shouldReduceMotion) setCursorActive(true)
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (shouldReduceMotion) return
+    track(e)
   }
 
-  const handleMouseLeave = () => {
-    setCursorActive(false)
+  const handlePointerEnter = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (shouldReduceMotion) return
+    if (hideTimer.current !== null) window.clearTimeout(hideTimer.current)
+    track(e)
+    setCursorActive(true)
+  }
+
+  const handlePointerLeave = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === 'mouse') {
+      setCursorActive(false)
+      return
+    }
+    if (hideTimer.current !== null) window.clearTimeout(hideTimer.current)
+    hideTimer.current = window.setTimeout(() => setCursorActive(false), 1600)
   }
 
   const { w, h } = size
@@ -78,11 +100,13 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
       viewBox={`0 0 ${w} ${h}`}
       width="100%"
       height="100%"
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onPointerMove={handlePointerMove}
+      onPointerEnter={handlePointerEnter}
+      onPointerDown={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      onPointerCancel={handlePointerLeave}
       aria-hidden="true"
-      style={{ display: 'block', overflow: 'visible' }}
+      style={{ display: 'block', overflow: 'visible', touchAction: 'pan-y' }}
     >
       {/* Eixos — hairline contínua */}
       <line x1={0} y1={h * 0.8} x2={w} y2={h * 0.8} stroke="var(--ink-300)" strokeWidth={1} />
@@ -94,7 +118,9 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
         return (
           <g key={`tx-${i}`}>
             <line x1={tx} y1={h * 0.8 - 3} x2={tx} y2={h * 0.8 + 3} stroke="var(--ink-300)" strokeWidth={1} opacity={0.7} />
-            <text
+            {/* Ticks sob o rótulo do eixo ficam só com o traço — o número
+                colidia com "EXPERIÊNCIA" (~84px a partir da borda). */}
+            {tx < w - 84 && <text
               x={tx}
               y={h * 0.8 + 14}
               textAnchor="middle"
@@ -103,7 +129,7 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
               fontSize={9}
             >
               {(i + 1).toString().padStart(2, '0')}
-            </text>
+            </text>}
           </g>
         )
       })}
@@ -165,8 +191,10 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
       {PROJECTS.map((pt, i) => {
         const px = w * 0.1 + pt.x * w * 0.88
         const py = h * 0.8 - pt.y * h * 0.75
-        /* Rótulo à esquerda quando o ponto está perto da borda direita */
-        const flip = pt.x > 0.66
+        /* Rótulo à esquerda só quando ele realmente não cabe à direita —
+           medido contra a largura atual, não contra uma fração fixa:
+           num plano estreito, virar cedo demais empilha rótulos. */
+        const flip = px + 9 + pt.label.length * 6 > w
         return (
           <motion.g
             key={pt.label}

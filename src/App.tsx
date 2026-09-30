@@ -33,7 +33,7 @@ function Footer() {
       className="inverse bleed-section"
       style={{
         paddingTop: 'var(--space-24)',
-        paddingBottom: 'var(--space-12)',
+        paddingBottom: 'calc(var(--space-12) + env(safe-area-inset-bottom, 0px))',
         position: 'relative',
       }}
     >
@@ -69,22 +69,20 @@ function Footer() {
             <a
               href={`mailto:${identity.email}`}
               className="t-h3"
-              style={{ color: 'var(--text-primary)' }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                minHeight: 44,
+                color: 'var(--text-primary)',
+                overflowWrap: 'anywhere',
+              }}
             >
               {identity.email}
             </a>
             <span className="t-meta">{t('footer.place')}</span>
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 'var(--space-2)',
-              alignItems: 'flex-end',
-              textAlign: 'right',
-            }}
-          >
+          <div className="footer-credits">
             <span className="t-meta">{t('footer.rights')}</span>
             <span className="t-meta" style={{ opacity: 0.7 }}>{t('footer.built')}</span>
           </div>

@@ -30,21 +30,16 @@ export function Certifications() {
       >
         <motion.div
           variants={!shouldReduceMotion ? fadeUp : undefined}
-          style={{ marginBottom: 'var(--space-16)', maxWidth: 'var(--measure)' }}
+          style={{ marginBottom: 'var(--head-gap)', maxWidth: 'var(--measure)' }}
         >
           <Eyebrow index="04">{t('nav.certifications')}</Eyebrow>
           <SectionTitle>{t('sections.certifications')}</SectionTitle>
         </motion.div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
-            gap: 'var(--space-6)',
-            alignItems: 'start',
-            marginLeft: 'clamp(0px, 5vw, 96px)',
-          }}
-        >
+        {/* .cert-grid / .cert-body: no largo, cards em coluna (logo em
+            cima); no compacto, linhas (logo à esquerda) — cinco cards
+            altos empilhados custavam 1.600px de rolagem. */}
+        <div className="cert-grid" style={{ marginLeft: 'var(--indent)' }}>
           {certifications.map((cert, i) => (
             <motion.div
               key={cert.id}
@@ -54,23 +49,9 @@ export function Certifications() {
               data-logo-host
               style={{ height: '100%' }}
             >
-              <Card as="article" style={{ height: '100%', padding: 'var(--space-8)' }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 'var(--space-6)',
-                    height: '100%',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 'var(--space-4)',
-                    }}
-                  >
+              <Card as="article" style={{ height: '100%', padding: 'var(--card-pad-tight)' }}>
+                <div className="cert-body">
+                  <div className="cert-head">
                     <span
                       style={{
                         width: 48,
@@ -101,28 +82,21 @@ export function Certifications() {
                     </span>
                   </div>
 
-                  <div style={{ flex: 1 }}>
-                    <p className="t-meta" style={{ marginBottom: 'var(--space-3)' }}>
-                      {cert.org} · {cert.date[lang]}
-                    </p>
+                  <div className="cert-main">
+                    <div style={{ flex: 1 }}>
+                      <p className="t-meta" style={{ marginBottom: 'var(--space-3)' }}>
+                        {cert.org} · {cert.date[lang]}
+                      </p>
 
-                    <h3 className="t-h4" style={{ maxWidth: 'var(--measure)' }}>
-                      {cert.name}
-                    </h3>
+                      <h3 className="t-h4" style={{ maxWidth: 'var(--measure)' }}>
+                        {cert.name}
+                      </h3>
+                    </div>
+
+                    {'credentialId' in cert && cert.credentialId && (
+                      <p className="t-meta cert-id">ID {cert.credentialId}</p>
+                    )}
                   </div>
-
-                  {'credentialId' in cert && cert.credentialId && (
-                    <p
-                      className="t-meta"
-                      style={{
-                        paddingTop: 'var(--space-4)',
-                        borderTop: '1px solid var(--border-hairline)',
-                        wordBreak: 'break-all',
-                      }}
-                    >
-                      ID {cert.credentialId}
-                    </p>
-                  )}
                 </div>
               </Card>
             </motion.div>

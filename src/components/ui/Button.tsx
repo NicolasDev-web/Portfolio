@@ -51,9 +51,8 @@ export function Button({ children, variant = 'primary', size = 'base', className
     lineHeight: 1,
     borderRadius: 'var(--radius-full)', /* pill — a linguagem de forma do sistema */
     cursor: 'pointer',
-    transition: `background-color var(--dur-ui) var(--ease-micro),
-                 color var(--dur-ui) var(--ease-micro),
-                 border-color var(--dur-ui) var(--ease-micro)`,
+    /* transition e :active moram em .btn (global.css) — style inline
+       não expressa pseudo-classe, e o toque precisa de resposta. */
     textDecoration: 'none',
     ...variantStyles[variant],
     ...sizeStyles,
@@ -62,7 +61,7 @@ export function Button({ children, variant = 'primary', size = 'base', className
   if ('href' in props && props.href) {
     const { href, ...rest } = props as ButtonAsAnchor
     return (
-      <a href={href} style={sharedStyles} className={className} {...rest}>
+      <a href={href} style={sharedStyles} className={`btn ${className}`.trim()} {...rest}>
         {children}
       </a>
     )
@@ -71,7 +70,7 @@ export function Button({ children, variant = 'primary', size = 'base', className
   return (
     <button
       style={sharedStyles}
-      className={className}
+      className={`btn ${className}`.trim()}
       {...(props as ButtonHTMLAttributes<HTMLButtonElement>)}
     >
       {children}

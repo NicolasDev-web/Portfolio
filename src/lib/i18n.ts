@@ -10,6 +10,10 @@ const pt = {
     skills: 'Skills',
     education: 'Educação',
     contact: 'Contato',
+    /* Menu de tela cheia (abaixo do corte de navegação) */
+    menu: 'Menu',
+    close: 'Fechar',
+    menu_label: 'Navegação principal',
   },
   hero: {
     available: 'Disponível para oportunidades',
@@ -66,6 +70,9 @@ const en: typeof pt = {
     skills: 'Skills',
     education: 'Education',
     contact: 'Contact',
+    menu: 'Menu',
+    close: 'Close',
+    menu_label: 'Main navigation',
   },
   hero: {
     available: 'Open to opportunities',

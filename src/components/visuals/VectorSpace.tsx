@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useContainerWidth } from '@/lib/responsive'
 
 interface VectorSpaceProps {
   reducedMotion?: boolean
@@ -29,6 +30,15 @@ const CLUSTER_LABEL_POS = [
   { x: 0.58, y: 0.02 },
   { x: 0.96, y: 0.62 },
   { x: 0.32, y: 0.96 },
+]
+
+/* No viewBox estreito o corpo é maior, então os rótulos recuam das
+   bordas para não serem cortados. */
+const CLUSTER_LABEL_POS_COMPACT = [
+  { x: 0.22, y: 0.05 },
+  { x: 0.62, y: 0.05 },
+  { x: 0.86, y: 0.93 },
+  { x: 0.30, y: 0.97 },
 ]
 
 /* Marcador desenhado como path — um único tipo de elemento para as 4 formas,
@@ -76,7 +86,13 @@ const K_NEAREST = [3, 7, 12, 19, 24]  /* índices dos k-vizinhos */
 export function VectorSpace({ reducedMotion = false, inView = false }: VectorSpaceProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
   const [phase, setPhase] = useState(0)
-  const svgW = 480, svgH = 260
+  /* viewBox acompanha o contêiner — ver ChurnCurve. */
+  const { ref, compact } = useContainerWidth<HTMLDivElement>(460)
+  const svgW = compact ? 340 : 480
+  const svgH = 260
+  const fsLabel = compact ? 10 : 8
+  const fsNote = compact ? 10 : 9
+  const labelPos = compact ? CLUSTER_LABEL_POS_COMPACT : CLUSTER_LABEL_POS
 
   useEffect(() => {
     if (!inView || shouldReduceMotion) return
@@ -87,7 +103,7 @@ export function VectorSpace({ reducedMotion = false, inView = false }: VectorSpa
   }, [inView, shouldReduceMotion])
 
   return (
-    <div style={{ padding: 'var(--space-2)', position: 'relative' }}>
+    <div ref={ref} style={{ padding: 'var(--space-2)', position: 'relative' }}>
       <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-label="Espaço vetorial RAG">
         <defs>
           {/* Uma hachura por cluster, em ângulos 0° / 45° / 90° / 135°.
@@ -230,7 +246,7 @@ export function VectorSpace({ reducedMotion = false, inView = false }: VectorSpa
               x={QUERY.x * svgW + 14}
               y={QUERY.y * svgH - 10}
               fontFamily="var(--font-mono)"
-              fontSize={9}
+              fontSize={fsNote}
               fill="var(--signal)"
               fontWeight={600}
             >
@@ -243,7 +259,7 @@ export function VectorSpace({ reducedMotion = false, inView = false }: VectorSpa
             carrega o marcador do seu cluster: é a legenda que antes era
             implícita na cor. */}
         {phase >= 1 && CLUSTERS.map((c, i) => {
-          const lb = CLUSTER_LABEL_POS[i]
+          const lb = labelPos[i]
           const tx = lb.x * svgW
           const ty = lb.y * svgH
           return (
@@ -254,7 +270,7 @@ export function VectorSpace({ reducedMotion = false, inView = false }: VectorSpa
               transition={{ delay: shouldReduceMotion ? 0 : 0.6 + i * 0.1 }}
             >
               <path
-                d={markerPath(c.shape, tx - c.label.length * 2.6 - 7, ty - 3, 3.2)}
+                d={markerPath(c.shape, tx - c.label.length * fsLabel * 0.325 - 7, ty - 3, 3.2)}
                 fill="none"
                 stroke="var(--muted)"
                 strokeWidth={1.2}
@@ -265,7 +281,7 @@ export function VectorSpace({ reducedMotion = false, inView = false }: VectorSpa
                 y={ty}
                 textAnchor="middle"
                 fontFamily="var(--font-mono)"
-                fontSize={8}
+                fontSize={fsLabel}
                 fill="var(--muted)"
               >
                 {c.label}
@@ -287,7 +303,7 @@ export function VectorSpace({ reducedMotion = false, inView = false }: VectorSpa
               y={svgH - 22}
               textAnchor="middle"
               fontFamily="var(--font-mono)"
-              fontSize={9}
+              fontSize={fsNote}
               fill="var(--signal)"
               fontWeight={600}
             >
@@ -298,8 +314,12 @@ export function VectorSpace({ reducedMotion = false, inView = false }: VectorSpa
       </svg>
 
       {/* State-line Tufte */}
-      {inView && (
+      {/* Sempre no fluxo — só a opacidade muda. Montar no inView empurrava
+          o conteúdo abaixo e desalinhava a navegação por âncora. */}
+      {(
         <p style={{
+          opacity: inView ? 1 : 0,
+          transition: 'opacity var(--dur-ui) var(--ease-micro)',
           fontFamily: 'var(--font-mono)',
           fontSize: 'var(--text-xs)',
           color: 'var(--muted)',
@@ -317,7 +337,9 @@ export function VectorSpace({ reducedMotion = false, inView = false }: VectorSpa
         alignItems: 'center',
         gap: 'var(--space-2)',
         justifyContent: 'center',
+        flexWrap: 'wrap',
         marginTop: 'var(--space-2)',
+        paddingBottom: 'var(--space-2)',
       }}>
         {['ingest', 'chunk', 'embed', 'retrieve'].map((step, i) => (
           <div key={step} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>

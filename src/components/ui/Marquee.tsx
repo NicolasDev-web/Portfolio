@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -49,8 +50,14 @@ export function Marquee({ text, speed = 4 }: MarqueeProps) {
   const x = useTransform(baseX, (v) => `${wrap(-50, 0, v)}%`)
   const directionFactor = useRef(1)
 
+  /* Fora da tela o trilho não anda: o rAF continua registrado, mas
+     sai na primeira linha — nada de escrever transform num elemento
+     que ninguém vê. */
+  const railRef = useRef<HTMLDivElement>(null)
+  const onScreen = useInView(railRef, { margin: '200px 0px' })
+
   useAnimationFrame((_t, delta) => {
-    if (shouldReduceMotion) return
+    if (shouldReduceMotion || !onScreen) return
 
     let moveBy = directionFactor.current * speed * (delta / 1000)
 
@@ -84,7 +91,7 @@ export function Marquee({ text, speed = 4 }: MarqueeProps) {
   }
 
   return (
-    <div style={railStyle} aria-hidden="true">
+    <div ref={railRef} style={railStyle} aria-hidden="true">
       <motion.div
         style={{ x, display: 'flex', flexWrap: 'nowrap', whiteSpace: 'nowrap', willChange: 'transform' }}
       >

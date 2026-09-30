@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { useInView } from 'react-intersection-observer'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
@@ -6,7 +5,8 @@ import { projects } from '@/content/cv'
 import type { Lang } from '@/content/cv'
 import { Section, SectionTitle, Eyebrow, Card, Tag, Button, VerticalLabel } from '@/components/ui'
 import { ChurnCurve, VectorSpace, ProgressArc, ChatbotViz } from '@/components/visuals'
-import { fadeUp, staggerContainer, imageRevealWrap, imageRevealInner } from '@/lib/motion'
+import { durations, easings, fadeUp, staggerContainer, imageRevealWrap, imageRevealInner, travel } from '@/lib/motion'
+import { MQ, useMediaQuery } from '@/lib/responsive'
 
 const VISUAL_MAP: Record<string, React.ComponentType<{ inView: boolean; reducedMotion: boolean; lang: Lang }>> = {
   ChurnCurve,
@@ -21,17 +21,7 @@ const VISUAL_MAP: Record<string, React.ComponentType<{ inView: boolean; reducedM
  * global.css, então a decisão sobe para o React.
  */
 function useIsDesktop() {
-  const [isDesktop, setIsDesktop] = useState(false)
-
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)')
-    setIsDesktop(mq.matches)
-    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-
-  return isDesktop
+  return useMediaQuery('(min-width: 768px)')
 }
 
 /* ============================================================
@@ -60,7 +50,7 @@ export function Projects() {
       >
         <motion.div
           variants={!shouldReduceMotion ? fadeUp : undefined}
-          style={{ marginBottom: 'var(--space-16)', maxWidth: 'var(--measure)' }}
+          style={{ marginBottom: 'var(--head-gap)', maxWidth: 'var(--measure)' }}
         >
           <Eyebrow index="02">{t('nav.projects')}</Eyebrow>
           <SectionTitle>{t('sections.projects')}</SectionTitle>
@@ -84,14 +74,11 @@ export function Projects() {
             </div>
           )}
 
+          {/* .project-grid: colunas, gap e o deslocamento alternado
+              (que só existe quando há duas colunas) moram no CSS. */}
           <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
-              gap: 'var(--space-8)',
-              alignItems: 'start',
-              marginLeft: isDesktop ? 'clamp(0px, 5vw, 88px)' : 0,
-            }}
+            className="project-grid"
+            style={{ marginLeft: isDesktop ? 'clamp(0px, 5vw, 88px)' : 0 }}
           >
             {projects.map((project, i) => {
               const Visual = VISUAL_MAP[project.visual]
@@ -129,16 +116,16 @@ function ProjectCard({
   shouldReduceMotion: boolean
   t: (key: string) => string
 }) {
-  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.12 })
+  const { ref, inView } = useInView({ triggerOnce: true, rootMargin: '0px 0px -80px 0px' })
+  /* Atraso por índice só quando os cards entram lado a lado. */
+  const compact = useMediaQuery(MQ.compact)
 
   return (
     <motion.div
       ref={ref}
-      initial={!shouldReduceMotion ? { opacity: 0, y: 24 } : undefined}
+      initial={!shouldReduceMotion ? { opacity: 0, y: travel.y } : undefined}
       animate={inView ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: 0.8, delay: index * 0.12, ease: [0.16, 1, 0.3, 1] }}
-      /* Deslocamento alternado: o grid é regular, o ritmo não. */
-      style={{ marginTop: index % 2 === 1 ? 'var(--space-12)' : 0 }}
+      transition={{ duration: durations.reveal, delay: compact ? 0 : index * 0.12, ease: easings.reveal }}
     >
       <Card
         as="article"
@@ -146,19 +133,19 @@ function ProjectCard({
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          padding: 'var(--space-8)',
+          padding: 'var(--card-pad-tight)',
         }}
       >
-        {/* Receita 9 — a máscara sobe e a viz assenta depois dela */}
+        {/* Receita 9 — a máscara sobe e a viz assenta depois dela.
+            .viz-panel--top: no compacto sangra até o topo do card. */}
         <motion.div
           variants={!shouldReduceMotion ? imageRevealWrap : undefined}
           initial={!shouldReduceMotion ? 'hidden' : undefined}
           animate={inView ? 'show' : undefined}
+          className="viz-panel viz-panel--top"
           style={{
             marginBottom: 'var(--space-6)',
-            borderRadius: 'var(--radius-md)',
-            backgroundColor: 'var(--bg-alt)',
-            border: '1px solid var(--border-hairline)',
+            padding: 0,
             overflow: 'hidden',
             minHeight: 200,
           }}

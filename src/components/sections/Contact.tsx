@@ -38,7 +38,7 @@ export function Contact() {
         }}
       >
         {/* Bloco editorial — à esquerda, medida travada */}
-        <div style={{ flex: '1 1 420px', maxWidth: 'var(--measure)' }}>
+        <div style={{ flex: '1 1 min(100%, 420px)', maxWidth: 'var(--measure)' }}>
           <motion.div
             variants={!shouldReduceMotion ? fadeUp : undefined}
             style={{ marginBottom: 'var(--space-8)' }}
@@ -57,7 +57,7 @@ export function Contact() {
 
           <motion.div
             variants={!shouldReduceMotion ? fadeUp : undefined}
-            style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}
+            className="cta-row"
           >
             <Button href={identity.linkedin} variant="secondary" target="_blank" rel="noopener noreferrer">
               {t('contact.linkedin_cta')}
@@ -109,7 +109,13 @@ export function Contact() {
             >
               {identity.email}
             </a>
-            <span className="t-meta">{identity.phone}</span>
+            <a
+              href={`tel:${identity.phone.replace(/[^+\d]/g, '')}`}
+              className="t-meta"
+              style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}
+            >
+              {identity.phone}
+            </a>
           </div>
         </motion.div>
       </motion.div>

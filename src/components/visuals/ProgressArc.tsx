@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
+import { useContainerWidth } from '@/lib/responsive'
 
 interface ProgressArcProps {
   reducedMotion?: boolean
@@ -23,7 +24,12 @@ function buildPath(pts: typeof DATA_POINTS, w: number, h: number, pad: number) {
 
 export function ProgressArc({ reducedMotion = false, inView = false, lang = 'pt' }: ProgressArcProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
-  const svgW = 420, svgH = 200, pad = 36
+  /* viewBox acompanha o contêiner — ver ChurnCurve. */
+  const { ref, compact } = useContainerWidth<HTMLDivElement>(420)
+  const svgW = compact ? 320 : 420
+  const svgH = compact ? 190 : 200
+  const pad = compact ? 32 : 36
+  const fsTick = compact ? 10 : 8
 
   const path = buildPath(DATA_POINTS, svgW, svgH, pad)
   const lastPt = DATA_POINTS[DATA_POINTS.length - 1]
@@ -31,7 +37,7 @@ export function ProgressArc({ reducedMotion = false, inView = false, lang = 'pt'
   const yScale = (v: number) => svgH - pad - (v / 100) * (svgH - pad * 2)
 
   return (
-    <div style={{ padding: 'var(--space-4)' }}>
+    <div ref={ref} style={{ padding: 'var(--viz-pad)' }}>
       <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-label={lang === 'en' ? 'UniGym progression curve' : 'Curva de progressão UniGym'}>
         <defs>
           {/* Hachura 45° no lugar do preenchimento tingido — textura, não matiz */}
@@ -57,7 +63,7 @@ export function ProgressArc({ reducedMotion = false, inView = false, lang = 'pt'
         {[25, 50, 75, 100].map(v => (
           <g key={v}>
             <line x1={pad - 3} y1={yScale(v)} x2={pad + 3} y2={yScale(v)} stroke="var(--muted-2)" strokeWidth={1} />
-            <text x={pad - 6} y={yScale(v) + 4} textAnchor="end" fontFamily="var(--font-mono)" fontSize={8} fill="var(--muted-2)">{v}</text>
+            <text x={pad - 6} y={yScale(v) + 4} textAnchor="end" fontFamily="var(--font-mono)" fontSize={fsTick} fill="var(--muted-2)">{v}</text>
           </g>
         ))}
 
@@ -107,8 +113,12 @@ export function ProgressArc({ reducedMotion = false, inView = false, lang = 'pt'
       </svg>
 
       {/* State-line Tufte */}
-      {inView && (
+      {/* Sempre no fluxo — só a opacidade muda. Montar no inView empurrava
+          o conteúdo abaixo e desalinhava a navegação por âncora. */}
+      {(
         <p style={{
+          opacity: inView ? 1 : 0,
+          transition: 'opacity var(--dur-ui) var(--ease-micro)',
           fontFamily: 'var(--font-mono)',
           fontSize: 'var(--text-xs)',
           color: 'var(--muted)',

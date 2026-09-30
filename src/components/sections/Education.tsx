@@ -57,7 +57,7 @@ export function Education() {
         whileInView="show"
         viewport={{ once: true, margin: '-80px' }}
       >
-        <div style={{ marginBottom: 'var(--space-16)', maxWidth: 'var(--measure)' }}>
+        <div style={{ marginBottom: 'var(--head-gap)', maxWidth: 'var(--measure)' }}>
           <Eyebrow index="06">{t('nav.education')}</Eyebrow>
           <SectionTitle>{t('sections.education')}</SectionTitle>
         </div>
@@ -65,22 +65,13 @@ export function Education() {
         <div
           style={{
             borderBottom: '1px solid var(--border-hairline)',
-            marginLeft: 'clamp(0px, 5vw, 96px)',
+            marginLeft: 'var(--indent)',
           }}
         >
           {education.map((edu, i) => (
-            <div
-              key={edu.id}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'auto minmax(0, 1fr) auto',
-                gap: 'var(--space-6)',
-                alignItems: 'baseline',
-                padding: 'var(--space-10) 0',
-                borderTop: '1px solid var(--border-hairline)',
-                borderRadius: 0,
-              }}
-            >
+            /* .edu-row: três colunas no largo; no compacto o período
+               desce para baixo do curso (global.css). */
+            <div key={edu.id} className="edu-row">
               <span className="t-meta" aria-hidden="true" style={{ opacity: 0.6 }}>
                 {String(i + 1).padStart(2, '0')}
               </span>
@@ -98,7 +89,7 @@ export function Education() {
                 </RevealLine>
               </div>
 
-              <span className="t-meta" style={{ whiteSpace: 'nowrap' }}>
+              <span className="t-meta edu-row__period">
                 {edu.period[lang]}
               </span>
             </div>

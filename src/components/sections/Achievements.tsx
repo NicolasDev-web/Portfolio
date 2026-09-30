@@ -41,7 +41,7 @@ export function Achievements() {
       >
         <motion.div
           variants={!shouldReduceMotion ? fadeUp : undefined}
-          style={{ marginBottom: 'var(--space-16)', maxWidth: 'var(--measure)' }}
+          style={{ marginBottom: 'var(--head-gap)', maxWidth: 'var(--measure)' }}
         >
           <Eyebrow index="03">{t('nav.achievements')}</Eyebrow>
           <SectionTitle>{t('sections.achievements')}</SectionTitle>
@@ -58,13 +58,15 @@ export function Achievements() {
                 : '1fr',
               gap: 'var(--space-12)',
               alignItems: 'start',
-              paddingTop: 'var(--space-10)',
+              /* paddingBlock, não só Top: sem o respiro de baixo os tags
+                 de uma conquista encostavam na régua da seguinte. */
+              paddingBlock: 'var(--space-10)',
               borderTop: '1px solid var(--border-hairline)',
-              marginLeft: 'clamp(0px, 5vw, 96px)',
+              marginLeft: 'var(--indent)',
             }}
           >
             {/* Texto */}
-            <div>
+            <div style={{ minWidth: 0 }}>
               <div
                 data-logo-host
                 style={{
@@ -126,13 +128,12 @@ export function Achievements() {
 
             {/* Visualização — receita 10 (só quando o achievement tem um visual temático) */}
             {item.visual === 'Lakehouse' && (
-              <Parallax offset={40} direction="up">
+              <Parallax offset={40} direction="up" style={{ minWidth: 0 }}>
                 <div
+                  className="viz-panel"
                   style={{
                     backgroundColor: 'var(--bg-elevated)',
-                    border: '1px solid var(--border-hairline)',
                     borderRadius: 'var(--radius-lg)',
-                    padding: 'var(--space-6)',
                   }}
                 >
                   <Lakehouse inView={inView} reducedMotion={!!shouldReduceMotion} />

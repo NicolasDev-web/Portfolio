@@ -128,7 +128,22 @@
   /* Ritmo vertical generoso — não é negociável. Comprimir isto
      transforma o sistema em outro sistema. */
   --space-section-y: clamp(96px, 14vh, 192px);
-  --gutter:          clamp(16px, 3vw, 40px);
+  /* O gutter nunca fica menor que a área segura lateral (notch em
+     paisagem). Em telas sem recorte env() vale 0 e nada muda. */
+  --gutter:          max(clamp(16px, 3vw, 40px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+
+  /* Tokens de composição — os que MUDAM em tela estreita (ver o
+     bloco "COMPACT" em global.css). As seções leem estes nomes em
+     vez de repetir clamp() inline, para que o ajuste mobile seja
+     feito num lugar só. */
+  --indent:        clamp(0px, 5vw, 96px);   /* recuo do conteúdo sob o cabeçalho */
+  --head-gap:      var(--space-16);         /* cabeçalho de seção → conteúdo */
+  --stack-gap:     var(--space-12);         /* entre cards empilhados */
+  --card-pad:      clamp(24px, 3.5vw, 48px);/* card largo (experiência) */
+  --card-pad-tight: var(--space-8);         /* card de grid (projetos, certificações) */
+  --panel-pad:     var(--space-6);          /* painel que emoldura um visual */
+  --viz-pad:       var(--space-4);          /* respiro interno do próprio visual */
+  --nav-height:    64px;
 
   /* ---------------------------------------------------------
      4. RAIO

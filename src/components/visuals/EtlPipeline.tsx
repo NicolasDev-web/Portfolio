@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
+import { useContainerWidth } from '@/lib/responsive'
 
 interface EtlPipelineProps {
   reducedMotion?: boolean
@@ -10,11 +11,37 @@ interface EtlPipelineProps {
    mais forte disponível: círculo → quadrado → triângulo. */
 type Mark = 'circle' | 'square' | 'triangle'
 
-const NODES: { id: string; label: string; sub: string; x: number; y: number; mark: Mark }[] = [
-  { id: 'extract', label: 'Extract', sub: 'Salesforce · SQL Server', x: 85, y: 100, mark: 'circle' },
-  { id: 'transform', label: 'Transform', sub: 'Pentaho PDI · Python', x: 335, y: 100, mark: 'square' },
-  { id: 'load', label: 'Load', sub: 'Power BI · Data Lake', x: 585, y: 100, mark: 'triangle' },
+const NODES: { id: string; label: string; sub: string; mark: Mark }[] = [
+  { id: 'extract', label: 'Extract', sub: 'Salesforce · SQL Server', mark: 'circle' },
+  { id: 'transform', label: 'Transform', sub: 'Pentaho PDI · Python', mark: 'square' },
+  { id: 'load', label: 'Load', sub: 'Power BI · Data Lake', mark: 'triangle' },
 ]
+
+/* Duas geometrias para o mesmo pipeline.
+
+   WIDE    — três estágios em linha, o dado corre da esquerda à direita.
+   COMPACT — os mesmos estágios empilhados, o dado desce.
+
+   Não é o diagrama largo encolhido: num contêiner de ~300px o viewBox
+   de 670 renderizava o texto a ~2px. Em pé, o viewBox tem a largura do
+   próprio contêiner e a tipografia sai em tamanho real. */
+const WIDE = {
+  vertical: false,
+  svgW: 670, svgH: 220,
+  nodeW: 150, nodeH: 54,
+  pos: [{ x: 85, y: 100 }, { x: 335, y: 100 }, { x: 585, y: 100 }],
+  badge: { x: 270, y: 170, w: 130, h: 36 },
+  fs: { label: 11, sub: 8, badge: 13, badgeSub: 8 },
+}
+
+const COMPACT = {
+  vertical: true,
+  svgW: 300, svgH: 306,
+  nodeW: 240, nodeH: 56,
+  pos: [{ x: 150, y: 6 }, { x: 150, y: 94 }, { x: 150, y: 182 }],
+  badge: { x: 65, y: 258, w: 170, h: 42 },
+  fs: { label: 13, sub: 10, badge: 15, badgeSub: 9 },
+}
 
 const EDGES = [
   { from: 0, to: 1 },
@@ -47,7 +74,9 @@ function Packet({ x1, y1, x2, y2, delay, shouldReduceMotion }: {
     <motion.circle
       r={4}
       fill="var(--signal)"
-      opacity={0.8}
+      /* cx/cy precisam de valor inicial: sem ele o framer escreve
+         cx="undefined" no primeiro frame (erro de atributo SVG). */
+      initial={{ cx: x1, cy: y1, opacity: 0 }}
       animate={{
         cx: [x1, x2],
         cy: [y1, y2],
@@ -66,22 +95,33 @@ function Packet({ x1, y1, x2, y2, delay, shouldReduceMotion }: {
 
 export function EtlPipeline({ reducedMotion = false, inView = false, lang = 'pt' }: EtlPipelineProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
+  const { ref, compact } = useContainerWidth<HTMLDivElement>(440)
 
-  const nodeW = 150, nodeH = 54
-  const svgW = 670, svgH = 220
+  const G = compact ? COMPACT : WIDE
+  const { svgW, svgH, nodeW, nodeH, fs, badge } = G
+  const nodes = NODES.map((n, i) => ({ ...n, ...G.pos[i] }))
 
   return (
-    <div style={{ padding: 'var(--space-4)' }}>
-      <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-hidden="true">
+    <div ref={ref} style={{ padding: 'var(--viz-pad)' }}>
+      {/* Em pé o diagrama tem teto de largura: num contêiner de 500px
+          ele não deve crescer até virar pôster. */}
+      <svg
+        viewBox={`0 0 ${svgW} ${svgH}`}
+        width="100%"
+        aria-hidden="true"
+        style={compact ? { maxWidth: 360, marginInline: 'auto' } : undefined}
+      >
 
         {/* Arestas */}
         {EDGES.map((e, i) => {
-          const from = NODES[e.from]
-          const to = NODES[e.to]
-          const x1 = from.x + nodeW / 2
-          const y1 = from.y + nodeH / 2
-          const x2 = to.x - nodeW / 2 + 6
-          const y2 = to.y + nodeH / 2
+          const from = nodes[e.from]
+          const to = nodes[e.to]
+          /* Em linha: sai da borda direita, entra pela esquerda.
+             Em pé:    sai pela base, entra pelo topo. */
+          const x1 = G.vertical ? from.x : from.x + nodeW / 2
+          const y1 = G.vertical ? from.y + nodeH : from.y + nodeH / 2
+          const x2 = G.vertical ? to.x : to.x - nodeW / 2 + 6
+          const y2 = G.vertical ? to.y - 2 : to.y + nodeH / 2
           return (
             <g key={i}>
               <motion.line
@@ -94,7 +134,9 @@ export function EtlPipeline({ reducedMotion = false, inView = false, lang = 'pt'
               />
               {/* Seta */}
               <polygon
-                points={`${x2},${y2} ${x2 - 8},${y2 - 4} ${x2 - 8},${y2 + 4}`}
+                points={G.vertical
+                  ? `${x2},${y2} ${x2 - 4},${y2 - 8} ${x2 + 4},${y2 - 8}`
+                  : `${x2},${y2} ${x2 - 8},${y2 - 4} ${x2 - 8},${y2 + 4}`}
                 fill="var(--muted)"
               />
               {/* Pacotes */}
@@ -109,7 +151,7 @@ export function EtlPipeline({ reducedMotion = false, inView = false, lang = 'pt'
         })}
 
         {/* Nós */}
-        {NODES.map((node, i) => (
+        {nodes.map((node, i) => (
           <motion.g
             key={node.id}
             initial={!shouldReduceMotion ? { opacity: 0, y: 12 } : undefined}
@@ -142,9 +184,9 @@ export function EtlPipeline({ reducedMotion = false, inView = false, lang = 'pt'
             <StageMark type={node.mark} cx={node.x + nodeW / 2 - 13} cy={node.y + 15} />
             <text
               x={node.x - nodeW / 2 + 14}
-              y={node.y + 22}
+              y={node.y + (compact ? 24 : 22)}
               fontFamily="var(--font-mono)"
-              fontSize={11}
+              fontSize={fs.label}
               fontWeight={600}
               fill="var(--ink)"
             >
@@ -152,9 +194,9 @@ export function EtlPipeline({ reducedMotion = false, inView = false, lang = 'pt'
             </text>
             <text
               x={node.x - nodeW / 2 + 14}
-              y={node.y + 37}
+              y={node.y + (compact ? 41 : 37)}
               fontFamily="var(--font-mono)"
-              fontSize={8}
+              fontSize={fs.sub}
               fill="var(--muted)"
             >
               {node.sub}
@@ -169,35 +211,39 @@ export function EtlPipeline({ reducedMotion = false, inView = false, lang = 'pt'
           transition={{ duration: 0.5, delay: 1.2, ease: [0.34, 1.56, 0.64, 1], repeat: 1 }}
         >
           <rect
-            x={270} y={170} width={130} height={36} rx={8}
+            x={badge.x} y={badge.y} width={badge.w} height={badge.h} rx={8}
             fill="var(--signal)" fillOpacity={0.08}
             stroke="var(--signal)" strokeWidth={1}
           />
           <text
-            x={335}
-            y={185}
+            x={badge.x + badge.w / 2}
+            y={badge.y + (compact ? 18 : 15)}
             textAnchor="middle"
             fontFamily="var(--font-mono)"
-            fontSize={13}
+            fontSize={fs.badge}
             fontWeight={700}
             fill="var(--signal)"
           >
             −15h/semana
           </text>
           <text
-            x={335}
-            y={199}
+            x={badge.x + badge.w / 2}
+            y={badge.y + (compact ? 33 : 29)}
             textAnchor="middle"
             fontFamily="var(--font-mono)"
-            fontSize={8}
+            fontSize={fs.badgeSub}
             fill="var(--muted)"
           >
             {lang === 'en' ? 'MANUAL WORK ELIMINATED' : 'TRABALHO MANUAL ELIMINADO'}
           </text>
         </motion.g>
       </svg>
-      {inView && (
+      {/* Sempre no fluxo — só a opacidade muda. Montar no inView empurrava
+          o conteúdo abaixo e desalinhava a navegação por âncora. */}
+      {(
         <p style={{
+          opacity: inView ? 1 : 0,
+          transition: 'opacity var(--dur-ui) var(--ease-micro)',
           fontFamily: 'var(--font-mono)',
           fontSize: 'var(--text-xs)',
           color: 'var(--muted)',

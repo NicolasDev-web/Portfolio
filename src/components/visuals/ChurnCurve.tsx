@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useContainerWidth } from '@/lib/responsive'
 
 interface ChurnCurveProps {
   reducedMotion?: boolean
@@ -37,7 +38,15 @@ function survivalPath(w: number, h: number, pad: number) {
 export function ChurnCurve({ reducedMotion = false, inView = false, lang = 'pt' }: ChurnCurveProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
   const [phase, setPhase] = useState(0)
-  const svgW = 480, svgH = 240, pad = 40
+  /* viewBox do tamanho do contêiner: em ~340px o de 480 reduzia os
+     rótulos dos eixos a ~5px. No compacto o viewBox encolhe e o corpo
+     sobe, então o texto sai em tamanho real. */
+  const { ref, compact } = useContainerWidth<Element>(460)
+  const svgW = compact ? 340 : 480
+  const svgH = compact ? 230 : 240
+  const pad = compact ? 34 : 40
+  const fsAxis = compact ? 10 : 9
+  const fsLegend = compact ? 9.5 : 8
 
   useEffect(() => {
     if (!inView || shouldReduceMotion) return
@@ -49,7 +58,7 @@ export function ChurnCurve({ reducedMotion = false, inView = false, lang = 'pt' 
 
   if (shouldReduceMotion) {
     return (
-      <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-label={lang === 'en' ? 'Cohort survival curve' : 'Curva de sobrevivência de coorte'}>
+      <svg ref={ref} viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-label={lang === 'en' ? 'Cohort survival curve' : 'Curva de sobrevivência de coorte'}>
         {/* Estado estático simplificado — mesma codificação do estado final:
             alto risco = ponto cheio dentro de um anel; baixo risco = círculo
             vazado e menor. */}
@@ -74,7 +83,7 @@ export function ChurnCurve({ reducedMotion = false, inView = false, lang = 'pt' 
   const path = survivalPath(svgW, svgH, pad)
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div ref={ref} style={{ position: 'relative' }}>
       <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" aria-hidden="true">
         <defs>
           {/* Hachura 45° — substitui o preenchimento tingido sob a curva.
@@ -89,8 +98,8 @@ export function ChurnCurve({ reducedMotion = false, inView = false, lang = 'pt' 
         <line x1={pad} y1={pad} x2={pad} y2={svgH - pad} stroke="var(--grid)" strokeWidth={1} />
 
         {/* Labels eixo */}
-        <text x={svgW / 2} y={svgH - 6} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={9} fill="var(--muted)">{lang === 'en' ? 'time (months)' : 'tempo (meses)'}</text>
-        <text x={14} y={svgH / 2} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={9} fill="var(--muted)" transform={`rotate(-90, 14, ${svgH / 2})`}>{lang === 'en' ? 'survival' : 'sobrevivência'}</text>
+        <text x={svgW / 2} y={svgH - 6} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={fsAxis} fill="var(--muted)">{lang === 'en' ? 'time (months)' : 'tempo (meses)'}</text>
+        <text x={14} y={svgH / 2} textAnchor="middle" fontFamily="var(--font-mono)" fontSize={fsAxis} fill="var(--muted)" transform={`rotate(-90, 14, ${svgH / 2})`}>{lang === 'en' ? 'survival' : 'sobrevivência'}</text>
 
         {/* Curva de sobrevivência */}
         {phase >= 2 && (
@@ -172,19 +181,24 @@ export function ChurnCurve({ reducedMotion = false, inView = false, lang = 'pt' 
           <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
             <circle cx={svgW - pad - 64} cy={pad + 16} r={3.5} fill="var(--signal)" />
             <circle cx={svgW - pad - 64} cy={pad + 16} r={7.5} fill="none" stroke="var(--signal)" strokeWidth={1} opacity={0.55} />
-            <text x={svgW - pad - 52} y={pad + 20} fontFamily="var(--font-mono)" fontSize={8} fill="var(--signal)">{lang === 'en' ? 'high risk' : 'alto risco'}</text>
+            <text x={svgW - pad - 52} y={pad + 20} fontFamily="var(--font-mono)" fontSize={fsLegend} fill="var(--signal)">{lang === 'en' ? 'high risk' : 'alto risco'}</text>
             <circle cx={svgW - pad - 64} cy={pad + 34} r={2.5} fill="none" stroke="var(--muted-2)" strokeWidth={1.2} />
-            <text x={svgW - pad - 52} y={pad + 38} fontFamily="var(--font-mono)" fontSize={8} fill="var(--muted)">{lang === 'en' ? 'low risk' : 'baixo risco'}</text>
+            <text x={svgW - pad - 52} y={pad + 38} fontFamily="var(--font-mono)" fontSize={fsLegend} fill="var(--muted)">{lang === 'en' ? 'low risk' : 'baixo risco'}</text>
           </motion.g>
         )}
       </svg>
-      {inView && (
+      {/* Sempre no fluxo — só a opacidade muda. Montar no inView empurrava
+          o conteúdo abaixo e desalinhava a navegação por âncora. */}
+      {(
         <p style={{
+          opacity: inView ? 1 : 0,
+          transition: 'opacity var(--dur-ui) var(--ease-micro)',
           fontFamily: 'var(--font-mono)',
           fontSize: 'var(--text-xs)',
           color: 'var(--muted)',
           fontStyle: 'italic',
-          marginTop: 'var(--space-2)',
+          margin: 'var(--space-2) 0 0',
+          padding: '0 var(--viz-pad) var(--viz-pad)',
           textAlign: 'center',
         }}>
           {lang === 'en'
