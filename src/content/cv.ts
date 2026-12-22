@@ -7,16 +7,16 @@ export const identity = {
   location: { pt: 'Fortaleza, CE', en: 'Fortaleza, CE — Brazil' },
   phone: '+55 (85) 99659-5310',
   email: 'nicolasxavier445@gmail.com',
-  linkedin: 'https://www.linkedin.com/in/nicolas-santos-986861304/',
+  linkedin: 'https://www.linkedin.com/in/nicolassantos-986861304',
   github: 'https://github.com/NicolasDev-web',
   whatsapp: 'https://wa.me/5585996595310',
   headline: {
-    pt: 'Analista de Dados · Business Intelligence · IA Aplicada',
-    en: 'Data Analyst · Business Intelligence · Applied AI',
+    pt: 'Analytics Engineer',
+    en: 'Analytics Engineer',
   },
   summary: {
-    pt: 'Analista de Dados em formação especializado em coletar, organizar e transformar dados de múltiplas fontes em insights estratégicos para Vendas, Marketing, Produto e Operações. Proficiente em SQL, Python, Power BI, Tableau e Excel avançado; experiência em ETL, automação e melhoria contínua; forte interesse em IA e automação.',
-    en: 'Data Analyst in training, specialized in collecting, organizing, and transforming multi-source data into strategic insights for Sales, Marketing, Product, and Operations. Proficient in SQL, Python, Power BI, Tableau, and advanced Excel; experienced in ETL, automation, and continuous improvement; strong interest in AI and automation.',
+    pt: 'Trabalho com análise e engenharia de dados, perto do negócio. Levo o dado da fonte até a tela onde alguém o usa e uso IA quando ela ajuda.',
+    en: 'I work with data analysis and data engineering, close to the business. I take data from source to the screen where someone uses it, and I build AI into it when that helps.',
   },
   languages: [
     { name: { pt: 'Inglês', en: 'English' }, level: { pt: 'Proficiência profissional plena', en: 'Full professional proficiency' } },
@@ -29,19 +29,21 @@ export const experience = [
     id: 'mrv',
     company: 'MRV&CO',
     role: {
-      pt: 'Estagiário de Dados e IA (Performance Comercial)',
-      en: 'Data & AI Intern (Commercial Performance)',
+      pt: 'Assistente de Dados (Performance Comercial)',
+      en: 'Data Assistant (Commercial Performance)',
     },
     period: { pt: 'Mai/2026 — Atual', en: 'May 2026 — Present' },
     location: { pt: 'Fortaleza, CE', en: 'Fortaleza, CE' },
     bullets: {
       pt: [
+        'Começou como estagiário de Dados e IA.',
         'Monitora, valida e melhora modelos de propensão de compra e ecossistema de IAs — ↑ conversão e eficiência no atendimento de leads.',
         'Extrai grandes volumes de dados (Salesforce, Data Lake) com SQL/Python para identificar gargalos no funil e gerar insights para a diretoria.',
         'Constrói dashboards em Power BI e Tableau para KPIs comerciais (VGV, VSO, CAC, CPL).',
         'Atua como elo técnico entre Performance Comercial, CRM, Marketing e Canais de Venda.',
       ],
       en: [
+        'Started as a Data & AI intern.',
         'Monitors, validates, and improves purchase-propensity models and the AI ecosystem — increasing conversion rates and lead-handling efficiency.',
         'Extracts large volumes of data (Salesforce, Data Lake) via SQL/Python to identify funnel bottlenecks and deliver insights to leadership.',
         'Builds Power BI and Tableau dashboards for commercial KPIs (GDV, SOU, CAC, CPL).',
@@ -108,46 +110,70 @@ export const experience = [
   },
 ] as const
 
-export const projects = [
+export type Project = {
+  id: string
+  title: Record<Lang, string>
+  subtitle: Record<Lang, string>
+  description: Record<Lang, string>
+  tags: string[]
+  image: string
+  live?: string
+  github: string
+}
+
+export const projects: Project[] = [
   {
-    id: 'churn',
-    title: { pt: 'Análise Preditiva de Churn', en: 'Churn Prediction Analysis' },
-    period: { pt: 'Jan/2026 — Atual', en: 'Jan 2026 — Present' },
+    id: 'pergunte-a-reforma',
+    title: { pt: 'Pergunte à Reforma', en: 'Pergunte à Reforma' },
+    subtitle: { pt: 'Reforma tributária', en: 'Brazilian tax reform' },
     description: {
-      pt: 'Modelo de ML para identificar clientes propensos ao cancelamento, com EDA avançada e pipeline de features.',
-      en: 'ML model to identify customers likely to churn, featuring advanced EDA and a complete feature pipeline.',
+      pt: 'Mostra quanto de CBS, IBS e Imposto Seletivo há em uma compra. O cálculo vem do motor oficial da Receita Federal, não da IA, e cada resultado cita a LC 214/2025.',
+      en: 'Shows how much CBS, IBS and Selective Tax is in a purchase. The numbers come from the Receita Federal official calculation engine, not from the AI, and each result cites Complementary Law 214/2025.',
     },
-    tags: ['Python', 'Pandas', 'Scikit-Learn', 'EDA', 'ML'],
-    visual: 'ChurnCurve',
-    github: 'https://github.com/NicolasDev-web/ChurnPrediction',
+    tags: ['TypeScript', 'Next.js', 'Vercel AI SDK'],
+    image: 'pergunte-a-reforma.png',
+    live: 'https://pergunte-a-reforma.vercel.app',
+    github: 'https://github.com/NicolasDev-web/pergunte-a-reforma',
   },
   {
-    id: 'pulse',
-    title: { pt: 'P.U.L.S.E.', en: 'P.U.L.S.E.' },
-    subtitle: { pt: 'RAG de Protocolos de Saúde', en: 'Health Protocol RAG' },
-    period: { pt: 'Jan/2026 — Atual', en: 'Jan 2026 — Present' },
+    id: 'agiliza-ai',
+    title: { pt: 'Agiliza AI', en: 'Agiliza AI' },
+    subtitle: { pt: 'Top 11 de 26 finalistas · GoHacks Talent', en: 'Top 11 of 26 finalists · GoHacks Talent' },
     description: {
-      pt: 'Assistente local que lê e consulta protocolos clínicos em PDF (SBD, OMS, CFM) com custo zero de API: ingestão → chunk → vetorização (ChromaDB) + inferência via Phi-3/Ollama.',
-      en: 'Local assistant that reads and queries clinical health protocols in PDF (SBD, WHO, CFM) with zero API cost: ingestion → chunking → vectorization (ChromaDB) + inference via Phi-3/Ollama.',
+      pt: 'Agente de IA para logística de e-commerce. Lê portais de transportadoras, mede entregas no prazo e propõe o prazo do site. Mudar o prazo exige aprovação do gerente.',
+      en: 'AI agent for e-commerce logistics. Reads carrier portals, measures on-time delivery and proposes the delivery promise. Changing it requires a manager approval.',
     },
-    tags: ['Python', 'LangChain', 'ChromaDB', 'Ollama', 'RAG', 'Phi-3'],
-    visual: 'ChatbotViz',
-    github: 'https://github.com/NicolasDev-web/P.U.L.S.E',
+    tags: ['Python', 'LLM tool calling', 'SQLite', 'Server-Sent Events', 'Leaflet'],
+    image: 'agiliza-ai.jpg',
+    github: 'https://github.com/NicolasDev-web/Agiliza-AI',
   },
   {
-    id: 'unigym',
-    title: { pt: 'UniGym', en: 'UniGym' },
-    subtitle: { pt: 'App Fitness com GenAI', en: 'Fitness App with GenAI' },
-    period: { pt: '2024 — 2025', en: '2024 — 2025' },
+    id: 'bairros-de-fortaleza',
+    title: { pt: 'Bairros de Fortaleza', en: 'Bairros de Fortaleza' },
+    subtitle: { pt: 'Dados abertos da cidade', en: 'Open city data' },
     description: {
-      pt: 'Plataforma mobile de treinos com chatbot GenAI em tempo real para coaching personalizado.',
-      en: 'Mobile fitness platform with a real-time GenAI chatbot for personalized coaching.',
+      pt: 'Compara os 121 bairros por renda, saneamento, segurança, trânsito, tempo de ônibus e preço do m², com um questionário para ajudar a escolher onde morar.',
+      en: 'Compares all 121 neighborhoods by income, sanitation, safety, traffic, bus travel time and price per m², with a quiz to help choose where to live.',
     },
-    tags: ['Full Stack', 'GenAI', 'Mobile', 'Chatbot'],
-    visual: 'ProgressArc',
-    github: 'https://github.com/NicolasDev-web/Projeto_Unigym',
+    tags: ['Python', 'pandas', 'GeoPandas', 'r5py', 'Leaflet', 'Three.js'],
+    image: 'bairros-de-fortaleza.jpg',
+    live: 'https://dashboardfortaleza.vercel.app',
+    github: 'https://github.com/NicolasDev-web/Dashboard_de_Bairros_de_Fortaleza',
   },
-] as const
+  {
+    id: 'pix-ceara',
+    title: { pt: 'Pix no Ceará', en: 'Pix in Ceará' },
+    subtitle: { pt: 'Reportagem de dados', en: 'Data story' },
+    description: {
+      pt: 'Como os 184 municípios do Ceará usam o Pix. Fortaleza tem 28% dos moradores e recebe 49% do dinheiro; em 176 cidades, mais da metade dos moradores faz Pix no mês.',
+      en: 'How the 184 municipalities of Ceará use Pix. Fortaleza has 28% of residents and receives 49% of the money; in 176 cities more than half of residents pay by Pix each month.',
+    },
+    tags: ['Python', 'D3.js', 'Three.js', 'BCB', 'IBGE'],
+    image: 'pix-ceara.jpg',
+    live: 'https://nicolasdev-web.github.io/Pix_ceara/',
+    github: 'https://github.com/NicolasDev-web/Pix_ceara',
+  },
+]
 
 export const achievements = [
   {

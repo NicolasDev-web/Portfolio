@@ -8,16 +8,16 @@ Este arquivo resume as informações extraídas do projeto de portfólio.
 -   **Localização:** Fortaleza, CE
 -   **Telefone:** +55 (85) 99659-5310
 -   **Email:** nicolasxavier445@gmail.com
--   **LinkedIn:** [https://www.linkedin.com/in/nicolas-santos-986861304/](https://www.linkedin.com/in/nicolas-santos-986861304/)
+-   **LinkedIn:** [https://www.linkedin.com/in/nicolassantos-986861304](https://www.linkedin.com/in/nicolassantos-986861304)
 -   **GitHub:** [https://github.com/NicolasDev-web](https://github.com/NicolasDev-web)
 
 ## 🚀 Título Profissional
 
-**Analista de Dados · Business Intelligence · IA Aplicada**
+**Analytics Engineer** (análise de dados, negócios e soluções com IA)
 
 ## 📄 Resumo
 
-Analista de Dados em formação especializado em coletar, organizar e transformar dados de múltiplas fontes em insights estratégicos para Vendas, Marketing, Produto e Operações. Proficiente em SQL, Python, Power BI, Tableau e Excel avançado; experiência em ETL, automação e melhoria contínua; forte interesse em IA e automação.
+Trabalho com análise e engenharia de dados, perto do negócio. Levo o dado da fonte até a tela onde alguém o usa e uso IA quando ela ajuda.
 
 ## 🌐 Idiomas
 
@@ -29,7 +29,7 @@ Analista de Dados em formação especializado em coletar, organizar e transforma
 ## 💼 Experiência Profissional
 
 ### MRV&CO
--   **Cargo:** Estagiário de Dados e IA (Performance Comercial)
+-   **Cargo:** Assistente de Dados (Performance Comercial); antes estagiário de Dados e IA
 -   **Período:** Mai/2026 — Atual
 -   **Localização:** Fortaleza, CE
 -   **Atividades:**
@@ -62,23 +62,21 @@ Analista de Dados em formação especializado em coletar, organizar e transforma
 
 ## 🛠️ Projetos
 
-### Análise Preditiva de Churn
--   **Período:** Jan/2026 — Atual
--   **Descrição:** Modelo de ML para identificar clientes propensos ao cancelamento, com EDA avançada e pipeline de features.
--   **Tags:** `Python`, `Pandas`, `Scikit-Learn`, `EDA`, `ML`
--   **GitHub:** [https://github.com/NicolasDev-web/ChurnPrediction](https://github.com/NicolasDev-web/ChurnPrediction)
+### Pergunte à Reforma
+-   **Descrição:** Imposto (CBS, IBS e Seletivo) em uma compra, calculado pelo motor oficial da Receita Federal.
+-   **Link:** [https://pergunte-a-reforma.vercel.app](https://pergunte-a-reforma.vercel.app)
 
-### P.U.L.S.E. (RAG de Protocolos de Saúde)
--   **Período:** Jan/2026 — Atual
--   **Descrição:** Assistente local que lê e consulta protocolos clínicos em PDF (SBD, OMS, CFM) com custo zero de API.
--   **Tags:** `Python`, `LangChain`, `ChromaDB`, `Ollama`, `RAG`, `Phi-3`
--   **GitHub:** [https://github.com/NicolasDev-web/P.U.L.S.E](https://github.com/NicolasDev-web/P.U.L.S.E)
+### Agiliza AI
+-   **Descrição:** Agente de IA para logística de e-commerce. Top 11 de 26 finalistas no GoHacks Talent.
+-   **Link:** [https://github.com/NicolasDev-web/Agiliza-AI](https://github.com/NicolasDev-web/Agiliza-AI)
 
-### UniGym (App Fitness com GenAI)
--   **Período:** 2024 — 2025
--   **Descrição:** Plataforma mobile de treinos com chatbot GenAI em tempo real para coaching personalizado.
--   **Tags:** `Full Stack`, `GenAI`, `Mobile`, `Chatbot`
--   **GitHub:** [https://github.com/NicolasDev-web/Projeto_Unigym](https://github.com/NicolasDev-web/Projeto_Unigym)
+### Bairros de Fortaleza
+-   **Descrição:** Comparação dos 121 bairros com dados públicos.
+-   **Link:** [https://dashboardfortaleza.vercel.app](https://dashboardfortaleza.vercel.app)
+
+### Pix no Ceará
+-   **Descrição:** Reportagem de dados sobre o uso do Pix nos 184 municípios.
+-   **Link:** [https://nicolasdev-web.github.io/Pix_ceara/](https://nicolasdev-web.github.io/Pix_ceara/)
 
 ---
 

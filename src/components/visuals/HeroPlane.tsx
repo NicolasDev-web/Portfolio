@@ -24,12 +24,13 @@ interface HeroPlaneProps {
    ============================================================ */
 
 const PROJECTS = [
-  { x: 0.22, y: 0.55, label: 'Churn' },
-  { x: 0.48, y: 0.35, label: 'P.U.L.S.E.' },
-  { x: 0.68, y: 0.62, label: 'UniGym' },
+  { x: 0.22, y: 0.55, label: 'Agiliza AI' },
+  { x: 0.48, y: 0.35, label: 'Reforma' },
+  { x: 0.68, y: 0.62, label: 'Bairros' },
   { x: 0.75, y: 0.28, label: 'MRV&CO' },
   { x: 0.35, y: 0.72, label: 'Accord' },
   { x: 0.58, y: 0.48, label: 'Databricks' },
+  { x: 0.24, y: 0.24, label: 'Pix' },
 ]
 
 export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }: HeroPlaneProps) {

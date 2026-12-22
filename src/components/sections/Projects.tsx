@@ -2,18 +2,10 @@ import { useInView } from 'react-intersection-observer'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { projects } from '@/content/cv'
-import type { Lang } from '@/content/cv'
+import type { Lang, Project } from '@/content/cv'
 import { Section, SectionTitle, Eyebrow, Card, Tag, Button, VerticalLabel } from '@/components/ui'
-import { ChurnCurve, VectorSpace, ProgressArc, ChatbotViz } from '@/components/visuals'
 import { durations, easings, fadeUp, staggerContainer, imageRevealWrap, imageRevealInner, travel } from '@/lib/motion'
 import { MQ, useMediaQuery } from '@/lib/responsive'
-
-const VISUAL_MAP: Record<string, React.ComponentType<{ inView: boolean; reducedMotion: boolean; lang: Lang }>> = {
-  ChurnCurve,
-  VectorSpace,
-  ProgressArc,
-  ChatbotViz,
-}
 
 /**
  * Device 2 (label vertical) só existe de md para cima. O componente
@@ -80,20 +72,16 @@ export function Projects() {
             className="project-grid"
             style={{ marginLeft: isDesktop ? 'clamp(0px, 5vw, 88px)' : 0 }}
           >
-            {projects.map((project, i) => {
-              const Visual = VISUAL_MAP[project.visual]
-              return (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  lang={lang}
-                  Visual={Visual}
-                  index={i}
-                  shouldReduceMotion={!!shouldReduceMotion}
-                  t={t}
-                />
-              )
-            })}
+            {projects.map((project, i) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                lang={lang}
+                index={i}
+                shouldReduceMotion={!!shouldReduceMotion}
+                t={t}
+              />
+            ))}
           </div>
         </div>
       </motion.div>
@@ -104,14 +92,12 @@ export function Projects() {
 function ProjectCard({
   project,
   lang,
-  Visual,
   index,
   shouldReduceMotion,
   t,
 }: {
-  project: typeof projects[number]
+  project: Project
   lang: Lang
-  Visual: React.ComponentType<{ inView: boolean; reducedMotion: boolean; lang: Lang }>
   index: number
   shouldReduceMotion: boolean
   t: (key: string) => string
@@ -147,11 +133,17 @@ function ProjectCard({
             marginBottom: 'var(--space-6)',
             padding: 0,
             overflow: 'hidden',
-            minHeight: 200,
           }}
         >
           <motion.div variants={!shouldReduceMotion ? imageRevealInner : undefined}>
-            <Visual inView={inView} reducedMotion={shouldReduceMotion} lang={lang} />
+            <img
+              src={`${import.meta.env.BASE_URL}projects/${project.image}`}
+              alt={project.title[lang]}
+              width={1200}
+              height={630}
+              loading="lazy"
+              style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '1200 / 630', objectFit: 'cover' }}
+            />
           </motion.div>
         </motion.div>
 
@@ -159,7 +151,7 @@ function ProjectCard({
           {/* Eyebrow meta ACIMA do título — o padrão "PORTRAIT / EDITORIAL"
               da referência editorial. */}
           <p className="t-meta" style={{ marginBottom: 'var(--space-3)' }}>
-            {'subtitle' in project ? project.subtitle[lang] : project.period[lang]}
+            {project.subtitle[lang]}
           </p>
 
           <h3 className="t-h3" style={{ marginBottom: 'var(--space-4)' }}>
@@ -190,18 +182,18 @@ function ProjectCard({
           </div>
 
           <div
+            className="cta-row"
             style={{
               paddingTop: 'var(--space-6)',
               borderTop: '1px solid var(--border-hairline)',
             }}
           >
-            <Button
-              href={project.github}
-              variant="secondary"
-              size="base"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            {project.live && (
+              <Button href={project.live} variant="secondary" size="base" target="_blank" rel="noopener noreferrer">
+                {t('misc.view_project')} →
+              </Button>
+            )}
+            <Button href={project.github} variant="secondary" size="base" target="_blank" rel="noopener noreferrer">
               {t('misc.view_code')} →
             </Button>
           </div>

@@ -618,6 +618,7 @@ button.chip:active {
 
 @media (min-width: 768px) {
   /* Deslocamento alternado: o grid é regular, o ritmo não. */
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project-grid > :nth-child(even) { margin-top: var(--space-12); }
 }
 
