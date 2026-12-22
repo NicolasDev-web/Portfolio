@@ -20,7 +20,7 @@ const pt = {
     cta_primary: 'Ver projetos',
     cta_secondary: 'Baixar CV',
     coords: 'FORTALEZA, CE · 3.7172° S · 38.5433° W',
-    tagline: 'Dados que movem decisões.',
+    tagline: 'Análise de dados, negócios e soluções com IA.',
   },
   sections: {
     experience: 'Experiência',
@@ -33,7 +33,7 @@ const pt = {
   },
   contact: {
     title: 'Vamos conversar',
-    subtitle: 'Aberto a oportunidades em Dados, BI e IA Aplicada.',
+    subtitle: 'Aberto a oportunidades em Analytics Engineering, dados e soluções com IA.',
     email_cta: 'Enviar e-mail',
     linkedin_cta: 'LinkedIn',
     github_cta: 'GitHub',
@@ -79,7 +79,7 @@ const en: typeof pt = {
     cta_primary: 'View projects',
     cta_secondary: 'Download CV',
     coords: 'FORTALEZA, BR · 3.7172° S · 38.5433° W',
-    tagline: 'Data that drives decisions.',
+    tagline: 'Data analysis, business and AI solutions.',
   },
   sections: {
     experience: 'Experience',
@@ -92,7 +92,7 @@ const en: typeof pt = {
   },
   contact: {
     title: "Let's talk",
-    subtitle: 'Open to opportunities in Data, BI, and Applied AI.',
+    subtitle: 'Open to opportunities in analytics engineering, data and AI solutions.',
     email_cta: 'Send email',
     linkedin_cta: 'LinkedIn',
     github_cta: 'GitHub',

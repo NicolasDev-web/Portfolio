@@ -86,7 +86,7 @@ const K_NEAREST = [3, 7, 12, 19, 24]  /* índices dos k-vizinhos */
 export function VectorSpace({ reducedMotion = false, inView = false }: VectorSpaceProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
   const [phase, setPhase] = useState(0)
-  /* viewBox acompanha o contêiner — ver ChurnCurve. */
+  /* viewBox acompanha o contêiner. */
   const { ref, compact } = useContainerWidth<HTMLDivElement>(460)
   const svgW = compact ? 340 : 480
   const svgH = 260
