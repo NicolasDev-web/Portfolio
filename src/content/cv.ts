@@ -234,12 +234,12 @@ export const achievements: Achievement[] = [
     org: 'Google',
     period: { pt: 'Ago/2026 — Atual', en: 'Aug 2026 — Present' },
     description: {
-      pt: 'Faço a ponte entre o Google e a UNIFOR. Levo o Gemini para a rotina de alunos e professores e organizo workshops, treinamentos e hackathons no campus.',
-      en: 'I connect Google and UNIFOR. I bring Gemini into the routine of students and faculty and organize workshops, training sessions and hackathons on campus.',
+      pt: 'Programa do Google focado em aprender e usar IA na prática. Devolvo esse conhecimento para a comunidade e uso IA para desenvolver projetos.',
+      en: 'A Google program focused on learning and using AI in practice. I give that knowledge back to the community and use AI to develop projects.',
     },
     tags: {
-      pt: ['Google Gemini', 'Comunidade', 'Workshops'],
-      en: ['Google Gemini', 'Community', 'Workshops'],
+      pt: ['Uso de IA', 'Comunidade', 'Projetos'],
+      en: ['Applied AI', 'Community', 'Projects'],
     },
     logo: 'google.png',
     photo: {
