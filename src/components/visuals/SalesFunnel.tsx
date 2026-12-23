@@ -6,15 +6,18 @@ interface SalesFunnelProps {
   lang?: 'pt' | 'en'
 }
 
-/* Acromático: a largura da barra carrega a magnitude e o wash de tinta
+/* Ilustração: mostra as etapas e os indicadores acompanhados, sem número
+   nenhum da empresa. As larguras das barras são só desenho.
+
+   Acromático: a largura da barra carrega a magnitude e o wash de tinta
    sobe monotonicamente etapa a etapa (concentração). O estágio terminal
    (Convertidos) é marcado por hachura 45° + régua de tinta sólida à
    esquerda — canal de forma/textura, nunca matiz. */
 const STAGES = [
-  { id: 'leads',     label: { pt: 'Leads Gerados', en: 'Leads Generated' },     value: '12.4K', pct: 1.0,  wash: 0.10, terminal: false },
-  { id: 'qualified', label: { pt: 'Leads Qualificados', en: 'Qualified Leads' }, value: '4.1K',  pct: 0.72, wash: 0.15, terminal: false },
-  { id: 'proposal',  label: { pt: 'Em Proposta', en: 'In Proposal' },          value: '1.2K',  pct: 0.48, wash: 0.20, terminal: false },
-  { id: 'converted', label: { pt: 'Convertidos', en: 'Converted' },            value: '312',   pct: 0.28, wash: 0.26, terminal: true  },
+  { id: 'leads',     label: { pt: 'Leads Gerados', en: 'Leads Generated' },     pct: 1.0,  wash: 0.10, terminal: false },
+  { id: 'qualified', label: { pt: 'Leads Qualificados', en: 'Qualified Leads' }, pct: 0.72, wash: 0.15, terminal: false },
+  { id: 'proposal',  label: { pt: 'Em Proposta', en: 'In Proposal' },          pct: 0.48, wash: 0.20, terminal: false },
+  { id: 'converted', label: { pt: 'Convertidos', en: 'Converted' },            pct: 0.28, wash: 0.26, terminal: true  },
 ]
 
 /* Hachura a 45° — textura do estágio terminal */
@@ -22,10 +25,10 @@ const HATCH_45 =
   'repeating-linear-gradient(45deg, var(--signal) 0 1px, transparent 1px 6px)'
 
 const KPIS = [
-  { label: { pt: 'VGV', en: 'GSV' }, value: 'R$2B+' },
-  { label: { pt: 'VSO', en: 'SOR' }, value: '6,8%' },
-  { label: { pt: 'CAC', en: 'CAC' }, value: '↓18%' },
-  { label: { pt: 'CPL', en: 'CPL' }, value: '↓12%' },
+  { name: { pt: 'VGV', en: 'GDV' }, label: { pt: 'Vendas', en: 'Sales' } },
+  { name: { pt: 'VSO', en: 'SOU' }, label: { pt: 'Ritmo', en: 'Pace' } },
+  { name: { pt: 'CAC', en: 'CAC' }, label: { pt: 'Cliente', en: 'Client' } },
+  { name: { pt: 'CPL', en: 'CPL' }, label: { pt: 'Lead', en: 'Lead' } },
 ]
 
 
@@ -117,16 +120,6 @@ export function SalesFunnel({ reducedMotion = false, inView = false, lang = 'pt'
                   }}>
                     {stage.label[lang]}
                   </span>
-                  <span style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: 'var(--text-sm)',
-                    fontWeight: 'var(--weight-bold)',
-                    color: 'var(--ink)',
-                    flexShrink: 0,
-                    paddingLeft: 'var(--space-2)',
-                  }}>
-                    {stage.value}
-                  </span>
                 </div>
               </motion.div>
               {/* Setas de porcentagem removidas — as barras já comunicam a proporção (Tufte) */}
@@ -149,8 +142,8 @@ export function SalesFunnel({ reducedMotion = false, inView = false, lang = 'pt'
           margin: 0,
         }}>
           {lang === 'en'
-            ? 'Funnel of ~12K leads → 312 converted; KPIs monitored in real time.'
-            : 'Funil de ~12K leads → 312 convertidos; KPIs monitorados em tempo real.'}
+            ? 'Illustrative funnel: from lead to sale, with the KPIs tracked at each stage.'
+            : 'Funil ilustrativo: do lead à venda, com os indicadores acompanhados em cada etapa.'}
         </p>
       )}
 
@@ -164,7 +157,7 @@ export function SalesFunnel({ reducedMotion = false, inView = false, lang = 'pt'
       }}>
         {KPIS.map((kpi, i) => (
           <motion.div
-            key={kpi.label.pt}
+            key={kpi.name.pt}
             initial={!shouldReduceMotion ? { opacity: 0, y: 8 } : undefined}
             animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
             transition={{ delay: shouldReduceMotion ? 0 : 0.6 + i * 0.1, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
@@ -175,12 +168,10 @@ export function SalesFunnel({ reducedMotion = false, inView = false, lang = 'pt'
               fontFamily: 'var(--font-mono)',
               fontSize: 'var(--text-lg)',
               fontWeight: 'var(--weight-bold)',
-              /* A direção já é literal no glifo ↓ do próprio valor —
-                 não há matiz para codificá-la. */
               color: 'var(--ink)',
               letterSpacing: 'var(--tracking-mono)',
             }}>
-              {kpi.value}
+              {kpi.name[lang]}
             </div>
             <div style={{
               fontFamily: 'var(--font-mono)',

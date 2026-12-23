@@ -579,7 +579,7 @@ Things that would break this system:
 - **Pure `#000` or a pure-white-on-pure-black pair.** Always the warm ramps.
 - **Neutral-grey shadows.** `rgba(0,0,0,.1)` reads cold against cream and kills it instantly.
 - **Bare `ease-in-out` or default browser easing.** Always a motion token.
-- **More than two motion recipes per viewport.** The budget is hard.
+- **More than two motion recipes per viewport**, except on the live site since Dec 2026: the owner asked for a more animated page, so Projects, Achievements, Certifications, Experience and Skills may exceed it. The palette, the motion tokens and the reduced-motion rule still apply everywhere, and loops must stop off screen.
 - **More than one display-serif size per section.** Pick one and let scale do the work.
 - **Centered symmetrical heroes.** The references are asymmetric; symmetry reads as a template.
 - **3D without a poster fallback.** Every scene needs one, for reduced-motion, no-WebGL and first paint.

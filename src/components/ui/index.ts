@@ -1,3 +1,6 @@
+export { Guilloche } from './Guilloche'
+export { CountUp } from './CountUp'
+export { ScrollProgress } from './ScrollProgress'
 export { Container } from './Container'
 export { Section, SectionTitle } from './Section'
 export { Eyebrow } from './Eyebrow'

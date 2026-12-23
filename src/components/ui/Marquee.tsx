@@ -45,6 +45,9 @@ export function Marquee({ text, speed = 4 }: MarqueeProps) {
   const smoothVelocity = useSpring(scrollVelocity, { damping: 50, stiffness: 400 })
   const velocityFactor = useTransform(smoothVelocity, [0, 1000], [0, 5], { clamp: false })
 
+  /* Receita 4 — o trilho inclina com a velocidade da rolagem, até 6°. */
+  const skewX = useTransform(smoothVelocity, [-2400, 2400], [6, -6], { clamp: true })
+
   /* wrap(-50, 0) porque o track renderiza 4 cópias: deslocar 50% devolve
      o track à posição visualmente idêntica, criando o loop sem costura. */
   const x = useTransform(baseX, (v) => `${wrap(-50, 0, v)}%`)
@@ -93,7 +96,7 @@ export function Marquee({ text, speed = 4 }: MarqueeProps) {
   return (
     <div ref={railRef} style={railStyle} aria-hidden="true">
       <motion.div
-        style={{ x, display: 'flex', flexWrap: 'nowrap', whiteSpace: 'nowrap', willChange: 'transform' }}
+        style={{ x, skewX, display: 'flex', flexWrap: 'nowrap', whiteSpace: 'nowrap', willChange: 'transform' }}
       >
         {Array.from({ length: 4 }, (_, i) => (
           <span

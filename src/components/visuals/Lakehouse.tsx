@@ -94,12 +94,13 @@ function FlowParticle({ x1, y1, x2, y2, delay, active, r = 2.6, color = INK }: {
 
 export function Lakehouse({ reducedMotion = false, inView = false }: LakehouseProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
-  const [phase, setPhase] = useState(0)
+  const [timedPhase, setPhase] = useState(0)
+  /* Movimento reduzido: direto no estado final */
+  const phase = shouldReduceMotion ? 4 : timedPhase
   const [hovered, setHovered] = useState(false)
 
   useEffect(() => {
-    if (!inView) return
-    if (shouldReduceMotion) { setPhase(4); return }
+    if (!inView || shouldReduceMotion) return
     const timers = [
       setTimeout(() => setPhase(1), 250),   // Delta Lake (foundation) primeiro
       setTimeout(() => setPhase(2), 900),   // pilares habilitados

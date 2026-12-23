@@ -31,7 +31,12 @@ const PROJECTS = [
   { x: 0.35, y: 0.72, label: 'Accord' },
   { x: 0.58, y: 0.48, label: 'Databricks' },
   { x: 0.24, y: 0.24, label: 'Pix' },
+  { x: 0.86, y: 0.8, label: 'Rastro' },
 ]
+
+/* Raio (px) em que um ponto sente o cursor, e o quanto ele se aproxima */
+const PULL_RADIUS = 170
+const PULL = 0.22
 
 export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }: HeroPlaneProps) {
   const shouldReduceMotion = useReducedMotion() || reducedMotion
@@ -92,6 +97,17 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
   const { w, h } = size
   const cx = cursor.x * w
   const cy = cursor.y * h
+  const points = PROJECTS.map((pt) => {
+    const x = w * 0.1 + pt.x * w * 0.88
+    const y = h * 0.8 - pt.y * h * 0.75
+    const dist = Math.hypot(cx - x, cy - y)
+    const force = cursorActive && !shouldReduceMotion ? Math.max(0, 1 - dist / PULL_RADIUS) * PULL : 0
+    return { ...pt, x, y, dist, dx: (cx - x) * force, dy: (cy - y) * force }
+  })
+  /* O cursor se liga aos três pontos mais próximos, como um k-NN. */
+  const nearest = cursorActive ? [...points].sort((a, b) => a.dist - b.dist).slice(0, 3) : []
+  const trail = [...points].sort((a, b) => a.x - b.x)
+
   const ticksX = Math.floor(w / 80)
   const ticksY = Math.floor(h / 60)
 
@@ -188,10 +204,31 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
         {lang === 'en' ? 'IMPACT' : 'IMPACTO'}
       </text>
 
+      {/* Linha que costura os pontos, da esquerda para a direita */}
+      <motion.path
+        d={trail.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')}
+        fill="none"
+        stroke="var(--ink-200)"
+        strokeWidth={1}
+        initial={!shouldReduceMotion ? { pathLength: 0 } : false}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 2.4, delay: 1, ease: easings.wipe }}
+      />
+
+      {nearest.map((p) => (
+        <line
+          key={p.label}
+          x1={cx} y1={cy} x2={p.x + p.dx} y2={p.y + p.dy}
+          stroke="var(--text-primary)"
+          strokeWidth={1}
+          opacity={0.55}
+        />
+      ))}
+
       {/* Pontos de projeto — marcador CHEIO, o oposto do crosshair vazado */}
-      {PROJECTS.map((pt, i) => {
-        const px = w * 0.1 + pt.x * w * 0.88
-        const py = h * 0.8 - pt.y * h * 0.75
+      {points.map((pt, i) => {
+        const px = pt.x
+        const py = pt.y
         /* Rótulo à esquerda só quando ele realmente não cabe à direita —
            medido contra a largura atual, não contra uma fração fixa:
            num plano estreito, virar cedo demais empilha rótulos. */
@@ -210,6 +247,7 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
             initial={!shouldReduceMotion && inView ? 'hidden' : undefined}
             animate={!shouldReduceMotion && inView ? 'show' : undefined}
           >
+            <motion.g animate={{ x: pt.dx, y: pt.dy }} transition={{ type: 'spring', stiffness: 220, damping: 18 }}>
             <circle cx={px} cy={py} r={9} fill="var(--text-primary)" opacity={0.08} />
             <circle cx={px} cy={py} r={3.5} fill="var(--text-primary)" />
             <text
@@ -223,6 +261,7 @@ export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }:
             >
               {pt.label}
             </text>
+            </motion.g>
           </motion.g>
         )
       })}

@@ -8,7 +8,7 @@ Este arquivo resume as informações extraídas do projeto de portfólio.
 -   **Localização:** Fortaleza, CE
 -   **Telefone:** +55 (85) 99659-5310
 -   **Email:** nicolasxavier445@gmail.com
--   **LinkedIn:** [https://www.linkedin.com/in/nicolassantos-986861304](https://www.linkedin.com/in/nicolassantos-986861304)
+-   **LinkedIn:** [https://www.linkedin.com/in/nicolas-santos-986861304/](https://www.linkedin.com/in/nicolas-santos-986861304/)
 -   **GitHub:** [https://github.com/NicolasDev-web](https://github.com/NicolasDev-web)
 
 ## 🚀 Título Profissional
@@ -29,7 +29,7 @@ Trabalho com análise e engenharia de dados, perto do negócio. Levo o dado da f
 ## 💼 Experiência Profissional
 
 ### MRV&CO
--   **Cargo:** Assistente de Dados (Performance Comercial); antes estagiário de Dados e IA
+-   **Cargo:** Assistente de Dados e IA (Performance Comercial); antes estagiário de Dados e IA
 -   **Período:** Mai/2026 — Atual
 -   **Localização:** Fortaleza, CE
 -   **Atividades:**
@@ -62,6 +62,10 @@ Trabalho com análise e engenharia de dados, perto do negócio. Levo o dado da f
 
 ## 🛠️ Projetos
 
+### Rastro
+-   **Descrição:** Investigação cidadã, com dados abertos, sobre as emendas parlamentares federais destinadas ao Ceará.
+-   **Link:** [https://rastro-ruby.vercel.app](https://rastro-ruby.vercel.app)
+
 ### Pergunte à Reforma
 -   **Descrição:** Imposto (CBS, IBS e Seletivo) em uma compra, calculado pelo motor oficial da Receita Federal.
 -   **Link:** [https://pergunte-a-reforma.vercel.app](https://pergunte-a-reforma.vercel.app)
@@ -74,8 +78,8 @@ Trabalho com análise e engenharia de dados, perto do negócio. Levo o dado da f
 -   **Descrição:** Comparação dos 121 bairros com dados públicos.
 -   **Link:** [https://dashboardfortaleza.vercel.app](https://dashboardfortaleza.vercel.app)
 
-### Pix no Ceará
--   **Descrição:** Reportagem de dados sobre o uso do Pix nos 184 municípios.
+### Como o Brasil usa o Pix
+-   **Descrição:** Reportagem de dados animada sobre o Pix nos 27 estados e em todas as cidades do país.
 -   **Link:** [https://nicolasdev-web.github.io/Pix_ceara/](https://nicolasdev-web.github.io/Pix_ceara/)
 
 ---
@@ -85,8 +89,21 @@ Trabalho com análise e engenharia de dados, perto do negócio. Levo o dado da f
 ### Databricks Student Fellow
 -   **Organização:** Databricks
 -   **Período:** Mai/2026 — Atual
--   **Descrição:** Programa global exclusivo para estudantes de destaque em Ciência da Computação, Engenharia de Dados e IA.
--   **Tags:** `Lakehouse`, `Delta Lake`, `Apache Spark`, `Unity Catalog`, `MLflow`, `Data Engineering`
+-   **Descrição:** 1 dos 5 fellows destacados pela Databricks no anúncio da turma inaugural (mais de 5.000 inscrições).
+-   **Tags:** `Lakehouse`, `Delta Lake`, `Apache Spark`, `Unity Catalog`, `MLflow`
+
+### GoHacks Talent
+-   **Organização:** GoGroup
+-   **Período:** Nov/2026
+-   **Descrição:** Top 11 de 26 finalistas, com o Agiliza AI.
+
+### Google Student Ambassador
+-   **Organização:** Google
+-   **Período:** Ago/2026 — Atual
+
+### Aspire Leaders Program
+-   **Organização:** Aspire Institute
+-   **Período:** Concluído em Set/2026
 
 ---
 
@@ -101,6 +118,7 @@ Trabalho com análise e engenharia de dados, perto do negócio. Levo o dado da f
 
 ## 📜 Certificações
 
+-   **Generative AI Overview for Project Managers** (Project Management Institute, ago/2026, ID 166630150275)
 -   **AI Fluency: Framework & Foundations** (Anthropic, Jun/2026)
 -   **Databricks Fundamentals** (Databricks, Abr/2026)
 -   **Claude Code 101** (Anthropic, Abr/2026)
@@ -114,4 +132,5 @@ Trabalho com análise e engenharia de dados, perto do negócio. Levo o dado da f
 -   **UNIFOR:** Bacharelado em Ciência da Computação (Set/2023 — Set/2027)
 -   **Digital College Brasil:** Data Analyst com IA (Abr/2026 — Abr/2027)
 -   **Digital College Brasil:** Desenvolvedor Full Stack (Ago/2023 — Ago/2024)
-http://localhost:5173/portfolio/
+
+**Site:** https://nicolassantos.vercel.app/ (publicado pela Vercel a cada push na `master`)

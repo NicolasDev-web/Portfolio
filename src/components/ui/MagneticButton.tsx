@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useId, useRef, type ReactNode } from 'react'
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
+import { useMediaQuery } from '@/lib/responsive'
 
 interface MagneticButtonProps {
   children: ReactNode
@@ -8,6 +9,8 @@ interface MagneticButtonProps {
   /** Força do puxão magnético (0–1) */
   strength?: number
   ariaLabel?: string
+  /** Texto que gira em volta do botão (decorativo) */
+  ring?: string
   download?: boolean
   target?: string
   rel?: string
@@ -31,26 +34,20 @@ export function MagneticButton({
   onClick,
   strength = 0.35,
   ariaLabel,
+  ring,
   download,
   target,
   rel,
 }: MagneticButtonProps) {
   const ref = useRef<HTMLElement>(null)
+  const ringId = useId()
   const shouldReduceMotion = useReducedMotion()
-  const [pointerFine, setPointerFine] = useState(false)
+  const pointerFine = useMediaQuery('(hover: hover) and (pointer: fine)')
 
   const x = useMotionValue(0)
   const y = useMotionValue(0)
   const springX = useSpring(x, { stiffness: 120, damping: 20, mass: 0.6 })
   const springY = useSpring(y, { stiffness: 120, damping: 20, mass: 0.6 })
-
-  useEffect(() => {
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)')
-    setPointerFine(mq.matches)
-    const onChange = (e: MediaQueryListEvent) => setPointerFine(e.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
 
   const magnetic = pointerFine && !shouldReduceMotion
 
@@ -71,8 +68,20 @@ export function MagneticButton({
 
   const motionStyle = magnetic ? { x: springX, y: springY } : undefined
 
+  const ringNode = ring && (
+    <svg className="btn-ring" viewBox="0 0 160 160" aria-hidden="true">
+      <defs>
+        <path id={ringId} d="M80,80 m-66,0 a66,66 0 1,1 132,0 a66,66 0 1,1 -132,0" />
+      </defs>
+      <text>
+        {/* textLength fecha o anel: o texto ocupa a volta inteira */}
+        <textPath href={`#${ringId}`} textLength={408} lengthAdjust="spacing">{ring}</textPath>
+      </text>
+    </svg>
+  )
+
   if (href) {
-    return (
+    const link = (
       <motion.a
         ref={ref as React.Ref<HTMLAnchorElement>}
         href={href}
@@ -88,6 +97,7 @@ export function MagneticButton({
         {children}
       </motion.a>
     )
+    return ring ? <span className="btn-ring-host">{ringNode}{link}</span> : link
   }
 
   return (

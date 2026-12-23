@@ -45,32 +45,27 @@ const CAT_STYLE: Record<Cat, CatStyle> = {
   },
 }
 
-/* Glifo de direção — substitui o que antes era verde/vermelho */
-const TREND_GLYPH: Record<'up' | 'down', string> = { up: '▲', down: '▼' }
-
-/* 12 indicadores operacionais — "12 indicadores monitorados" (custo · produtividade · SLA) */
+/* Os 12 indicadores monitorados (custo · produtividade · SLA).
+   As curvas são ilustrativas: nenhum valor da empresa aparece aqui. */
 interface Kpi {
   label: { pt: string; en: string }
-  value: string
   cat: Cat
-  trend?: 'up' | 'down' // positivo do ponto de vista do negócio
-  spark?: number[] // sparkline opcional (0..1)
-  live?: boolean // pulso "ao vivo" — gated por inView
+  spark: number[] // 0..1
 }
 
 const KPIS: Kpi[] = [
-  { label: { pt: 'SLA', en: 'SLA' },         value: '98,2%', cat: 'sla',   trend: 'up',   spark: [0.4, 0.55, 0.5, 0.7, 0.82, 0.9], live: true },
-  { label: { pt: 'CUSTO', en: 'COST' },      value: '↓9%',   cat: 'custo', trend: 'down' },
-  { label: { pt: 'PROD.', en: 'PROD.' },     value: '↑14%',  cat: 'prod',  trend: 'up',   spark: [0.3, 0.35, 0.5, 0.48, 0.62, 0.78] },
-  { label: { pt: 'OTIF', en: 'OTIF' },       value: '96%',   cat: 'sla',   trend: 'up' },
-  { label: { pt: 'TICKET', en: 'TICKET' },   value: '4,2h',  cat: 'sla' },
-  { label: { pt: 'BACKLOG', en: 'BACKLOG' }, value: '23',    cat: 'prod',  trend: 'down' },
-  { label: { pt: 'RETRAB.', en: 'REWORK' },  value: '↓6%',   cat: 'prod',  trend: 'down' },
-  { label: { pt: 'CUMPR.', en: 'COMPL.' },   value: '94%',   cat: 'sla',   trend: 'up',   spark: [0.5, 0.45, 0.6, 0.7, 0.68, 0.84] },
-  { label: { pt: 'CAPEX', en: 'CAPEX' },     value: 'R$1,2M',cat: 'custo' },
-  { label: { pt: 'FTE', en: 'FTE' },         value: '18',    cat: 'prod' },
-  { label: { pt: 'DESVIO', en: 'VAR.' },     value: '↓3%',   cat: 'custo', trend: 'down' },
-  { label: { pt: 'NPS OP.', en: 'NPS OP.' }, value: '72',    cat: 'sla',   trend: 'up' },
+  { label: { pt: 'SLA', en: 'SLA' }, cat: 'sla', spark: [0.4, 0.55, 0.5, 0.7, 0.82, 0.9] },
+  { label: { pt: 'CUSTO', en: 'COST' }, cat: 'custo', spark: [0.8, 0.72, 0.75, 0.6, 0.5, 0.42] },
+  { label: { pt: 'PROD.', en: 'PROD.' }, cat: 'prod', spark: [0.3, 0.35, 0.5, 0.48, 0.62, 0.78] },
+  { label: { pt: 'OTIF', en: 'OTIF' }, cat: 'sla', spark: [0.5, 0.6, 0.55, 0.7, 0.66, 0.8] },
+  { label: { pt: 'TICKET', en: 'TICKET' }, cat: 'sla', spark: [0.7, 0.6, 0.65, 0.5, 0.52, 0.4] },
+  { label: { pt: 'BACKLOG', en: 'BACKLOG' }, cat: 'prod', spark: [0.85, 0.7, 0.72, 0.55, 0.45, 0.3] },
+  { label: { pt: 'RETRAB.', en: 'REWORK' }, cat: 'prod', spark: [0.6, 0.65, 0.5, 0.45, 0.48, 0.3] },
+  { label: { pt: 'CUMPR.', en: 'COMPL.' }, cat: 'sla', spark: [0.5, 0.45, 0.6, 0.7, 0.68, 0.84] },
+  { label: { pt: 'CAPEX', en: 'CAPEX' }, cat: 'custo', spark: [0.3, 0.3, 0.6, 0.6, 0.7, 0.7] },
+  { label: { pt: 'FTE', en: 'FTE' }, cat: 'prod', spark: [0.4, 0.4, 0.55, 0.55, 0.55, 0.65] },
+  { label: { pt: 'DESVIO', en: 'VAR.' }, cat: 'custo', spark: [0.6, 0.4, 0.55, 0.35, 0.42, 0.25] },
+  { label: { pt: 'NPS OP.', en: 'NPS OP.' }, cat: 'sla', spark: [0.4, 0.5, 0.48, 0.6, 0.7, 0.72] },
 ]
 
 /* Sparkline em SVG.
@@ -129,7 +124,7 @@ export function KpiDashboard({ reducedMotion = false, inView = false, lang = 'pt
 
   return (
     <div ref={ref} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', padding: 'var(--viz-pad)' }}>
-      {/* Cabeçalho do painel — título + indicador "ao vivo" */}
+      {/* Cabeçalho do painel — título + indicador de atualização */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{
           fontFamily: 'var(--font-mono)',
@@ -160,7 +155,7 @@ export function KpiDashboard({ reducedMotion = false, inView = false, lang = 'pt
             letterSpacing: 'var(--tracking-mono)',
             textTransform: 'uppercase',
           }}>
-            live
+            {lang === 'en' ? 'weekly' : 'semanal'}
           </span>
         </div>
       </div>
@@ -173,9 +168,6 @@ export function KpiDashboard({ reducedMotion = false, inView = false, lang = 'pt
       }}>
         {KPIS.map((kpi, i) => {
           const cat = CAT_STYLE[kpi.cat]
-          /* O glifo só entra quando o próprio valor já não traz a seta
-             (↑14%, ↓9%) — evita duplicar a direção. */
-          const showGlyph = !!kpi.trend && !/^[↑↓]/.test(kpi.value)
           return (
             <motion.div
               key={kpi.label.pt}
@@ -223,44 +215,15 @@ export function KpiDashboard({ reducedMotion = false, inView = false, lang = 'pt
               }}>
                 {kpi.label[lang]}
               </span>
-              <span style={{
-                display: 'inline-flex',
-                alignItems: 'baseline',
-                gap: 4,
-                fontFamily: 'var(--font-mono)',
-                fontSize: 'var(--text-sm)',
-                fontWeight: 'var(--weight-bold)',
-                color: 'var(--ink)',
-                letterSpacing: compact ? 0 : 'var(--tracking-mono)',
-                lineHeight: 1.1,
-                whiteSpace: 'nowrap',
-              }}>
-                {kpi.value}
-                {showGlyph && (
-                  <span
-                    aria-hidden
-                    style={{
-                      fontSize: '0.72em',
-                      fontWeight: 'var(--weight-regular)',
-                      color: 'var(--muted)',
-                      lineHeight: 1,
-                    }}
-                  >
-                    {TREND_GLYPH[kpi.trend!]}
-                  </span>
-                )}
-              </span>
-              {kpi.spark && (
-                <div style={{ marginTop: 2 }}>
-                  <Sparkline
-                    points={kpi.spark}
-                    color={cat.ink}
-                    dash={cat.dash}
-                    animate={inView && !shouldReduceMotion}
-                    delay={0.5 + i * 0.04}
-                  />
-                </div>
-              )}
+              <div style={{ marginTop: 'auto' }}>
+                <Sparkline
+                  points={kpi.spark}
+                  color={cat.ink}
+                  dash={cat.dash}
+                  animate={inView && !shouldReduceMotion}
+                  delay={0.5 + i * 0.04}
+                />
+              </div>
             </motion.div>
           )
         })}
@@ -280,8 +243,8 @@ export function KpiDashboard({ reducedMotion = false, inView = false, lang = 'pt
           margin: 0,
         }}>
           {lang === 'en'
-            ? '12 KPIs (cost · productivity · SLA) tracked in weekly Advanced Excel reports.'
-            : '12 KPIs (custo · produtividade · SLA) acompanhados em relatórios semanais no Excel Avançado.'}
+            ? '12 KPIs (cost · productivity · SLA) tracked in weekly Advanced Excel reports. Illustrative curves.'
+            : '12 KPIs (custo · produtividade · SLA) acompanhados em relatórios semanais no Excel Avançado. Curvas ilustrativas.'}
         </p>
       )}
     </div>

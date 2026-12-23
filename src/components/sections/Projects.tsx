@@ -1,11 +1,22 @@
-import { useInView } from 'react-intersection-observer'
-import { motion, useReducedMotion } from 'framer-motion'
+import { lazy, Suspense, useRef } from 'react'
+import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { projects } from '@/content/cv'
 import type { Lang, Project } from '@/content/cv'
 import { Section, SectionTitle, Eyebrow, Card, Tag, Button, VerticalLabel } from '@/components/ui'
 import { durations, easings, fadeUp, staggerContainer, imageRevealWrap, imageRevealInner, travel } from '@/lib/motion'
 import { MQ, useMediaQuery } from '@/lib/responsive'
+import type { ProjectVizProps } from '@/lib/usePhase'
+
+/* Uma animação por projeto, cada uma no seu próprio pacote: algumas levam
+   mapas reais dentro, e quem não rola até aqui não precisa baixá-los. */
+const VISUAL_MAP: Record<Project['visual'], React.ComponentType<ProjectVizProps>> = {
+  MoneyTrail: lazy(() => import('@/components/visuals/MoneyTrail').then((m) => ({ default: m.MoneyTrail }))),
+  TaxReceipt: lazy(() => import('@/components/visuals/TaxReceipt').then((m) => ({ default: m.TaxReceipt }))),
+  DeliveryAgent: lazy(() => import('@/components/visuals/DeliveryAgent').then((m) => ({ default: m.DeliveryAgent }))),
+  NeighborhoodMap: lazy(() => import('@/components/visuals/NeighborhoodMap').then((m) => ({ default: m.NeighborhoodMap }))),
+  PixColumns: lazy(() => import('@/components/visuals/PixColumns').then((m) => ({ default: m.PixColumns }))),
+}
 
 /**
  * Device 2 (label vertical) só existe de md para cima. O componente
@@ -23,7 +34,8 @@ function useIsDesktop() {
    1. Entrada escalonada dos cards
    2. Receita 9 — image reveal da visualização (máscara clip-path +
       escala interna dessincronizadas)
-   Sem parallax aqui: estouraria o orçamento.
+   3. A animação de cada projeto, que só anda enquanto está na tela
+   Sem parallax aqui: disputaria com as animações.
    ============================================================ */
 
 export function Projects() {
@@ -102,13 +114,20 @@ function ProjectCard({
   shouldReduceMotion: boolean
   t: (key: string) => string
 }) {
-  const { ref, inView } = useInView({ triggerOnce: true, rootMargin: '0px 0px -80px 0px' })
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { once: true, margin: '0px 0px -80px 0px' })
+  const vizRef = useRef<HTMLDivElement>(null)
+  /* `near` baixa a animação antes de ela aparecer; `active` a faz andar. */
+  const near = useInView(vizRef, { once: true, margin: '900px 0px' })
+  const active = useInView(vizRef, { amount: 0.25 })
+  const Visual = VISUAL_MAP[project.visual]
   /* Atraso por índice só quando os cards entram lado a lado. */
   const compact = useMediaQuery(MQ.compact)
 
   return (
     <motion.div
       ref={ref}
+      className={project.featured ? 'project-featured' : undefined}
       initial={!shouldReduceMotion ? { opacity: 0, y: travel.y } : undefined}
       animate={inView ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: durations.reveal, delay: compact ? 0 : index * 0.12, ease: easings.reveal }}
@@ -128,7 +147,7 @@ function ProjectCard({
           variants={!shouldReduceMotion ? imageRevealWrap : undefined}
           initial={!shouldReduceMotion ? 'hidden' : undefined}
           animate={inView ? 'show' : undefined}
-          className="viz-panel viz-panel--top"
+          className="viz-panel viz-panel--top project-frame"
           style={{
             marginBottom: 'var(--space-6)',
             padding: 0,
@@ -136,66 +155,53 @@ function ProjectCard({
           }}
         >
           <motion.div variants={!shouldReduceMotion ? imageRevealInner : undefined}>
-            <img
-              src={`${import.meta.env.BASE_URL}projects/${project.image}`}
-              alt={project.title[lang]}
-              width={1200}
-              height={630}
-              loading="lazy"
-              style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '1200 / 630', objectFit: 'cover' }}
-            />
+            <div ref={vizRef} className="project-viz" data-viz={project.visual}>
+              {near && (
+                <Suspense fallback={null}>
+                  <Visual inView={inView} active={active} reducedMotion={shouldReduceMotion} lang={lang} />
+                </Suspense>
+              )}
+            </div>
           </motion.div>
         </motion.div>
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-          {/* Eyebrow meta ACIMA do título — o padrão "PORTRAIT / EDITORIAL"
-              da referência editorial. */}
-          <p className="t-meta" style={{ marginBottom: 'var(--space-3)' }}>
-            {project.subtitle[lang]}
-          </p>
+        {/* No destaque (largura toda) texto e ações dividem a linha;
+            nos demais, empilham. Regra em .project-body. */}
+        <div className="project-body">
+          <div>
+            {/* Eyebrow meta ACIMA do título — o padrão "PORTRAIT / EDITORIAL"
+                da referência editorial. */}
+            <p className="t-meta" style={{ marginBottom: 'var(--space-3)' }}>
+              {project.subtitle[lang]}
+            </p>
 
-          <h3 className="t-h3" style={{ marginBottom: 'var(--space-4)' }}>
-            {project.title[lang]}
-          </h3>
+            <h3 className={project.featured ? 't-h2' : 't-h3'} style={{ marginBottom: 'var(--space-4)' }}>
+              {project.title[lang]}
+            </h3>
 
-          <p
-            className="t-body-sm"
-            style={{
-              color: 'var(--text-secondary)',
-              maxWidth: 'var(--measure)',
-              marginBottom: 'var(--space-6)',
-              flex: 1,
-            }}
-          >
-            {project.description[lang]}
-          </p>
-
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: 'var(--space-2)',
-              marginBottom: 'var(--space-6)',
-            }}
-          >
-            {project.tags.map(tag => <Tag key={tag}>{tag}</Tag>)}
+            <p className="t-body-sm" style={{ color: 'var(--text-secondary)', maxWidth: 'var(--measure)' }}>
+              {project.description[lang]}
+            </p>
           </div>
 
-          <div
-            className="cta-row"
-            style={{
-              paddingTop: 'var(--space-6)',
-              borderTop: '1px solid var(--border-hairline)',
-            }}
-          >
-            {project.live && (
-              <Button href={project.live} variant="secondary" size="base" target="_blank" rel="noopener noreferrer">
-                {t('misc.view_project')} →
+          <div className="project-meta">
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+              {project.tags.map(tag => <Tag key={tag}>{tag}</Tag>)}
+            </div>
+
+            <div
+              className="cta-row"
+              style={{ paddingTop: 'var(--space-6)', borderTop: '1px solid var(--border-hairline)' }}
+            >
+              {project.live && (
+                <Button href={project.live} variant="secondary" size="base" target="_blank" rel="noopener noreferrer">
+                  {t('misc.view_project')} →
+                </Button>
+              )}
+              <Button href={project.github} variant="secondary" size="base" target="_blank" rel="noopener noreferrer">
+                {t('misc.view_code')} →
               </Button>
-            )}
-            <Button href={project.github} variant="secondary" size="base" target="_blank" rel="noopener noreferrer">
-              {t('misc.view_code')} →
-            </Button>
+            </div>
           </div>
         </div>
       </Card>

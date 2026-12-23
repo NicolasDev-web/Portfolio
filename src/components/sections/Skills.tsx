@@ -1,9 +1,16 @@
+import { useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { skills } from '@/content/cv'
 import type { Lang } from '@/content/cv'
 import { Section, SectionTitle, Eyebrow } from '@/components/ui'
-import { chipStagger, fadeUp, scaleIn, staggerContainer } from '@/lib/motion'
+import { chipStagger, durations, easings, fadeUp, staggerContainer } from '@/lib/motion'
+
+/* O chip chega de baixo, um pouco torto, e assenta. */
+const chipRise = {
+  hidden: { opacity: 0, y: 28, rotate: -5, scale: 0.9 },
+  show: { opacity: 1, y: 0, rotate: 0, scale: 1, transition: { duration: durations.reveal, ease: easings.spring } },
+}
 
 const LOGO_BASE = `${import.meta.env.BASE_URL}logos/`
 
@@ -50,13 +57,46 @@ const SKILL_LOGOS: Record<string, string> = {
 
    Orçamento de motion (limite: 2 por altura de tela):
    1. Entrada do cabeçalho
-   2. chipStagger — entrada dos chips a 60ms
+   2. chipStagger — entrada dos chips a 60ms, em onda
+   3. Onda do cursor sobre os chips (só mouse)
    ============================================================ */
+
+/* Alcance da onda, em px a partir do cursor */
+const WAVE_RADIUS = 150
+
+/**
+ * Onda do cursor: cada chip sobe conforme a distância até o ponteiro.
+ * Escreve custom properties direto no DOM (nada de re-render por
+ * movimento) e usa `translate`/`scale` no CSS, que não disputam com o
+ * `transform` que o framer controla na entrada.
+ */
+function useChipWave(enabled: boolean) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!enabled || e.pointerType !== 'mouse') return
+    const { clientX, clientY } = e
+    const chips = Array.from(ref.current?.querySelectorAll<HTMLElement>('.chip') ?? [])
+    /* Lê tudo antes de escrever: um único layout por movimento. */
+    const lifts = chips.map((chip) => {
+      const r = chip.getBoundingClientRect()
+      const d = Math.hypot(clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2))
+      return Math.max(0, 1 - d / WAVE_RADIUS)
+    })
+    chips.forEach((chip, i) => chip.style.setProperty('--lift', lifts[i].toFixed(3)))
+  }
+
+  const onPointerLeave = () =>
+    ref.current?.querySelectorAll<HTMLElement>('.chip').forEach((chip) => chip.style.setProperty('--lift', '0'))
+
+  return { ref, onPointerMove, onPointerLeave }
+}
 
 export function Skills() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Lang
   const shouldReduceMotion = useReducedMotion()
+  const wave = useChipWave(!shouldReduceMotion)
 
   return (
     <Section id="skills">
@@ -73,7 +113,7 @@ export function Skills() {
         </motion.div>
       </motion.div>
 
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <div {...wave} className="skill-wave" style={{ display: 'flex', flexDirection: 'column' }}>
         {skills.map((group) => (
           <motion.div
             key={group.category.pt}
@@ -104,7 +144,7 @@ export function Skills() {
                 return (
                   <motion.li
                     key={item}
-                    variants={!shouldReduceMotion ? scaleIn : undefined}
+                    variants={!shouldReduceMotion ? chipRise : undefined}
                     /* chip--static: é rótulo, não alvo de toque — no
                        compacto não precisa dos 44px. */
                     className="chip chip--static"

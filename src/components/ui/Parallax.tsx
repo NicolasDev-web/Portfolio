@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { MQ, useMediaQuery } from '@/lib/responsive'
 import {
   motion,
@@ -50,7 +50,7 @@ export function Parallax({
   const shouldReduceMotion = useReducedMotion()
   const compact = useMediaQuery(MQ.compact)
   const still = !!shouldReduceMotion || compact
-  const [pointerFine, setPointerFine] = useState(false)
+  const pointerFine = useMediaQuery('(hover: hover) and (pointer: fine)')
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -66,15 +66,6 @@ export function Parallax({
   const pointerY = useMotionValue(0)
   const px = useSpring(pointerX, { stiffness: 60, damping: 20, mass: 0.8 })
   const py = useSpring(pointerY, { stiffness: 60, damping: 20, mass: 0.8 })
-
-  useEffect(() => {
-    if (!depth) return
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)')
-    setPointerFine(mq.matches)
-    const onChange = (e: MediaQueryListEvent) => setPointerFine(e.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [depth])
 
   const pointerActive = !!depth && pointerFine && !shouldReduceMotion
 

@@ -82,7 +82,7 @@ export function Contact() {
             gap: 'var(--space-6)',
           }}
         >
-          <MagneticButton href={`mailto:${identity.email}`} ariaLabel={t('contact.email_cta')}>
+          <MagneticButton href={`mailto:${identity.email}`} ariaLabel={t('contact.email_cta')} ring={t('misc.contact_ring')}>
             <span
               style={{
                 display: 'block',

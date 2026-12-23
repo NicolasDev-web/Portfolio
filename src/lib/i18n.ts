@@ -52,6 +52,10 @@ const pt = {
     /* Labels verticais rotacionados (device 2) */
     label_index: 'Índice',
     label_selected: 'Selecionados',
+    credential: 'Credencial',
+    completed: 'Concluído',
+    elapsed: 'do período',
+    contact_ring: 'Vamos conversar · Vamos conversar · ',
   },
   footer: {
     word: 'Falar.',
@@ -108,6 +112,10 @@ const en: typeof pt = {
     marquee: 'Data · Decisions · Impact',
     label_index: 'Index',
     label_selected: 'Selected',
+    credential: 'Credential',
+    completed: 'Completed',
+    elapsed: 'of the timeline',
+    contact_ring: "Let's talk · Let's talk · Let's talk · ",
   },
   footer: {
     word: 'Talk.',

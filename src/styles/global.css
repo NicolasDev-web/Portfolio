@@ -324,7 +324,7 @@ button.chip:active {
    duas colunas para alternar. */
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
   align-items: start;
 }
@@ -338,7 +338,18 @@ button.chip:active {
   padding: var(--space-10) 0;
   border-top: 1px solid var(--border-hairline);
 }
-.edu-row__period { white-space: nowrap; }
+.edu-row__period { white-space: nowrap; text-align: right; }
+.edu-row__status { display: block; margin-top: var(--space-2); opacity: 0.7; }
+.edu-row { position: relative; }
+.edu-row__rule {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--text-primary);
+  transform-origin: 0 50%;
+}
 
 /* Linha de skills: rail de rótulo + pills */
 .skill-row {
@@ -360,36 +371,294 @@ button.chip:active {
   padding: 0;
 }
 
-/* Card de certificação */
+/* Certificados — credenciais em papel */
 .cert-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: var(--space-6);
-  align-items: start;
 }
-.cert-body {
+.cert {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  height: 100%;
-}
-.cert-head {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-16);
+  height: 100%;
+  min-height: 300px;
+  padding: var(--space-6);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform var(--dur-ui) var(--ease-micro), box-shadow var(--dur-ui) var(--ease-micro);
 }
-.cert-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  min-width: 0;
+/* Moldura interna, como a de um diploma */
+.cert::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--border-hairline);
+  border-radius: calc(var(--radius-lg) - 7px);
+  pointer-events: none;
 }
-.cert-id {
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border-hairline);
-  word-break: break-all;
+.cert__rosette {
+  position: absolute;
+  z-index: -1;
+  top: -64px;
+  right: -64px;
+  width: 280px;
+  color: var(--ink-300);
+  opacity: 0.6;
+  /* Some antes de chegar ao texto */
+  -webkit-mask-image: radial-gradient(circle, black 38%, transparent 66%);
+  mask-image: radial-gradient(circle, black 38%, transparent 66%);
+  transition: opacity var(--dur-ui) var(--ease-micro);
+}
+.guilloche { display: block; width: 100%; height: auto; }
+.guilloche[data-spin='true'] { animation: spin 90s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.cert__seal {
+  position: absolute;
+  /* Centro da roseta: -64 + 280/2 */
+  top: calc(76px - 36px);
+  right: calc(76px - 36px);
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  outline: 1px dashed var(--ink-300);
+  outline-offset: -6px;
+}
+.cert__seal img { width: 32px; height: 32px; object-fit: contain; }
+.cert__mark { font-family: var(--font-ui); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.02em; }
+.cert__top { padding: var(--space-2) 120px 0 var(--space-2); }
+.cert__main { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-2) var(--space-2); }
+.cert__id { padding-top: var(--space-3); border-top: 1px solid var(--border-hairline); word-break: break-all; }
+
+/* Brilho: atravessa uma vez na entrada e depois segue o cursor */
+.cert__sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(260px circle at var(--mx) var(--my), var(--cream-300), transparent 70%);
+  mix-blend-mode: multiply;
+  transition: opacity var(--dur-ui) var(--ease-micro);
+}
+.cert::after {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, var(--cream-300) 50%, transparent 58%);
+  mix-blend-mode: multiply;
+  transform: translateX(-60%);
+}
+.cert[data-seen='true']::after { animation: sheen-pass 1.6s 0.7s var(--ease-wipe) both; }
+@keyframes sheen-pass { to { transform: translateX(60%); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .cert:hover { box-shadow: var(--shadow-float); }
+  .cert:hover .cert__sheen { opacity: 0.8; }
+  .cert:hover .cert__rosette { opacity: 0.95; }
+}
+
+/* As credenciais entram giradas e, antes disso, passariam da borda da tela. */
+#certifications { overflow-x: clip; }
+
+/* Conquistas — cards com foto, empilhados pela rolagem no desktop */
+.award-stack { display: flex; flex-direction: column; gap: var(--space-8); }
+.award {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: var(--space-10);
+  padding: var(--card-pad);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  transform-origin: 50% 0%;
+}
+.award__text { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.award__org { display: flex; align-items: center; gap: var(--space-4); }
+.award__index { margin-left: auto; opacity: 0.6; }
+.award__logo {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  /* Creme fixo: há marcas escuras que sumiriam sobre a tinta */
+  background: var(--cream-100);
+  color: var(--ink-900);
+  border: 1px solid var(--border-hairline);
+}
+.award__logo .t-meta { color: inherit; }
+.award__stat { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.award__media { min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.award__photo { overflow: hidden; border-radius: var(--radius-md); background: var(--bg-canvas); }
+.award__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  /* Duotone quente em repouso: a foto entra na paleta da página */
+  filter: grayscale(1) sepia(0.22) contrast(1.04);
+  transition: filter 900ms var(--ease-reveal);
+}
+.award[data-live='true'] .award__photo img { filter: none; }
+.award[data-layout='portrait'] .award__photo img { aspect-ratio: 1; }
+.award__viz { max-width: 380px; }
+.award__veil { position: absolute; inset: 0; background: var(--bg-canvas); pointer-events: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .award:hover .award__photo img { filter: none; }
+}
+
+@media (min-width: 900px) {
+  .award { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .award[data-flip='true'] .award__media { order: -1; }
+  .award[data-layout='portrait'] .award__photo img { aspect-ratio: 1.05; }
+}
+
+/* Janela baixa: a ilustração cede altura para o card caber no baralho. */
+@media (min-width: 1024px) and (max-height: 880px) {
+  .award__viz { max-width: 270px; }
+}
+
+.award-stack[data-stacked='true'] { gap: 0; }
+.award-stack[data-stacked='true'] .award-slot {
+  position: sticky;
+  /* Cada card para 14px abaixo do anterior: as bordas do baralho aparecem */
+  top: calc(40px + var(--i) * 14px);
+  padding-bottom: 12vh;
+}
+.award-stack[data-stacked='true'] .award-slot:last-child { padding-bottom: 0; }
+.award-stack[data-stacked='true'] .award { min-height: min(680px, calc(100vh - 140px)); }
+
+/* Projetos */
+.project-featured { grid-column: 1 / -1; }
+.project-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-6); }
+.project-meta { display: flex; flex-direction: column; gap: var(--space-6); }
+@media (min-width: 900px) {
+  .project-featured .project-body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-12);
+    align-items: end;
+  }
+}
+.project-frame { container-type: inline-size; }
+.project-viz { aspect-ratio: 1200 / 630; }
+.project-viz[data-viz='MoneyTrail'] { aspect-ratio: 1200 / 520; }
+/* Abaixo destes cortes a animação troca para a composição alta. As proporções
+   reservam essa altura antes de ela carregar, para a página não saltar.
+   Os cortes são os mesmos de useContainerWidth em cada animação. */
+@container (max-width: 529.98px) {
+  .project-viz[data-viz='MoneyTrail'] { aspect-ratio: 340 / 632; }
+}
+@container (max-width: 469.98px) {
+  .project-viz[data-viz='TaxReceipt'] { aspect-ratio: 340 / 513; max-height: 575px; }
+  .project-viz[data-viz='DeliveryAgent'] { aspect-ratio: 340 / 532; max-height: 595px; }
+  .project-viz[data-viz='NeighborhoodMap'] { aspect-ratio: 340 / 480; }
+  .project-viz[data-viz='PixColumns'] { aspect-ratio: 340 / 486; }
+}
+
+/* Número de destaque */
+.stat-number {
+  font-family: var(--font-ui);
+  font-size: var(--fs-display-2);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+}
+
+/* Título: máscara por palavra. A folga embaixo evita cortar g, ç e vírgulas. */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+/* Progresso de leitura */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: calc(var(--z-nav) + 1);
+  transform-origin: 0 50%;
+  background: var(--ink-900);
+  /* Sobre as faixas escuras a tinta sumiria */
+  box-shadow: 0 1px 0 var(--cream-300);
+  pointer-events: none;
+}
+
+/* Experiência — linha do tempo na margem do recuo */
+.timeline-rail {
+  position: absolute;
+  top: var(--space-8);
+  bottom: 0;
+  left: calc(var(--indent) * -0.5);
+  width: 1px;
+  background: var(--border-hairline);
+}
+.timeline-rail__ink {
+  position: absolute;
+  inset: 0 -0.5px;
+  background: var(--text-primary);
+  transform-origin: 50% 0;
+}
+.timeline-item { position: relative; }
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: var(--space-10);
+  left: calc(var(--indent) * -0.5 - 6px);
+  width: 13px;
+  height: 13px;
+  border-radius: var(--radius-full);
+  background: var(--bg-canvas);
+  border: 1px solid var(--text-primary);
+  transition: background-color 600ms 500ms var(--ease-micro), box-shadow 600ms 500ms var(--ease-micro);
+}
+.timeline-item[data-live='true']::before {
+  background: var(--text-primary);
+  box-shadow: 0 0 0 5px var(--bg-canvas), 0 0 0 6px var(--border-hairline);
+}
+
+/* Skills — onda do cursor (--lift: 0 a 1, escrito pelo Skills.tsx) */
+.skill-wave .chip {
+  --lift: 0;
+  translate: 0 calc(var(--lift) * -10px);
+  scale: calc(1 + var(--lift) * 0.12);
+  transition: translate var(--dur-ui) var(--ease-micro), scale var(--dur-ui) var(--ease-micro),
+    background-color var(--dur-micro) var(--ease-micro), color var(--dur-micro) var(--ease-micro);
+}
+
+/* Contato — anel de texto em volta do botão */
+.btn-ring-host { position: relative; display: grid; place-items: center; width: 176px; height: 176px; }
+.btn-ring { position: absolute; inset: 0; animation: spin 24s linear infinite; }
+.btn-ring text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  fill: var(--text-muted);
 }
 
 /* Rodapé — bloco de créditos alinhado à direita no largo */
@@ -616,7 +885,7 @@ button.chip:active {
   .nav-menu { display: none; }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   /* Deslocamento alternado: o grid é regular, o ritmo não. */
   .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project-grid > :nth-child(even) { margin-top: var(--space-12); }
@@ -690,7 +959,7 @@ button.chip:active {
     gap: var(--space-3) var(--space-4);
     padding: var(--space-8) 0;
   }
-  .edu-row__period { grid-column: 2; white-space: normal; }
+  .edu-row__period { grid-column: 2; white-space: normal; text-align: left; }
 
   /* Skills: rótulo e contagem numa linha só; pills compactas
      (são rótulos, não alvos de toque). */
@@ -709,12 +978,18 @@ button.chip:active {
     padding-inline: var(--space-3);
   }
 
-  /* Certificações: linha compacta — logo à esquerda, texto à direita. */
-  .cert-grid { gap: var(--space-3); }
-  .cert-body { flex-direction: row; gap: var(--space-4); align-items: flex-start; }
-  .cert-head { flex-direction: column; gap: var(--space-2); }
-  .cert-main { gap: var(--space-3); }
-  .cert-id { padding-top: var(--space-3); }
+  /* Certificações: credencial mais baixa, roseta menor. */
+  .cert-grid { gap: var(--space-4); }
+  .cert { min-height: 0; gap: var(--space-10); }
+  .cert__rosette { width: 210px; top: -45px; right: -45px; }
+  .cert__seal { top: calc(60px - 29px); right: calc(60px - 29px); width: 58px; height: 58px; }
+  .cert__seal img { width: 26px; height: 26px; }
+
+  /* Sem recuo não há margem para a linha do tempo. */
+  .timeline-rail, .timeline-item::before { display: none; }
+
+  .award { gap: var(--space-6); }
+  .award__media { order: -1; }
 
   .footer-credits { align-items: flex-start; text-align: left; }
 }

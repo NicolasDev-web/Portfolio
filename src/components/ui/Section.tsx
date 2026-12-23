@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { durations, easings } from '@/lib/motion'
 import { Container } from './Container'
 
 interface SectionProps {
@@ -43,7 +44,7 @@ export function Section({
 }
 
 interface SectionTitleProps {
-  children: ReactNode
+  children: string
   style?: React.CSSProperties
 }
 
@@ -51,18 +52,41 @@ interface SectionTitleProps {
  * Título de seção — grotesk, não serif.
  * A serif editorial fica reservada para hero words e display headings;
  * usá-la aqui quebraria a regra de uma escala de display por seção.
+ *
+ * Cada palavra sobe de dentro da própria máscara, em sequência. A máscara
+ * é por palavra, e não por linha, porque a quebra de linha muda com a tela.
  */
 export function SectionTitle({ children, style }: SectionTitleProps) {
   const shouldReduceMotion = useReducedMotion()
 
   return (
     <div style={{ position: 'relative', display: 'inline-block' }}>
-      <h2
+      <motion.h2
         className="t-h1"
+        aria-label={children}
         style={{ color: 'var(--text-primary)', ...style }}
+        initial={!shouldReduceMotion ? 'hidden' : false}
+        whileInView="show"
+        viewport={{ once: true, margin: '-60px' }}
+        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.09 } } }}
       >
-        {children}
-      </h2>
+        {children.split(' ').map((word, i) => (
+          <span key={`${word}-${i}`} aria-hidden="true">
+            {i > 0 && ' '}
+            <span className="word-mask">
+              <motion.span
+                style={{ display: 'inline-block', transformOrigin: '0% 100%' }}
+                variants={{
+                  hidden: { y: '115%', rotate: 6 },
+                  show: { y: '0%', rotate: 0, transition: { duration: durations.wipe, ease: easings.reveal } },
+                }}
+              >
+                {word}
+              </motion.span>
+            </span>
+          </span>
+        ))}
+      </motion.h2>
       {!shouldReduceMotion && (
         <motion.div
           initial={{ scaleX: 0 }}

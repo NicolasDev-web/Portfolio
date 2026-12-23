@@ -25,7 +25,7 @@ These are not preferences. Violating any of them breaks the system.
 3. **Never hard-code a hex.** Always `var(--token)`. If a value you need has no token, use the nearest one — do not invent a new color.
 4. **Shadows are warm.** `rgba(24,19,16,α)`. Never `rgba(0,0,0,α)` — it reads cold against cream and destroys the palette.
 5. **Never a bare `ease`, `ease-in-out`, or `linear`.** Always a motion token. (One exception: `linear` for infinite marquee translation.)
-6. **Maximum two motion recipes active per viewport-height.** Hard limit.
+6. **Maximum two motion recipes active per viewport-height**, except in Projects, Achievements, Certifications, Experience and Skills (owner's decision, Dec 2026). Loops must stop off screen.
 7. **One display-serif size per section.** One `displayHero` per page.
 8. **The grain overlay ships on every page.** Not optional.
 9. **Every 3D scene lazy-loads with a static poster fallback.**
@@ -205,7 +205,7 @@ useGSAP(() => {
 **Other recipes** (full specs in `SYSTEM-DESIGN.md` §5): chevron curtain wipe · kinetic glyph distortion via SVG `feDisplacementMap` · scroll-velocity skew (clamp ±6deg) · pinned 3D scene · direction-aware marquee · magnetic circular button (0.35 strength, 80px radius) · page transition · image reveal (`clip-path: inset(100% 0 0 0)` + inner `scale(1.15)`) · floating prop parallax.
 
 **Two rules that matter most:**
-- Max two recipes per viewport-height.
+- Max two recipes per viewport-height (exceptions in rule 6).
 - Pointer-driven effects (magnetic, custom cursor) bind only under `(hover: hover) and (pointer: fine)`.
 
 ---
@@ -250,7 +250,7 @@ Cap instances at 64; use Drei `<Instances>`, not 30 separate meshes. Read Scroll
 - [ ] Grain overlay present at the app root
 - [ ] Shadows use `rgba(24,19,16,α)`, never `rgba(0,0,0,α)`
 - [ ] Every transition/animation uses a motion token, not a bare easing keyword
-- [ ] At most two motion recipes in this viewport
+- [ ] At most two motion recipes in this viewport (exceptions in rule 6)
 - [ ] `prefers-reduced-motion` branch present, resolving to the **end** state (mask reveals must not stay hidden)
 - [ ] `:focus-visible` ring: 2px solid `var(--focus-ring)`, 3px offset
 - [ ] Interactive targets ≥ 44×44px
@@ -265,7 +265,7 @@ Cap instances at 64; use Drei `<Instances>`, not 30 separate meshes. Read Scroll
 - Pure `#000` / pure-white-on-pure-black
 - Neutral-grey shadows
 - Bare `ease-in-out` or default browser easing
-- More than two motion recipes per viewport
+- More than two motion recipes per viewport, outside the exceptions in rule 6
 - More than one display-serif size per section
 - Centered symmetrical heroes
 - 3D without a poster fallback

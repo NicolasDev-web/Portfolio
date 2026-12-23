@@ -5,7 +5,7 @@ import 'lenis/dist/lenis.css'
 import { ReactLenis } from 'lenis/react'
 import { useTranslation } from 'react-i18next'
 import { Navbar } from '@/components/Navbar'
-import { Grain, Container, Marquee } from '@/components/ui'
+import { Grain, Container, Marquee, ScrollProgress } from '@/components/ui'
 import { identity } from '@/content/cv'
 import {
   Hero,
@@ -103,6 +103,7 @@ function App() {
       <Grain />
 
       <Navbar />
+      <ScrollProgress />
 
       <main id="main-content">
         <Hero />

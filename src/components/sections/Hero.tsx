@@ -30,10 +30,17 @@ export function Hero() {
   const shouldReduceMotion = useReducedMotion()
   const lang = i18n.language as 'pt' | 'en'
 
-  /* PDFs comitados em public/cv/; env vars servem como override opcional. */
+  /* PDFs comitados em public/cv/; env vars servem como override opcional.
+     `||` e não `??`: uma variável definida em branco também deve
+     cair no PDF do site. */
   const cvUrl = (lang === 'en'
-    ? import.meta.env.VITE_CV_URL_EN ?? `${import.meta.env.BASE_URL}cv/nicolas-cv-en.pdf`
-    : import.meta.env.VITE_CV_URL_PT ?? `${import.meta.env.BASE_URL}cv/nicolas-cv-pt.pdf`) as string
+    ? import.meta.env.VITE_CV_URL_EN || `${import.meta.env.BASE_URL}cv/nicolas-cv-en.pdf`
+    : import.meta.env.VITE_CV_URL_PT || `${import.meta.env.BASE_URL}cv/nicolas-cv-pt.pdf`) as string
+
+  /* Nome com que o arquivo chega na pasta do recrutador */
+  const cvName = lang === 'en'
+    ? 'Nicolas_Santos_CV_Data-AI-Analyst_EN.pdf'
+    : 'Nicolas_Santos_CV_Analista-de-Dados-e-IA_PT.pdf'
 
   /* Layout assimétrico 5/7 no desktop; empilha no estreito.
      Media query em hook porque o layout mora em style inline. */
@@ -219,7 +226,7 @@ export function Hero() {
                 <Button
                   href={cvUrl}
                   variant="secondary"
-                  download
+                  download={cvName}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -283,7 +290,18 @@ export function Hero() {
               willChange: melting ? 'filter' : undefined,
             }}
           >
-            {t('misc.hero_word')}
+            {/* A palavra assenta letra por letra. */}
+            {[...t('misc.hero_word')].map((char, i) => (
+              <motion.span
+                key={`${lang}-${i}`}
+                initial={!shouldReduceMotion ? { opacity: 0, y: '0.32em', rotate: i % 2 ? 7 : -7 } : false}
+                animate={{ opacity: 1, y: 0, rotate: 0 }}
+                transition={{ duration: 1.1, delay: 0.55 + i * 0.09, ease: easings.reveal }}
+                style={{ display: 'inline-block', transformOrigin: '50% 100%' }}
+              >
+                {char}
+              </motion.span>
+            ))}
           </motion.span>
         </div>
       </Container>
