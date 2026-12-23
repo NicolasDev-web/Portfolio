@@ -4,6 +4,7 @@ import { useLenis } from 'lenis/react'
 import { useTranslation } from 'react-i18next'
 import { Container } from '@/components/ui'
 import { identity } from '@/content/cv'
+import { Me } from '@/components/visuals/campo/Me'
 import { easings, durations } from '@/lib/motion'
 import { MQ, useMediaQuery } from '@/lib/responsive'
 
@@ -212,6 +213,7 @@ export function Navbar() {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
+                gap: 'var(--space-3)',
                 minHeight: 44,
                 fontFamily: 'var(--font-editorial)',
                 fontSize: 'var(--fs-h3)',
@@ -221,6 +223,7 @@ export function Navbar() {
                 whiteSpace: 'nowrap',
               }}
             >
+              <Me bust className="nav-me" />
               {WORDMARK}
             </a>
 

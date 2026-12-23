@@ -4,6 +4,7 @@ import 'lenis/dist/lenis.css'
 
 import { ReactLenis } from 'lenis/react'
 import { useTranslation } from 'react-i18next'
+import { Me } from '@/components/visuals/campo/Me'
 import { Navbar } from '@/components/Navbar'
 import { Grain, Container, Marquee, Planted, ScrollProgress } from '@/components/ui'
 import {
@@ -26,6 +27,7 @@ function Footer() {
     <footer className="inverse nightfall">
       <Planted as="p" sky="var(--ink-900)" className="planted--signature">Nicolas</Planted>
       <div className="nightfall__field" aria-hidden="true" />
+      <Me night flip label={t('misc.me')} className="nightfall__me" />
       <div className="nightfall__credits">
         <Container>
           <span className="t-meta">{t('footer.rights')}</span>

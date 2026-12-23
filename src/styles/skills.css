@@ -1,0 +1,82 @@
+/* STACK — canteiros cavados no verde */
+.stack__head { display: grid; gap: var(--space-4); margin-bottom: var(--head-gap); }
+.stack__head p { max-width: 46ch; font-family: var(--font-text); font-size: 1.125rem; line-height: 1.5; }
+
+.stack { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); }
+.stack__beds { display: grid; gap: var(--space-6); }
+
+.bed {
+  padding: 40px clamp(18px, 2vw, 28px) clamp(20px, 2vw, 28px);
+  border-radius: 24px;
+  /* A parede de trás do buraco, iluminada, e a sombra que ela faz no fundo */
+  background:
+    linear-gradient(#3E9468, #2C7F58) 0 0 / 100% 14px no-repeat,
+    linear-gradient(rgba(6, 46, 24, 0.75), rgba(6, 46, 24, 0)) 0 14px / 100% 26px no-repeat,
+    var(--ink-800);
+  box-shadow: 0 1.5px 0 rgba(250, 235, 203, 0.35);
+}
+.bed h3, .stack__places h3 { margin-bottom: 14px; font-family: var(--font-ui); font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em; }
+.bed ul { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 0; list-style: none; }
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 14px 4px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink-800);
+  color: var(--leaf);
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-ui);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: left;
+  transition: background 200ms, color 200ms;
+}
+button.tool, .place { cursor: pointer; }
+/* O que tem ligação ganha um fundo: dá para escolher */
+button.tool { background: #1D5234; }
+.tool__disc { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--cream-0); }
+.tool__disc img { object-fit: contain; }
+.tool[data-on='true'] { background: var(--accent-fill); color: var(--ink-900); }
+
+.stack__places ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.place {
+  min-height: 46px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink-800);
+  color: var(--leaf);
+  font-family: var(--font-ui);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: left;
+  transition: background 200ms, color 200ms;
+}
+.place[data-on='true'] { background: var(--accent-fill); color: var(--ink-900); }
+.tool:focus-visible, .place:focus-visible { outline: 2px solid var(--leaf); outline-offset: 3px; }
+.stack__wires { display: none; }
+
+@media (min-width: 700px) { .stack__beds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1099.98px) {
+  /* No toque, os lugares ficam à vista enquanto se escolhe */
+  .stack__places { position: sticky; bottom: 0; z-index: 2; margin-inline: calc(-1 * var(--gutter)); padding: 14px var(--gutter) calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--bg-canvas); border-top: 1px solid var(--border-hairline); }
+  .stack__places h3 { margin-bottom: 8px; font-size: 1rem; }
+  .stack__places ul { gap: 6px; }
+  .stack__places ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+  .place { min-height: 44px; padding: 6px 14px; font-size: 0.9375rem; white-space: nowrap; }
+  /* Só os lugares da escolha atual: a barra cabe numa linha */
+  .stack__places li:has([data-on='false']) { display: none; }
+}
+@media (min-width: 1100px) {
+  .stack { grid-template-columns: minmax(0, 1fr) auto; gap: clamp(64px, 8vw, 128px); align-items: center; }
+  .stack__places ul { flex-direction: column; align-items: flex-start; }
+  .stack__wires { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .stack__wires path { fill: none; stroke: var(--accent-fill); stroke-width: 2.5; stroke-linecap: round; }
+}

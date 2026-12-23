@@ -1,5 +1,7 @@
 # Style Directive — Warm Editorial
 
+> **Superseded for the live site (Dec 2026).** Color, type and composition now follow [CAMPO-DE-DADOS.md](CAMPO-DE-DADOS.md). The motion tokens, grain, reduced-motion and off-screen rules below still apply.
+
 Paste this whole file into your coding agent. It is self-contained: every value it needs is inline, so it works even when the agent cannot read `tokens/`.
 
 ---

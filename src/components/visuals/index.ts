@@ -1,7 +1,3 @@
 export { HeroPlane } from './HeroPlane'
-export { SalesFunnel } from './SalesFunnel'
-export { EtlPipeline } from './EtlPipeline'
-export { KpiDashboard } from './KpiDashboard'
 export { VectorSpace } from './VectorSpace'
-export { Lakehouse } from './Lakehouse'
 export { SkillCloud } from './SkillCloud'

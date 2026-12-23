@@ -1,5 +1,7 @@
 # Warm Editorial — Design System v1.0.0
 
+> **Superseded for the live site (Dec 2026).** Color, type and composition now follow [CAMPO-DE-DADOS.md](CAMPO-DE-DADOS.md). The motion tokens, grain, reduced-motion and off-screen rules below still apply.
+
 A white + beige editorial design system for a personal portfolio, extracted from four visual references. Achromatic by design: **near-black ink is the only accent**. Motion and 3D carry the energy that color would normally carry.
 
 **Stack:** Next.js / React · GSAP + ScrollTrigger · Lenis · React Three Fiber + Drei · Motion

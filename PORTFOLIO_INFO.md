@@ -100,6 +100,7 @@ Trabalho com análise e engenharia de dados, perto do negócio. Levo o dado da f
 ### Google Student Ambassador
 -   **Organização:** Google
 -   **Período:** Ago/2026 — Atual
+-   **Descrição:** Programa do Google focado em aprender e usar IA na prática. Devolvo esse conhecimento para a comunidade e uso IA para desenvolver projetos.
 
 ### Aspire Leaders Program
 -   **Organização:** Aspire Institute

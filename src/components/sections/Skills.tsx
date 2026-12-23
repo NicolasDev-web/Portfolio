@@ -1,16 +1,16 @@
-import { useRef } from 'react'
+import '@/styles/skills.css'
+
+import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { skills } from '@/content/cv'
+import { achievements, experience, projects, skills } from '@/content/cv'
 import type { Lang } from '@/content/cv'
-import { Section, SectionTitle, Eyebrow } from '@/components/ui'
-import { chipStagger, durations, easings, fadeUp, staggerContainer } from '@/lib/motion'
+import { Section, SectionTitle } from '@/components/ui'
+import { fadeUp, staggerContainer } from '@/lib/motion'
 
-/* O chip chega de baixo, um pouco torto, e assenta. */
-const chipRise = {
-  hidden: { opacity: 0, y: 28, rotate: -5, scale: 0.9 },
-  show: { opacity: 1, y: 0, rotate: 0, scale: 1, transition: { duration: durations.reveal, ease: easings.spring } },
-}
+/* STACK — quatro canteiros e, do lado, os lugares onde cada ferramenta foi
+   usada. Escolher uma ferramenta puxa as linhas até eles; escolher um lugar
+   acende as ferramentas dele. Só há ligação quando o cv.ts a comprova. */
 
 const LOGO_BASE = `${import.meta.env.BASE_URL}logos/`
 
@@ -48,132 +48,180 @@ const SKILL_LOGOS: Record<string, string> = {
   'Ollama': 'ollama.svg',
 }
 
-/* ============================================================
-   05 — STACK TÉCNICA
-
-   Device 4 — a linha de pills. Hairline em repouso, tinta sólida
-   no hover (regra .chip do global.css), 44px de altura mínima
-   para o alvo de toque.
-
-   Orçamento de motion (limite: 2 por altura de tela):
-   1. Entrada do cabeçalho
-   2. chipStagger — entrada dos chips a 60ms, em onda
-   3. Onda do cursor sobre os chips (só mouse)
-   ============================================================ */
-
-/* Alcance da onda, em px a partir do cursor */
-const WAVE_RADIUS = 150
-
-/**
- * Onda do cursor: cada chip sobe conforme a distância até o ponteiro.
- * Escreve custom properties direto no DOM (nada de re-render por
- * movimento) e usa `translate`/`scale` no CSS, que não disputam com o
- * `transform` que o framer controla na entrada.
- */
-function useChipWave(enabled: boolean) {
-  const ref = useRef<HTMLDivElement>(null)
-
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (!enabled || e.pointerType !== 'mouse') return
-    const { clientX, clientY } = e
-    const chips = Array.from(ref.current?.querySelectorAll<HTMLElement>('.chip') ?? [])
-    /* Lê tudo antes de escrever: um único layout por movimento. */
-    const lifts = chips.map((chip) => {
-      const r = chip.getBoundingClientRect()
-      const d = Math.hypot(clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2))
-      return Math.max(0, 1 - d / WAVE_RADIUS)
-    })
-    chips.forEach((chip, i) => chip.style.setProperty('--lift', lifts[i].toFixed(3)))
-  }
-
-  const onPointerLeave = () =>
-    ref.current?.querySelectorAll<HTMLElement>('.chip').forEach((chip) => chip.style.setProperty('--lift', '0'))
-
-  return { ref, onPointerMove, onPointerLeave }
+/** Nomes diferentes, no CV, para a mesma ferramenta */
+const ALSO: Record<string, string[]> = {
+  'Propensão/ML': ['ML'],
+  'GenAI': ['LLM tool calling', 'Vercel AI SDK'],
 }
+
+/** Provas que estão no texto do CV, e não nas tags */
+const FROM_TEXT: Record<string, string[]> = {
+  'Data Lake': ['mrv'],
+  'Validação de Dados': ['accord'],
+  'Databricks': ['databricks'],
+}
+
+const fellow = achievements.find((a) => a.id === 'databricks')!
+
+const PLACES: { id: string; name: Record<Lang, string>; tags: readonly string[] }[] = [
+  ...experience.map((j) => ({ id: j.id, name: { pt: j.company, en: j.company }, tags: j.tags })),
+  { id: fellow.id, name: fellow.title, tags: [] },
+  ...projects.map((p) => ({ id: p.id, name: p.title, tags: p.tags })),
+]
+
+const USES: Record<string, string[]> = Object.fromEntries(
+  skills.flatMap((g) => g.items.map((item) => {
+    const names = [item, ...(ALSO[item] ?? [])].map((n) => n.toLowerCase())
+    return [item, PLACES.filter((p) => FROM_TEXT[item]?.includes(p.id) || p.tags.some((tag) => names.includes(tag.toLowerCase()))).map((p) => p.id)]
+  })),
+)
+
+type Pick = { kind: 'skill' | 'place'; id: string }
+
+const COPY = {
+  pt: { places: 'Onde usei', used: 'usado em', hint: 'Escolha uma ferramenta para ver onde ela entrou, ou um lugar para ver o que usei nele.' },
+  en: { places: 'Where I used it', used: 'used in', hint: 'Pick a tool to see where it was used, or a place to see what I used there.' },
+} as const
 
 export function Skills() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Lang
-  const shouldReduceMotion = useReducedMotion()
-  const wave = useChipWave(!shouldReduceMotion)
+  const copy = COPY[lang]
+  const reduced = !!useReducedMotion()
+  const [pick, setPick] = useState<Pick>({ kind: 'skill', id: 'Python' })
+
+  const links = pick.kind === 'skill'
+    ? USES[pick.id].map((place) => ({ skill: pick.id, place }))
+    : Object.keys(USES).filter((s) => USES[s].includes(pick.id)).map((skill) => ({ skill, place: pick.id }))
+  const litSkills = new Set(pick.kind === 'skill' ? [pick.id] : links.map((l) => l.skill))
+  const litPlaces = new Set(pick.kind === 'place' ? [pick.id] : links.map((l) => l.place))
+
+  /* Os canteiros sobem ao entrar; as linhas esperam eles pararem */
+  const [settled, setSettled] = useState(reduced)
+
+  const board = useRef<HTMLDivElement>(null)
+  const wires = useRef<SVGSVGElement>(null)
+
+  /* As linhas dependem de onde o navegador pôs cada item: são medidas e
+     escritas direto no SVG, sem outra renderização. */
+  useEffect(() => {
+    const root = board.current
+    const svg = wires.current
+    if (!root || !svg || !settled) return
+    const draw = () => {
+      const o = root.getBoundingClientRect()
+      svg.querySelectorAll('path').forEach((path) => {
+        const from = root.querySelector(`[data-skill="${CSS.escape(path.dataset.from!)}"]`)?.getBoundingClientRect()
+        const to = root.querySelector(`[data-place="${path.dataset.to}"]`)?.getBoundingClientRect()
+        if (!from || !to) return
+        const [x1, y1] = [from.right - o.left + 4, from.top + from.height / 2 - o.top]
+        const [x2, y2] = [to.left - o.left, to.top + to.height / 2 - o.top]
+        const bend = Math.max(40, (x2 - x1) * 0.5)
+        path.setAttribute('d', `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`)
+      })
+    }
+    draw()
+    if (!reduced) {
+      svg.querySelectorAll('path').forEach((path, i) =>
+        path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 620, delay: i * 45, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }))
+    }
+    const watch = new ResizeObserver(draw)
+    watch.observe(root)
+    return () => watch.disconnect()
+  }, [pick, lang, reduced, settled])
+
+  const choose = (next: Pick) => ({
+    onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType === 'mouse') setPick(next) },
+    onFocus: () => setPick(next),
+    onClick: () => setPick(next),
+  })
+
+  const placeName = (id: string) => PLACES.find((p) => p.id === id)!.name[lang]
+  const skillName = (item: string) => (lang === 'en' ? (ITEM_LABELS_EN[item] ?? item) : item)
 
   return (
-    <Section id="skills">
-      <motion.div
-        variants={!shouldReduceMotion ? staggerContainer() : undefined}
-        initial={!shouldReduceMotion ? 'hidden' : undefined}
-        whileInView="show"
-        viewport={{ once: true, margin: '-80px' }}
-        style={{ marginBottom: 'var(--head-gap)', maxWidth: 'var(--measure)' }}
-      >
-        <motion.div variants={!shouldReduceMotion ? fadeUp : undefined}>
-          <Eyebrow index="05">{t('nav.skills')}</Eyebrow>
-          <SectionTitle>{t('sections.skills')}</SectionTitle>
+    <Section id="skills" tone="vala">
+      <div className="stack__head">
+        <SectionTitle>{t('sections.skills')}</SectionTitle>
+        <p>{copy.hint}</p>
+      </div>
+
+      <div ref={board} className="stack">
+        <motion.div
+          className="stack__beds"
+          variants={!reduced ? staggerContainer(0.1) : undefined}
+          initial={!reduced ? 'hidden' : false}
+          whileInView="show"
+          viewport={{ once: true, margin: '-80px' }}
+          onAnimationComplete={() => setSettled(true)}
+        >
+          {skills.map((group) => (
+            <motion.div key={group.category.pt} className="bed" variants={!reduced ? fadeUp : undefined}>
+              <h3>{group.category[lang]}</h3>
+              <ul>
+                {group.items.map((item) => {
+                  const logo = SKILL_LOGOS[item]
+                  const used = USES[item]
+                  const inside = (
+                    <>
+                      <span className="tool__disc" data-logo-host>
+                        {logo ? <img src={`${LOGO_BASE}${logo}`} alt="" width={24} height={24} loading="lazy" className="brand-logo" /> : <Sprout />}
+                      </span>
+                      {skillName(item)}
+                    </>
+                  )
+                  return (
+                    <li key={item}>
+                      {used.length ? (
+                        <button
+                          type="button"
+                          className="tool"
+                          data-skill={item}
+                          data-on={litSkills.has(item)}
+                          aria-label={`${skillName(item)}, ${copy.used} ${used.map(placeName).join(', ')}`}
+                          {...choose({ kind: 'skill', id: item })}
+                        >
+                          {inside}
+                        </button>
+                      ) : (
+                        <span className="tool">{inside}</span>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </motion.div>
+          ))}
         </motion.div>
-      </motion.div>
 
-      <div {...wave} className="skill-wave" style={{ display: 'flex', flexDirection: 'column' }}>
-        {skills.map((group) => (
-          <motion.div
-            key={group.category.pt}
-            variants={!shouldReduceMotion ? chipStagger() : undefined}
-            initial={!shouldReduceMotion ? 'hidden' : undefined}
-            whileInView="show"
-            viewport={{ once: true, margin: '-60px' }}
-            className="skill-row"
-          >
-            {/* Rail de rótulo — estreito, fixo: a assimetria da linha.
-                No compacto vira uma linha só: categoria à esquerda,
-                contagem à direita. */}
-            <div className="skill-rail">
-              <p className="t-meta" style={{ color: 'var(--text-primary)' }}>
-                {group.category[lang]}
-              </p>
-              <p className="t-meta skill-rail__count" aria-hidden="true">
-                {String(group.items.length).padStart(2, '0')}
-              </p>
-            </div>
+        <div className="stack__places">
+          <h3>{copy.places}</h3>
+          <ul>
+            {PLACES.map((p) => (
+              <li key={p.id}>
+                <button type="button" className="place" data-place={p.id} data-on={litPlaces.has(p.id)} {...choose({ kind: 'place', id: p.id })}>
+                  {p.name[lang]}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-            {/* Linha de pills */}
-            <ul className="skill-list">
-              {group.items.map((item) => {
-                const logo = SKILL_LOGOS[item]
-                const label = lang === 'en' ? (ITEM_LABELS_EN[item] ?? item) : item
-
-                return (
-                  <motion.li
-                    key={item}
-                    variants={!shouldReduceMotion ? chipRise : undefined}
-                    /* chip--static: é rótulo, não alvo de toque — no
-                       compacto não precisa dos 44px. */
-                    className="chip chip--static"
-                    data-logo-host
-                    style={{
-                      gap: 'var(--space-3)',
-                      paddingLeft: logo ? 'var(--space-3)' : 'var(--space-4)',
-                    }}
-                  >
-                    {logo && (
-                      <img
-                        src={`${LOGO_BASE}${logo}`}
-                        alt=""
-                        aria-hidden="true"
-                        width={16}
-                        height={16}
-                        loading="lazy"
-                        className="brand-logo"
-                        style={{ objectFit: 'contain', flexShrink: 0 }}
-                      />
-                    )}
-                    {label}
-                  </motion.li>
-                )
-              })}
-            </ul>
-          </motion.div>
-        ))}
+        <svg ref={wires} className="stack__wires" aria-hidden="true">
+          {links.map((l) => (
+            <path key={`${l.skill}-${l.place}`} data-from={l.skill} data-to={l.place} pathLength={1} strokeDasharray="1" />
+          ))}
+        </svg>
       </div>
     </Section>
+  )
+}
+
+/** Broto no lugar da logo, para o que não é marca */
+function Sprout() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path d="M12 21V11M12 13Q4 13 4 5Q12 5 12 13ZM12 11Q12 4 20 4Q20 11 12 11Z" fill="var(--ground-2)" stroke="var(--ink-800)" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }

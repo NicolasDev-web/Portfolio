@@ -1,4 +1,3 @@
-export { Guilloche } from './Guilloche'
 export { CountUp } from './CountUp'
 export { ScrollProgress } from './ScrollProgress'
 export { Container } from './Container'
@@ -15,7 +14,6 @@ export { Parallax } from './Parallax'
 /* Warm Editorial */
 export { Grain } from './Grain'
 export { Marquee } from './Marquee'
-export { MagneticButton } from './MagneticButton'
 export { Icon } from './Icon'
 export type { IconName } from './Icon'
 export { VerticalLabel } from './VerticalLabel'

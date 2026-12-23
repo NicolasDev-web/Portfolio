@@ -93,3 +93,14 @@
   padding-bottom: calc(var(--space-8) + env(safe-area-inset-bottom, 0px));
 }
 .nightfall__credits > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-6); }
+
+/* Nicolas trabalhando de noite, na frente do próprio nome */
+.nightfall__me {
+  position: absolute;
+  z-index: 2;
+  right: clamp(8px, 12vw, 200px);
+  bottom: clamp(92px, 9.5vw, 150px);
+  width: clamp(168px, 23vw, 350px);
+  height: auto;
+  pointer-events: none;
+}

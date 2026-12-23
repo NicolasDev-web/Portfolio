@@ -184,3 +184,7 @@
   .hero-label__tag { font-size: 0.8125rem; padding: 2px 5px; }
   .hero-lane { font-size: 0.875rem; }
 }
+
+/* ---- Quem fez tudo isto, sentado no maior espaço vago do campo ---- */
+.hero-me { position: absolute; z-index: 0; pointer-events: none; }
+.hero-me svg { display: block; width: 100%; height: auto; }

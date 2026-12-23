@@ -318,13 +318,6 @@ button.chip:active {
    ============================================================ */
 
 /* Painel que emoldura um visual dentro de um card. */
-.viz-panel {
-  background-color: var(--bg-alt);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  padding: var(--panel-pad);
-  min-width: 0;
-}
 
 /* Linha de CTAs */
 .cta-row {
@@ -334,127 +327,14 @@ button.chip:active {
 }
 
 /* Linha de skills: rail de rótulo + pills */
-.skill-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-  padding-block: var(--space-10);
-  border-top: 1px solid var(--border-hairline);
-}
-.skill-rail { flex: 0 0 auto; width: 200px; max-width: 100%; }
-.skill-rail__count { margin-top: var(--space-2); opacity: 0.6; }
-.skill-list {
-  flex: 1 1 360px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
 
 /* Certificados — credenciais em papel */
-.cert-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: var(--space-6);
-}
-.cert {
-  --rx: 0deg;
-  --ry: 0deg;
-  --mx: 50%;
-  --my: 0%;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-16);
-  height: 100%;
-  min-height: 300px;
-  padding: var(--space-6);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform var(--dur-ui) var(--ease-micro), box-shadow var(--dur-ui) var(--ease-micro);
-}
 /* Moldura interna, como a de um diploma */
-.cert::before {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border: 1px solid var(--border-hairline);
-  border-radius: calc(var(--radius-lg) - 7px);
-  pointer-events: none;
-}
-.cert__rosette {
-  position: absolute;
-  z-index: -1;
-  top: -64px;
-  right: -64px;
-  width: 280px;
-  color: var(--ink-300);
-  opacity: 0.6;
-  /* Some antes de chegar ao texto */
-  -webkit-mask-image: radial-gradient(circle, black 38%, transparent 66%);
-  mask-image: radial-gradient(circle, black 38%, transparent 66%);
-  transition: opacity var(--dur-ui) var(--ease-micro);
-}
 .guilloche { display: block; width: 100%; height: auto; }
 .guilloche[data-spin='true'] { animation: spin 90s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.cert__seal {
-  position: absolute;
-  /* Centro da roseta: -64 + 280/2 */
-  top: calc(76px - 36px);
-  right: calc(76px - 36px);
-  width: 72px;
-  height: 72px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-full);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  outline: 1px dashed var(--ink-300);
-  outline-offset: -6px;
-}
-.cert__seal img { width: 32px; height: 32px; object-fit: contain; }
-.cert__mark { font-family: var(--font-ui); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.02em; }
-.cert__top { padding: var(--space-2) 120px 0 var(--space-2); }
-.cert__main { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-2) var(--space-2); }
-.cert__id { padding-top: var(--space-3); border-top: 1px solid var(--border-hairline); word-break: break-all; }
-
 /* Brilho: atravessa uma vez na entrada e depois segue o cursor */
-.cert__sheen {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(260px circle at var(--mx) var(--my), var(--cream-300), transparent 70%);
-  mix-blend-mode: multiply;
-  transition: opacity var(--dur-ui) var(--ease-micro);
-}
-.cert::after {
-  content: '';
-  position: absolute;
-  inset: -20% -60%;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 42%, var(--cream-300) 50%, transparent 58%);
-  mix-blend-mode: multiply;
-  transform: translateX(-60%);
-}
-.cert[data-seen='true']::after { animation: sheen-pass 1.6s 0.7s var(--ease-wipe) both; }
-@keyframes sheen-pass { to { transform: translateX(60%); } }
-
-@media (hover: hover) and (pointer: fine) {
-  .cert:hover { box-shadow: var(--shadow-float); }
-  .cert:hover .cert__sheen { opacity: 0.8; }
-  .cert:hover .cert__rosette { opacity: 0.95; }
-}
 
 /* As credenciais entram giradas e, antes disso, passariam da borda da tela. */
 #certifications { overflow-x: clip; }
@@ -546,47 +426,8 @@ button.chip:active {
 }
 
 /* Experiência — linha do tempo na margem do recuo */
-.timeline-rail {
-  position: absolute;
-  top: var(--space-8);
-  bottom: 0;
-  left: calc(var(--indent) * -0.5);
-  width: 1px;
-  background: var(--border-hairline);
-}
-.timeline-rail__ink {
-  position: absolute;
-  inset: 0 -0.5px;
-  background: var(--text-primary);
-  transform-origin: 50% 0;
-}
-.timeline-item { position: relative; }
-.timeline-item::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  top: var(--space-10);
-  left: calc(var(--indent) * -0.5 - 6px);
-  width: 13px;
-  height: 13px;
-  border-radius: var(--radius-full);
-  background: var(--bg-canvas);
-  border: 1px solid var(--text-primary);
-  transition: background-color 600ms 500ms var(--ease-micro), box-shadow 600ms 500ms var(--ease-micro);
-}
-.timeline-item[data-live='true']::before {
-  background: var(--text-primary);
-  box-shadow: 0 0 0 5px var(--bg-canvas), 0 0 0 6px var(--border-hairline);
-}
 
 /* Skills — onda do cursor (--lift: 0 a 1, escrito pelo Skills.tsx) */
-.skill-wave .chip {
-  --lift: 0;
-  translate: 0 calc(var(--lift) * -10px);
-  scale: calc(1 + var(--lift) * 0.12);
-  transition: translate var(--dur-ui) var(--ease-micro), scale var(--dur-ui) var(--ease-micro),
-    background-color var(--dur-micro) var(--ease-micro), color var(--dur-micro) var(--ease-micro);
-}
 
 /* Contato — anel de texto em volta do botão */
 .btn-ring-host { position: relative; display: grid; place-items: center; width: 176px; height: 176px; }
@@ -642,6 +483,18 @@ button.chip:active {
   backdrop-filter: none;
   border-bottom-color: transparent;
 }
+
+.nav-me {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #81AA6E;
+}
+/* Em tela estreita o nome e o botão Menu têm prioridade sobre o selo */
+@media (max-width: 399.98px) { .nav-me { width: 36px; height: 36px; } }
+@media (max-width: 369.98px) { .nav-me { width: 30px; height: 30px; } }
+@media (max-width: 355.98px) { .nav-me { display: none; } }
 
 .nav-actions {
   display: flex;
@@ -874,48 +727,20 @@ button.chip:active {
 
   /* O visual sangra até as bordas do card: recupera os ~50px que o
      padding levaria de cada lado, e lê como mídia do card. */
-  .viz-panel--bottom {
-    margin-inline: calc(var(--card-pad) * -1);
-    margin-bottom: calc(var(--card-pad) * -1);
-    border-width: 1px 0 0;
-    border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px);
-  }
-  .viz-panel--top {
-    margin-inline: calc(var(--card-pad-tight) * -1);
-    margin-top: calc(var(--card-pad-tight) * -1);
-    border-width: 0 0 1px;
-    border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
-  }
 
 
   /* Educação: o período desce para baixo do curso em vez de
      disputar a linha com o nome da instituição. */
   /* Skills: rótulo e contagem numa linha só; pills compactas
      (são rótulos, não alvos de toque). */
-  .skill-row { gap: var(--space-4); padding-block: var(--space-8); }
-  .skill-rail {
-    width: 100%;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-4);
-  }
-  .skill-rail__count { margin-top: 0; }
-  .skill-list { flex-basis: 100%; gap: var(--space-2); }
   .chip--static {
     min-height: 36px;
     padding-inline: var(--space-3);
   }
 
   /* Certificações: credencial mais baixa, roseta menor. */
-  .cert-grid { gap: var(--space-4); }
-  .cert { min-height: 0; gap: var(--space-10); }
-  .cert__rosette { width: 210px; top: -45px; right: -45px; }
-  .cert__seal { top: calc(60px - 29px); right: calc(60px - 29px); width: 58px; height: 58px; }
-  .cert__seal img { width: 26px; height: 26px; }
 
   /* Sem recuo não há margem para a linha do tempo. */
-  .timeline-rail, .timeline-item::before { display: none; }
 
 
   .footer-credits { align-items: flex-start; text-align: left; }

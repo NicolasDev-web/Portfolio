@@ -55,7 +55,7 @@ const pt = {
     credential: 'Credencial',
     completed: 'Concluído',
     elapsed: 'do período',
-    contact_ring: 'Vamos conversar · Vamos conversar · ',
+    me: 'Ilustração: Nicolas de perfil, sentado na grama, com o notebook nas pernas e um café na mão',
   },
   footer: {
     word: 'Falar.',
@@ -115,7 +115,7 @@ const en: typeof pt = {
     credential: 'Credential',
     completed: 'Completed',
     elapsed: 'of the timeline',
-    contact_ring: "Let's talk · Let's talk · Let's talk · ",
+    me: 'Illustration: Nicolas in profile, sitting on the grass with a laptop on his legs and a coffee in hand',
   },
   footer: {
     word: 'Talk.',

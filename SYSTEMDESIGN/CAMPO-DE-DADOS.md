@@ -1,0 +1,40 @@
+# Campo de dados: a direção atual do site
+
+Desde dezembro de 2026 o site segue esta direção. Ela substitui as regras de cor, fonte e composição do Warm Editorial (`SYSTEM-DESIGN.md` e `AGENT-STYLE-PROMPT.md`). Continuam valendo de lá os tokens de movimento, o grão, o respeito a "reduzir movimento" e a regra de parar toda animação fora da tela.
+
+**A ideia:** a página é um campo visto ao longo de um dia. Começa no fim de tarde, com DADOS plantado no horizonte; no meio tudo é visto de cima; termina de noite, no contato.
+
+## Cor
+A fonte dos valores é `src/styles/tokens.css`. Cada seção escolhe um tom com `tone` em `ui/Section.tsx`, que redeclara os tokens.
+
+| Tom | Onde |
+|---|---|
+| ceu | topo, Conquistas |
+| claro | Experiência, Certificações, Educação |
+| mata | Projetos |
+| vala | Skills |
+| noite | contato e rodapé |
+| papel | cards claros dentro do verde |
+
+O laranja marca **um ponto por cena**: a resposta, o item escolhido ou a ação principal. Texto sobre laranja é sempre escuro.
+
+## Fonte
+- Palavras gigantes (DADOS, PROJETOS, NICOLAS): `--font-giant`, local em `public/fonts`.
+- Títulos e interface: Outfit. Textos: Source Serif 4.
+
+## Ilustrações (`src/components/visuals/campo/`)
+- Quadro de 600 × 600 visto de cima: um objeto de dados gigante, gente minúscula, sombra para baixo e para a direita, um ponto laranja.
+- `base.ts` tem cores e relógio; `kit.tsx` tem `Scene`, `Cut` (cava o chão), `Lift` (levanta) e `Person`.
+- `work.tsx` atende Experiência; `certs.tsx`, Certificações. O título fica dentro da arte, em HTML.
+- Cada cena mostra o que o trabalho ou o curso ensina. Nenhum número que não esteja em `src/content/cv.ts`.
+
+## O personagem (`campo/Me.tsx`)
+Nicolas de perfil, sem feições, sentado na grama com o notebook e um café. Aparece no topo, no rodapé (`night`) e no selo do menu (`bust`).
+- **Sempre de lado.** A versão de frente, com rosto, foi recusada.
+- No topo, `campo/seat.ts` procura o maior espaço vago do campo, longe de estacas e rótulos.
+
+## 3D
+`three` carrega depois do texto, uma cena por vez, e só na tela. Sem WebGL entram `HeroPlane` e `NeighborhoodMap`.
+
+## Fotos
+Foto fica sozinha: nada desenhado por cima ou ao lado no mesmo quadro, e ninguém é alterado.

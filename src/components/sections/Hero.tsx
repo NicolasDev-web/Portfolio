@@ -6,6 +6,8 @@ import { identity } from '@/content/cv'
 import type { Lang } from '@/content/cv'
 import { Button } from '@/components/ui'
 import { HeroPlane } from '@/components/visuals'
+import { Me } from '@/components/visuals/campo/Me'
+import { findSeat } from '@/components/visuals/campo/seat'
 import { FONT_CAP, FONT_EM, FieldState, computeLayout, crestPath, minHeight, projectGround, sunAt, unproject } from '@/components/visuals/hero3d/field'
 import type { FieldInput, FieldLayout } from '@/components/visuals/hero3d/field'
 import { maskLineUp, fadeUp, staggerContainer, easings, durations } from '@/lib/motion'
@@ -124,6 +126,7 @@ export function Hero() {
   }, [])
 
   const layout = useMemo(() => computeLayout(size, word), [size, word])
+  const seat = useMemo(() => findSeat(layout, lang), [layout, lang])
   const [state] = useState(() => new FieldState(layout))
   useEffect(() => {
     state.setReduced(reduced)
@@ -225,6 +228,17 @@ export function Hero() {
         </div>
       </motion.div>
 
+      {seat && (
+        <motion.div
+          className="hero-me"
+          style={seat}
+          initial={reduced ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: durations.reveal, delay: reduced ? 0 : 1.1, ease: easings.reveal }}
+        >
+          <Me flip={seat.left + seat.width / 2 > layout.w / 2} label={t('misc.me')} />
+        </motion.div>
+      )}
       <HeroPlane state={state} layout={layout} lang={lang} scene={ready} />
 
       <div className="hero-foot">
