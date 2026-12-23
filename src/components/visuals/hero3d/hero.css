@@ -45,6 +45,15 @@
 .hero-word, .hero-ground { transition: opacity var(--dur-micro) linear var(--dur-reveal); }
 .hero[data-scene] :is(.hero-word, .hero-ground) { opacity: 0; }
 
+/* ---- Gaivotas em ASCII: as de longe atrás da palavra, a de perto na frente ---- */
+.hero-gulls { position: absolute; inset: 0 0 auto; width: 100%; pointer-events: none; }
+.hero-gulls[data-layer='front'] { z-index: 0; }
+/* Chegam depois que a palavra assentou (SETTLE_MS em Hero.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-gulls { animation: hero-gulls-in var(--dur-page) var(--ease-micro) 1.5s backwards; }
+}
+@keyframes hero-gulls-in { from { opacity: 0; } }
+
 /* Do campo para o creme da próxima seção. */
 .hero-fog {
   position: absolute;

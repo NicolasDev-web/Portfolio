@@ -5,11 +5,12 @@ import { useTranslation } from 'react-i18next'
 import { identity } from '@/content/cv'
 import type { Lang } from '@/content/cv'
 import { Button } from '@/components/ui'
-import { HeroPlane } from '@/components/visuals'
+import { Gulls, HeroPlane } from '@/components/visuals'
 import { Me } from '@/components/visuals/campo/Me'
 import { findSeat } from '@/components/visuals/campo/seat'
 import { FONT_CAP, FONT_EM, FieldState, computeLayout, crestPath, minHeight, projectGround, sunAt, unproject } from '@/components/visuals/hero3d/field'
 import type { FieldInput, FieldLayout } from '@/components/visuals/hero3d/field'
+import type { Sky } from '@/components/visuals/gulls/flight'
 import { maskLineUp, fadeUp, staggerContainer, easings, durations } from '@/lib/motion'
 import '@/components/visuals/hero3d/hero.css'
 
@@ -17,7 +18,8 @@ import '@/components/visuals/hero3d/hero.css'
    HERO — a palavra plantada no campo.
 
    Camadas, de trás para a frente:
-   céu (CSS) → palavra → chão → sombra → cena 3D → grafo → névoa → texto.
+   céu (CSS) → gaivotas ao longe → palavra → chão → sombra → cena 3D →
+   gaivota de perto → grafo → névoa → texto.
    Tudo o que está antes da cena 3D existe sem ela e fica exatamente nas
    mesmas posições (hero3d/field.ts), então o 3D entra por cima, sem salto,
    e quem não tem WebGL vê a mesma composição.
@@ -29,7 +31,7 @@ const HeroScene = lazy(() => import('@/components/visuals/hero3d').catch(() => (
 /** A palavra entra em 1,4 s; a cena só a substitui depois disso. */
 const SETTLE_MS = 1500
 
-function Backdrop({ layout: l, reduced }: { layout: FieldLayout; reduced: boolean }) {
+function Backdrop({ layout: l, sky, reduced }: { layout: FieldLayout; sky: Sky; reduced: boolean }) {
   const letters = l.glyphs.map((g, i) => ({ ...g, key: `${g.char}${i}`, y: l.horizon + g.drop }))
   const fontSize = (l.cap * FONT_EM) / FONT_CAP
 
@@ -45,6 +47,7 @@ function Backdrop({ layout: l, reduced }: { layout: FieldLayout; reduced: boolea
   return (
     <div className="hero-backdrop" aria-hidden="true">
       <div className="hero-glow" style={{ height: l.horizon + 20 }} />
+      <Gulls layout={l} sky={sky} layer="back" reduced={reduced} />
       <svg className="hero-word" width={l.w} height={l.h} viewBox={`0 0 ${l.w} ${l.h}`}>
         {letters.map((g, i) => (
           <motion.text
@@ -109,9 +112,12 @@ export function Hero() {
     view: window.innerHeight,
     textBottom: 0,
   }))
+  /* Céu sem texto: entre os dois blocos, ou à direita deles se empilhados. */
+  const [clear, setClear] = useState({ from: 0, to: 0 })
   useEffect(() => {
     const [root, view, copy] = [rootRef.current, viewRef.current, copyRef.current]
     if (!root || !view || !copy) return
+    const [id, pitch] = [...copy.children] as HTMLElement[]
     const ro = new ResizeObserver(() => {
       const next = {
         w: root.clientWidth,
@@ -120,12 +126,18 @@ export function Hero() {
         textBottom: copy.offsetTop + copy.offsetHeight,
       }
       setSize((prev) => (Object.keys(next) as (keyof FieldInput)[]).every((k) => prev[k] === next[k]) ? prev : next)
+      const [a, b] = [id.getBoundingClientRect(), pitch.getBoundingClientRect()]
+      const beside = b.left > a.right
+      const from = Math.round(beside ? a.right : Math.max(a.right, b.right)) + 12
+      const to = beside ? Math.round(b.left) - 12 : root.clientWidth
+      setClear((prev) => (prev.from === from && prev.to === to ? prev : { from, to }))
     })
-    ;[root, view, copy].forEach((el) => ro.observe(el))
+    ;[root, view, copy, id, pitch].forEach((el) => ro.observe(el))
     return () => ro.disconnect()
   }, [])
 
   const layout = useMemo(() => computeLayout(size, word), [size, word])
+  const sky = useMemo<Sky>(() => ({ textBottom: size.textBottom, ...clear }), [size.textBottom, clear])
   const seat = useMemo(() => findSeat(layout, lang), [layout, lang])
   const [state] = useState(() => new FieldState(layout))
   useEffect(() => {
@@ -177,13 +189,14 @@ export function Hero() {
       } as CSSProperties}
     >
       <div ref={viewRef} className="hero-view" aria-hidden="true" />
-      <Backdrop key={word} layout={layout} reduced={reduced} />
+      <Backdrop key={word} layout={layout} sky={sky} reduced={reduced} />
 
       {wants3d && (
         <Suspense fallback={null}>
           <HeroScene state={state} layout={layout} onReady={setReady} />
         </Suspense>
       )}
+      <Gulls layout={layout} sky={sky} layer="front" reduced={reduced} />
 
       <div className="hero-fog" aria-hidden="true" />
 
