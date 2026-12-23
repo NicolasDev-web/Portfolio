@@ -29,7 +29,7 @@ Trabalho com análise e engenharia de dados, perto do negócio. Levo o dado da f
 ## 💼 Experiência Profissional
 
 ### MRV&CO
--   **Cargo:** Assistente de Dados e IA (Performance Comercial); antes estagiário de Dados e IA
+-   **Cargo:** Assistente de Dados e IA (Performance Comercial) desde nov/2026; antes, estagiário de Dados e IA, efetivado em 6 meses
 -   **Período:** Mai/2026 — Atual
 -   **Localização:** Fortaleza, CE
 -   **Atividades:**

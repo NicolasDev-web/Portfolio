@@ -36,14 +36,14 @@ export const experience = [
     location: { pt: 'Fortaleza, CE', en: 'Fortaleza, CE' },
     bullets: {
       pt: [
-        'Começou como estagiário de Dados e IA.',
+        'Entrou como estagiário de Dados e IA e foi efetivado em 6 meses: é assistente desde novembro de 2026.',
         'Monitora, valida e melhora modelos de propensão de compra e ecossistema de IAs — ↑ conversão e eficiência no atendimento de leads.',
         'Extrai grandes volumes de dados (Salesforce, Data Lake) com SQL/Python para identificar gargalos no funil e gerar insights para a diretoria.',
         'Constrói dashboards em Power BI e Tableau para KPIs comerciais (VGV, VSO, CAC, CPL).',
         'Atua como elo técnico entre Performance Comercial, CRM, Marketing e Canais de Venda.',
       ],
       en: [
-        'Started as a Data & AI intern.',
+        'Joined as a Data & AI intern and was hired full-time in 6 months: Data & AI Assistant since November 2026.',
         'Monitors, validates, and improves purchase-propensity models and the AI ecosystem — increasing conversion rates and lead-handling efficiency.',
         'Extracts large volumes of data (Salesforce, Data Lake) via SQL/Python to identify funnel bottlenecks and deliver insights to leadership.',
         'Builds Power BI and Tableau dashboards for commercial KPIs (GDV, SOU, CAC, CPL).',
