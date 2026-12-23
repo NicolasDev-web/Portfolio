@@ -45,7 +45,6 @@ export function Tag({ children, variant = 'default', className = '' }: TagProps)
         fontSize: 'var(--fs-meta)',
         fontWeight: 500,
         letterSpacing: 'var(--ls-meta)',
-        textTransform: 'uppercase',
         padding: '5px 12px',
         borderRadius: 'var(--radius-full)',
         lineHeight: 1.5,

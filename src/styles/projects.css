@@ -1,0 +1,117 @@
+/* PROJETOS — peças de cor sobre a mata, em escada */
+.projects { padding-top: 0 !important; overflow-x: clip; }
+.projects .plots { position: relative; padding-top: clamp(88px, 13vw, 210px); }
+
+.plots {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-20) clamp(32px, 6vw, 96px);
+}
+
+.plot__art {
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: 28px;
+  isolation: isolate;
+}
+/* Grão de lápis por cima da arte, como papel impresso */
+.plot__art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.34;
+  mix-blend-mode: soft-light;
+  background-image: var(--pencil);
+}
+
+.plot__title {
+  position: relative;
+  z-index: 1;
+  padding: 28px 28px 0;
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.plot__text { display: grid; gap: var(--space-6); padding-top: var(--space-6); }
+.plot__kicker {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 1.125rem;
+  color: var(--text-primary);
+}
+.plot__text .t-body { color: var(--text-secondary); }
+.plot__meta { display: grid; gap: var(--space-5); align-content: space-between; }
+.plot__stack { font-family: var(--font-text); font-size: var(--fs-caption); color: var(--text-muted); }
+
+/* Cada peça tem o seu chão. As cores fracas escurecem junto, porque o texto
+   miúdo das animações precisa de contraste sobre verde. */
+.plot[data-id='rastro'] .plot__art { --bg-canvas: var(--cream-200); }
+.plot[data-id='pergunte-a-reforma'] .plot__art { --bg-canvas: #A3C38B; }
+.plot[data-id='agiliza-ai'] .plot__art { --bg-canvas: #C6CD93; }
+.plot[data-id='pix-brasil'] .plot__art { --bg-canvas: #A3C38B; }
+.plot[data-id='pergunte-a-reforma'] .plot__art,
+.plot[data-id='agiliza-ai'] .plot__art,
+.plot[data-id='pix-brasil'] .plot__art {
+  --ink-600: #083E20;
+  --ink-400: #0D502A;
+  --muted: #083E20;
+  --muted-2: #0D502A;
+  --text-muted: #0D502A;
+  --signal-dim: rgba(6, 46, 24, 0.14);
+}
+
+/* A animação encosta nas bordas da peça. As proporções reservam a altura
+   antes de ela carregar; os cortes são os de useContainerWidth. */
+.plot__viz { aspect-ratio: 1200 / 630; }
+.plot__viz[data-viz='MoneyTrail'] { aspect-ratio: 1200 / 520; }
+@container (max-width: 529.98px) {
+  .plot__viz[data-viz='MoneyTrail'] { aspect-ratio: 340 / 632; }
+}
+@container (max-width: 469.98px) {
+  .plot__viz[data-viz='TaxReceipt'] { aspect-ratio: 340 / 513; max-height: 575px; }
+  .plot__viz[data-viz='DeliveryAgent'] { aspect-ratio: 340 / 532; max-height: 595px; }
+  .plot__viz[data-viz='PixColumns'] { aspect-ratio: 340 / 486; }
+}
+
+/* Destaque: a cidade em 3D ocupa a peça inteira e o título flutua nela. */
+.plot[data-featured='true'] .plot__art { background: var(--ink-800); }
+.plot[data-featured='true'] .plot__art::after { display: none; }
+.plot[data-featured='true'] .plot__title {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 3;
+  pointer-events: none;
+  font-size: clamp(1.875rem, 5vw, 4rem);
+}
+.plot[data-featured='true'] .plot__viz { aspect-ratio: auto; height: clamp(520px, 78vh, 720px); }
+
+@media (min-width: 900px) {
+  .plot[data-featured='true'] .plot__text {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-12);
+  }
+}
+@media (min-width: 1024px) {
+  .plots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plot[data-featured='true'] { grid-column: 1 / -1; margin-bottom: var(--space-12); }
+  /* A escada: a coluna da direita desce um degrau. */
+  .plot:nth-child(odd):not([data-featured='true']) { margin-top: clamp(96px, 11vw, 176px); margin-bottom: calc(clamp(96px, 11vw, 176px) * -1); }
+  .plots { padding-bottom: clamp(96px, 11vw, 176px); }
+}
+@media (max-width: 767.98px) {
+  .plots { gap: var(--space-16); }
+  .plot__art { border-radius: 22px; }
+  .plot__title { padding: 22px 20px 0; }
+}
+
+/* Sem moldura visível, o texto da cena alinha com o texto da página. */
+.plot[data-featured='true'] .plot__title { padding-inline: 0; }
+.plot[data-featured='true'] .b3d-panel { padding-inline: 0; }
+.plot[data-featured='true'] .plot__art { border-radius: 0; }

@@ -1,123 +1,126 @@
+import '@/styles/education.css'
+
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { education } from '@/content/cv'
 import type { Lang } from '@/content/cv'
-import { Section, SectionTitle, Eyebrow } from '@/components/ui'
-import { easings, maskLineUp, staggerContainer, staggers } from '@/lib/motion'
+import { Section, SectionTitle } from '@/components/ui'
+import { easings, fadeUp, staggerContainer } from '@/lib/motion'
 
-/* ============================================================
-   06 — EDUCAÇÃO
+/* EDUCAÇÃO — duas placas, uma por instituição, e embaixo o calendário dos
+   três cursos na mesma régua: dá para ver o que terminou, o que corre junto
+   e onde está hoje. Os logos ficam como a marca os publica. */
 
-   Linhas editoriais: raio zero, réguas hairline entre entradas,
-   instituição / curso / período. Sem card, sem preenchimento —
-   escala e espaço em branco fazem o trabalho.
+const COPY = {
+  pt: { today: 'hoje', done: 'Concluído', going: 'Em andamento', aria: 'Linha do tempo dos cursos, de 2023 a 2027' },
+  en: { today: 'today', done: 'Completed', going: 'In progress', aria: 'Course timeline, 2023 to 2027' },
+} as const
 
-   Orçamento de motion (limite: 2 por altura de tela):
-   1. Receita 1 — line mask reveal, escalonado por linha
-   2. As réguas se desenham; nos cursos em andamento, a régua de baixo
-      para onde o calendário está hoje.
-   ============================================================ */
+const SCHOOLS = [
+  {
+    id: 'unifor', tone: 'papel', name: 'Unifor',
+    logo: { src: '/logos/unifor.svg', width: 1206, height: 511 },
+    courses: education.filter((e) => e.id === 'unifor'),
+  },
+  {
+    id: 'digital', tone: 'noite', name: 'Digital College',
+    logo: { src: '/logos/digital-college-escuro.webp', width: 640, height: 241 },
+    courses: education.filter((e) => e.id !== 'unifor'),
+  },
+] as const
 
-/* .reveal-line faz overflow:hidden; o filho sobe de 110% a 0.
-   Sob prefers-reduced-motion o CSS resolve para o estado FINAL. */
-function RevealLine({
-  children,
-  className,
-  style,
-  reduced,
-}: {
-  children: React.ReactNode
-  className?: string
-  style?: React.CSSProperties
-  reduced: boolean
-}) {
-  return (
-    <span className="reveal-line">
-      <motion.span
-        variants={!reduced ? maskLineUp : undefined}
-        className={className}
-        style={{ paddingBottom: '0.12em', ...style }}
-      >
-        {children}
-      </motion.span>
-    </span>
-  )
-}
-
-/* Quanto do calendário do curso já passou (0–1). É tempo, não créditos. */
-function elapsed([start, end]: readonly [string, string]) {
-  const from = Date.parse(`${start}-01`)
-  const to = Date.parse(`${end}-01`)
-  return Math.min(1, Math.max(0, (Date.now() - from) / (to - from)))
-}
-
-const PROGRESS = Object.fromEntries(education.map((e) => [e.id, elapsed(e.span)]))
+const at = (month: string) => Date.parse(`${month}-01`)
+const FROM = at('2023-07')
+const TO = at('2027-10')
+/** Posição de uma data na régua, de 0 a 100 */
+const pos = (time: number) => Math.min(100, Math.max(0, ((time - FROM) / (TO - FROM)) * 100))
+const TODAY = Date.now()
+const YEARS = [2024, 2025, 2026, 2027]
+const TRACKS = [...education].sort((a, b) => at(a.span[0]) - at(b.span[0]))
 
 export function Education() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Lang
-  const shouldReduceMotion = useReducedMotion()
-  const reduced = !!shouldReduceMotion
+  const copy = COPY[lang]
+  const reduced = !!useReducedMotion()
+  const once = { once: true, margin: '-80px' } as const
 
   return (
     <Section id="education">
+      <div style={{ marginBottom: 'var(--head-gap)' }}>
+        <SectionTitle>{t('sections.education')}</SectionTitle>
+      </div>
+
       <motion.div
-        variants={!reduced ? staggerContainer(staggers.line) : undefined}
+        className="schools"
+        variants={!reduced ? staggerContainer(0.14) : undefined}
         initial={!reduced ? 'hidden' : undefined}
         whileInView="show"
-        viewport={{ once: true, margin: '-80px' }}
+        viewport={once}
       >
-        <div style={{ marginBottom: 'var(--head-gap)', maxWidth: 'var(--measure)' }}>
-          <Eyebrow index="06">{t('nav.education')}</Eyebrow>
-          <SectionTitle>{t('sections.education')}</SectionTitle>
-        </div>
-
-        <div
-          style={{
-            borderBottom: '1px solid var(--border-hairline)',
-            marginLeft: 'var(--indent)',
-          }}
-        >
-          {education.map((edu, i) => (
-            /* .edu-row: três colunas no largo; no compacto o período
-               desce para baixo do curso (global.css). */
-            <div key={edu.id} className="edu-row">
-              <motion.span
-                aria-hidden="true"
-                className="edu-row__rule"
-                initial={!reduced ? { scaleX: 0 } : false}
-                whileInView={{ scaleX: PROGRESS[edu.id] }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: reduced ? 0 : 1.6, delay: i * 0.12, ease: easings.reveal }}
-              />
-              <span className="t-meta" aria-hidden="true" style={{ opacity: 0.6 }}>
-                {String(i + 1).padStart(2, '0')}
-              </span>
-
-              <div>
-                <RevealLine reduced={reduced} className="t-h2">
-                  {edu.institution}
-                </RevealLine>
-                <RevealLine
-                  reduced={reduced}
-                  className="t-body"
-                  style={{ color: 'var(--text-secondary)', marginTop: 'var(--space-2)' }}
-                >
-                  {edu.degree[lang]}
-                </RevealLine>
-              </div>
-
-              <span className="t-meta edu-row__period">
-                {edu.period[lang]}
-                <span className="edu-row__status">
-                  {PROGRESS[edu.id] >= 1
-                    ? t('misc.completed')
-                    : `${Math.round(PROGRESS[edu.id] * 100)}% ${t('misc.elapsed')}`}
-                </span>
-              </span>
+        {SCHOOLS.map((school) => (
+          <motion.article key={school.id} className="school" data-tone={school.tone} variants={!reduced ? fadeUp : undefined}>
+            <img className="school__logo" {...school.logo} alt={school.name} loading="lazy" />
+            <div className="school__courses">
+              {school.courses.map((c) => (
+                <div key={c.id}>
+                  <h3>{c.degree[lang]}</h3>
+                  <p>{c.period[lang]}</p>
+                  <p>{at(c.span[1]) <= TODAY ? copy.done : copy.going}</p>
+                </div>
+              ))}
             </div>
+          </motion.article>
+        ))}
+      </motion.div>
+
+      <motion.div
+        className="ruler"
+        role="img"
+        aria-label={copy.aria}
+        initial={!reduced ? 'hidden' : false}
+        whileInView="show"
+        viewport={once}
+      >
+        {TRACKS.map((c, i) => {
+          const start = pos(at(c.span[0]))
+          const end = pos(at(c.span[1]))
+          const now = pos(TODAY)
+          /* Barra que começa no fim da régua leva o nome alinhado à direita */
+          const late = start > 50
+          return (
+            <div key={c.id} className="ruler__track">
+              <span className="ruler__name" style={late ? { right: `${100 - end}%` } : { left: `${start}%` }}>
+                {c.degree[lang]}
+              </span>
+              <motion.span
+                className="ruler__bar"
+                style={{ left: `${start}%`, width: `${end - start}%` }}
+                variants={{
+                  hidden: { clipPath: 'inset(0 100% 0 0)' },
+                  show: { clipPath: 'inset(0 0% 0 0)', transition: { duration: 1.3, delay: 0.15 * i, ease: easings.reveal } },
+                }}
+              >
+                <span className="ruler__past" style={{ width: `${(100 * (Math.min(now, end) - start)) / (end - start)}%` }} />
+              </motion.span>
+            </div>
+          )
+        })}
+        <div className="ruler__years">
+          {YEARS.map((y) => (
+            <span key={y} style={{ left: `${pos(at(`${y}-01`))}%` }}>{y}</span>
           ))}
         </div>
+        <motion.span
+          className="ruler__today"
+          style={{ left: `${pos(TODAY)}%` }}
+          variants={{
+            hidden: { opacity: 0, y: -16 },
+            show: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.9, ease: easings.reveal } },
+          }}
+        >
+          <b>{copy.today}</b>
+        </motion.span>
       </motion.div>
     </Section>
   )

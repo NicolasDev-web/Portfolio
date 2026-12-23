@@ -1,6 +1,22 @@
 @import './tokens.css';
 @import 'tailwindcss';
 
+/* Bodoni Moda 700 comprimida a 84%, a proporção das letras do pôster.
+   Licença OFL em public/fonts/OFL-campo-display.txt */
+@font-face {
+  font-family: 'Campo Display';
+  src: url('/fonts/campo-display.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Campo Titulo';
+  src: url('/fonts/campo-titulo.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 /* ============================================================
    RESET & BASE
    ============================================================ */
@@ -100,6 +116,7 @@ img, video, canvas, svg {
 
 /* Serif editorial. Só hero words e display headings.
    Uma escala de display por seção; um display-hero por página. */
+.t-display-hero, .t-display-1, .t-display-2 { text-transform: uppercase; }
 .t-display-hero {
   font-family: var(--font-editorial);
   font-size: var(--fs-display-hero);
@@ -124,24 +141,23 @@ img, video, canvas, svg {
   font-weight: 500;
 }
 
-.t-h1 { font-family: var(--font-ui); font-size: var(--fs-h1); line-height: var(--lh-h1); letter-spacing: var(--ls-h1); font-weight: 500; }
-.t-h2 { font-family: var(--font-ui); font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); font-weight: 500; }
-.t-h3 { font-family: var(--font-ui); font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); font-weight: 500; }
-.t-h4 { font-family: var(--font-ui); font-size: var(--fs-h4); line-height: var(--lh-h4); font-weight: 500; }
+.t-h1 { font-family: var(--font-ui); font-size: var(--fs-h1); line-height: var(--lh-h1); letter-spacing: var(--ls-h1); font-weight: 600; }
+.t-h2 { font-family: var(--font-ui); font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); font-weight: 600; }
+.t-h3 { font-family: var(--font-ui); font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); font-weight: 600; }
+.t-h4 { font-family: var(--font-ui); font-size: var(--fs-h4); line-height: var(--lh-h4); font-weight: 600; }
 
-.t-body-lg { font-size: var(--fs-body-lg); line-height: var(--lh-body-lg); max-width: var(--measure); }
-.t-body    { font-size: var(--fs-body);    line-height: var(--lh-body);    max-width: var(--measure); }
-.t-body-sm { font-size: var(--fs-body-sm); line-height: var(--lh-body-lg); }
-.t-caption { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); }
+.t-body-lg { font-family: var(--font-text); font-size: var(--fs-body-lg); line-height: var(--lh-body-lg); max-width: var(--measure); }
+.t-body    { font-family: var(--font-text); font-size: var(--fs-body);    line-height: var(--lh-body);    max-width: var(--measure); }
+.t-body-sm { font-family: var(--font-text); font-size: var(--fs-body-sm); line-height: var(--lh-body-lg); }
+.t-caption { font-family: var(--font-text); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-muted); }
 
 /* O eyebrow — tecido conjuntivo do sistema, aparece nas 4 referências. */
 .t-meta,
 .eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-text);
   font-size: var(--fs-meta);
-  line-height: var(--lh-meta);
+  line-height: 1.35;
   letter-spacing: var(--ls-meta);
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -174,7 +190,6 @@ img, video, canvas, svg {
   font-family: var(--font-mono);
   font-size: var(--fs-meta);
   letter-spacing: var(--ls-meta);
-  text-transform: uppercase;
   color: var(--text-muted);
   white-space: nowrap;
   /* display mora AQUI (não inline no componente) para que o bloco
@@ -201,7 +216,6 @@ img, video, canvas, svg {
   font-family: var(--font-mono);
   font-size: var(--fs-meta);
   letter-spacing: var(--ls-meta);
-  text-transform: uppercase;
   color: var(--text-secondary);
   background: transparent;
   transition: color var(--dur-micro) var(--ease-micro),
@@ -236,7 +250,6 @@ button.chip:active {
   font-family: var(--font-mono);
   font-size: var(--fs-meta);
   letter-spacing: var(--ls-meta);
-  text-transform: uppercase;
   color: var(--text-primary);
   cursor: pointer;
   will-change: transform;
@@ -318,37 +331,6 @@ button.chip:active {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-}
-
-/* Grade de projetos — o deslocamento alternado só existe quando há
-   duas colunas para alternar. */
-.project-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8);
-  align-items: start;
-}
-
-/* Linha de educação: índice / conteúdo / período */
-.edu-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-6);
-  align-items: baseline;
-  padding: var(--space-10) 0;
-  border-top: 1px solid var(--border-hairline);
-}
-.edu-row__period { white-space: nowrap; text-align: right; }
-.edu-row__status { display: block; margin-top: var(--space-2); opacity: 0.7; }
-.edu-row { position: relative; }
-.edu-row__rule {
-  position: absolute;
-  top: -1px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--text-primary);
-  transform-origin: 0 50%;
 }
 
 /* Linha de skills: rail de rótulo + pills */
@@ -477,103 +459,58 @@ button.chip:active {
 /* As credenciais entram giradas e, antes disso, passariam da borda da tela. */
 #certifications { overflow-x: clip; }
 
-/* Conquistas — cards com foto, empilhados pela rolagem no desktop */
-.award-stack { display: flex; flex-direction: column; gap: var(--space-8); }
-.award {
-  position: relative;
+/* Título plantado na divisa entre dois campos (ui/Planted.tsx) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
   overflow: hidden;
-  display: grid;
-  gap: var(--space-10);
-  padding: var(--card-pad);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  transform-origin: 50% 0%;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.award__text { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
-.award__org { display: flex; align-items: center; gap: var(--space-4); }
-.award__index { margin-left: auto; opacity: 0.6; }
-.award__logo {
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-md);
-  /* Creme fixo: há marcas escuras que sumiriam sobre a tinta */
-  background: var(--cream-100);
-  color: var(--ink-900);
-  border: 1px solid var(--border-hairline);
-}
-.award__logo .t-meta { color: inherit; }
-.award__stat { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
-.award__media { min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
-.award__photo { overflow: hidden; border-radius: var(--radius-md); background: var(--bg-canvas); }
-.award__photo img {
+.planted { position: relative; display: block; line-height: 1; font-weight: 700; }
+.planted__sky {
   display: block;
-  width: 100%;
-  height: auto;
-  object-fit: cover;
-  /* Duotone quente em repouso: a foto entra na paleta da página */
-  filter: grayscale(1) sepia(0.22) contrast(1.04);
-  transition: filter 900ms var(--ease-reveal);
+  overflow: hidden;
+  background: var(--sky);
+  padding-inline: var(--gutter);
+  text-align: center;
 }
-.award[data-live='true'] .award__photo img { filter: none; }
-.award[data-layout='portrait'] .award__photo img { aspect-ratio: 1; }
-.award__viz { max-width: 380px; }
-.award__veil { position: absolute; inset: 0; background: var(--bg-canvas); pointer-events: none; }
-
-@media (hover: hover) and (pointer: fine) {
-  .award:hover .award__photo img { filter: none; }
+.planted__word {
+  display: inline-block;
+  font-family: var(--font-giant);
+  /* Ocupa a largura toda: cada letra tem ~0,6em de largura média */
+  font-size: min(calc((100vw - 2 * var(--gutter)) / var(--n) / 0.595), 62vh);
+  /* A altura da caixa é a das maiúsculas (0,75em): a base encosta no chão */
+  line-height: 0.75;
+  height: 0.75em;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--letters, var(--bg-canvas));
 }
-
-@media (min-width: 900px) {
-  .award { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
-  .award[data-flip='true'] .award__media { order: -1; }
-  .award[data-layout='portrait'] .award__photo img { aspect-ratio: 1.05; }
+.planted__ground {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 46vw;
+  max-height: 90vh;
+  overflow: hidden;
+  text-align: center;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(black, transparent 72%);
+  mask-image: linear-gradient(black, transparent 72%);
 }
-
-/* Janela baixa: a ilustração cede altura para o card caber no baralho. */
-@media (min-width: 1024px) and (max-height: 880px) {
-  .award__viz { max-width: 270px; }
-}
-
-.award-stack[data-stacked='true'] { gap: 0; }
-.award-stack[data-stacked='true'] .award-slot {
-  position: sticky;
-  /* Cada card para 14px abaixo do anterior: as bordas do baralho aparecem */
-  top: calc(40px + var(--i) * 14px);
-  padding-bottom: 12vh;
-}
-.award-stack[data-stacked='true'] .award-slot:last-child { padding-bottom: 0; }
-.award-stack[data-stacked='true'] .award { min-height: min(680px, calc(100vh - 140px)); }
-
-/* Projetos */
-.project-featured { grid-column: 1 / -1; }
-.project-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-6); }
-.project-meta { display: flex; flex-direction: column; gap: var(--space-6); }
-@media (min-width: 900px) {
-  .project-featured .project-body {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--space-12);
-    align-items: end;
-  }
-}
-.project-frame { container-type: inline-size; }
-.project-viz { aspect-ratio: 1200 / 630; }
-.project-viz[data-viz='MoneyTrail'] { aspect-ratio: 1200 / 520; }
-/* Abaixo destes cortes a animação troca para a composição alta. As proporções
-   reservam essa altura antes de ela carregar, para a página não saltar.
-   Os cortes são os mesmos de useContainerWidth em cada animação. */
-@container (max-width: 529.98px) {
-  .project-viz[data-viz='MoneyTrail'] { aspect-ratio: 340 / 632; }
-}
-@container (max-width: 469.98px) {
-  .project-viz[data-viz='TaxReceipt'] { aspect-ratio: 340 / 513; max-height: 575px; }
-  .project-viz[data-viz='DeliveryAgent'] { aspect-ratio: 340 / 532; max-height: 595px; }
-  .project-viz[data-viz='NeighborhoodMap'] { aspect-ratio: 340 / 480; }
-  .project-viz[data-viz='PixColumns'] { aspect-ratio: 340 / 486; }
+.planted__shadow {
+  /* A palavra começa acima da divisa, com a base encostada nela; o scaleY
+     negativo a espelha para baixo a partir daí */
+  margin-top: -0.75em;
+  vertical-align: top;
+  transform-origin: 50% 100%;
+  color: #02150B;
+  opacity: 0.9;
+  filter: blur(5px);
 }
 
 /* Número de destaque */
@@ -657,7 +594,6 @@ button.chip:active {
 .btn-ring text {
   font-family: var(--font-mono);
   font-size: 11px;
-  text-transform: uppercase;
   fill: var(--text-muted);
 }
 
@@ -683,7 +619,7 @@ button.chip:active {
   padding-top: env(safe-area-inset-top, 0px);
   /* color-mix mantém o token como fonte da cor e ainda deixa o
      backdrop-filter ter o que borrar. Nenhum hex cru. */
-  background-color: color-mix(in srgb, var(--bg-canvas) 82%, transparent);
+  background-color: color-mix(in srgb, var(--bg-canvas) 96%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid transparent;
@@ -691,6 +627,12 @@ button.chip:active {
               background-color var(--dur-ui) var(--ease-micro);
 }
 .nav-bar[data-scrolled='true'] { border-bottom-color: var(--border-hairline); }
+/* No topo a barra some: o céu do herói sobe até a borda da tela. */
+.nav-bar[data-scrolled='false'] {
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 
 /* Com o menu aberto a barra fica transparente sobre a faixa inverse:
    wordmark e botões viram creme pelos tokens, sem recolorir nada. */
@@ -885,11 +827,6 @@ button.chip:active {
   .nav-menu { display: none; }
 }
 
-@media (min-width: 1024px) {
-  /* Deslocamento alternado: o grid é regular, o ritmo não. */
-  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .project-grid > :nth-child(even) { margin-top: var(--space-12); }
-}
 
 @media (max-width: 767.98px) {
   :root {
@@ -910,8 +847,8 @@ button.chip:active {
 
     /* Sombras mais curtas: o card está a um dedo da tela, não
        flutuando sobre uma mesa — e blur de 120px custa caro. */
-    --shadow-card:  0 12px 28px -14px rgba(24, 19, 16, 0.16), 0 1px 3px rgba(24, 19, 16, 0.05);
-    --shadow-float: 0 24px 48px -20px rgba(24, 19, 16, 0.22), 0 2px 8px -2px rgba(24, 19, 16, 0.06);
+    --shadow-card:  0 12px 28px -14px rgba(6, 46, 24, 0.16), 0 1px 3px rgba(6, 46, 24, 0.05);
+    --shadow-float: 0 24px 48px -20px rgba(6, 46, 24, 0.22), 0 2px 8px -2px rgba(6, 46, 24, 0.06);
   }
 
   h1, h2, h3, .t-h1, .t-h2, .t-h3, .t-meta { text-wrap: balance; }
@@ -950,17 +887,9 @@ button.chip:active {
     border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
   }
 
-  .project-grid { gap: var(--stack-gap); }
 
   /* Educação: o período desce para baixo do curso em vez de
      disputar a linha com o nome da instituição. */
-  .edu-row {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-3) var(--space-4);
-    padding: var(--space-8) 0;
-  }
-  .edu-row__period { grid-column: 2; white-space: normal; text-align: left; }
-
   /* Skills: rótulo e contagem numa linha só; pills compactas
      (são rótulos, não alvos de toque). */
   .skill-row { gap: var(--space-4); padding-block: var(--space-8); }
@@ -988,8 +917,6 @@ button.chip:active {
   /* Sem recuo não há margem para a linha do tempo. */
   .timeline-rail, .timeline-item::before { display: none; }
 
-  .award { gap: var(--space-6); }
-  .award__media { order: -1; }
 
   .footer-credits { align-items: flex-start; text-align: left; }
 }

@@ -86,7 +86,7 @@ const STAMPS = [
 
 const Q_FS = 15
 const CHAR = Q_FS * 0.6 // Geist Mono é monoespaçada: 0,6em por letra
-const mono = { fontFamily: 'var(--font-mono)' } as const
+const mono = { fontFamily: 'var(--font-receipt)' } as const
 const INSTANT: Transition = { duration: 0 }
 
 /* Papel com o topo serrilhado */
@@ -350,10 +350,10 @@ export function TaxReceipt({ inView, active, reducedMotion, lang }: ProjectVizPr
                     animate={{ opacity: stamped ? 1 : 0 }}
                     transition={tr(0.05, s.at + 0.28)}
                   >
-                    <rect x={-52} y={-22} width={104} height={44} rx={5} fill="none" stroke="var(--ink)" strokeWidth={2.25} />
-                    <rect x={-48} y={-18} width={96} height={36} rx={3} fill="none" stroke="var(--ink)" strokeWidth={0.75} />
-                    <text y={-1} textAnchor="middle" {...mono} fontSize={15} fontWeight={700} fill="var(--ink)">{c.art} {s.art}</text>
-                    <text y={13} textAnchor="middle" {...mono} fontSize={12} fill="var(--ink)">LC 214/2025</text>
+                    <rect x={-52} y={-22} width={104} height={44} rx={5} fill="none" stroke="var(--accent)" strokeWidth={2.25} />
+                    <rect x={-48} y={-18} width={96} height={36} rx={3} fill="none" stroke="var(--accent)" strokeWidth={0.75} />
+                    <text y={-1} textAnchor="middle" {...mono} fontSize={15} fontWeight={700} fill="var(--accent-deep)">{c.art} {s.art}</text>
+                    <text y={13} textAnchor="middle" {...mono} fontSize={12} fill="var(--accent-deep)">LC 214/2025</text>
                   </motion.g>
                 </g>
               ))}

@@ -200,9 +200,9 @@ function Coluna({ e, t, cam, G }: { e: EstadoPix; t: MotionValue<number>; cam: M
   const se = e.r === 'SE'
   return (
     <motion.g style={{ opacity }}>
-      <motion.path d={esq} fill={se ? 'var(--ink-600)' : 'var(--ink-300)'} />
-      <motion.path d={dir} fill={se ? 'var(--ink-900)' : 'var(--ink-400)'} />
-      <motion.path d={topo} fill={se ? 'var(--ink-400)' : 'var(--ink-200)'} />
+      <motion.path d={esq} fill={se ? 'var(--accent)' : 'var(--ink-300)'} />
+      <motion.path d={dir} fill={se ? 'var(--accent-deep)' : 'var(--ink-400)'} />
+      <motion.path d={topo} fill={se ? 'var(--accent-fill)' : 'var(--ground-3)'} />
     </motion.g>
   )
 }

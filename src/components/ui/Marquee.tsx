@@ -73,9 +73,8 @@ export function Marquee({ text, speed = 4 }: MarqueeProps) {
   })
 
   const railStyle: React.CSSProperties = {
-    borderTop: '1px solid var(--border-hairline)',
-    borderBottom: '1px solid var(--border-hairline)',
-    paddingBlock: 'var(--space-6)',
+    backgroundColor: 'var(--accent-fill)',
+    paddingBlock: 'var(--space-5)',
     overflow: 'hidden',
     userSelect: 'none',
   }

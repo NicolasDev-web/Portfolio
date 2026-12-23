@@ -1,59 +1,50 @@
 /* ============================================================
-   WARM EDITORIAL v1.0.0 — fonte única de verdade visual
-   Branco + bege editorial. Acromático por design:
-   a tinta quente é o único acento.
-
-   Espelha SYSTEMDESIGN/tokens/tokens.css.
-   A seção 9 reaponta os nomes de token antigos para estas
-   rampas — é o que permite repintar os 28 componentes
-   (que estilizam via style={{}} inline) a partir deste arquivo.
+   CAMPO DE DADOS v2 — fonte única de verdade visual
+   Céu creme, verdes de campo e um laranja que só marca a resposta.
+   Cores medidas nas duas artes de referência do Nicolas.
    ============================================================ */
 
 :root {
   /* ---------------------------------------------------------
      1. COR — rampa creme (viés quente; não existe cinza neutro)
      --------------------------------------------------------- */
-  --cream-0:   #FFFFFF; /* superfície de card elevada */
-  --cream-50:  #FDFBF7;
-  --cream-100: #FDF5EE;
-  --cream-200: #FDEFE4; /* TELA PADRÃO — extraído da referência bege */
-  --cream-300: #F4E3D5;
-  --cream-400: #E7D3C2;
-  --cream-500: #D3BAA5;
+  --cream-0: #FFF8E9; /* papel, card claro */
+  --cream-50: #FDF4E0;
+  --cream-100: #FAEBCB; /* fundo claro das seções */
+  --cream-200: #F5DDAF; /* céu */
+  --cream-300: #E4D1AB; /* areia */
+  --cream-400: #C6CD93; /* areia → broto */
+  --cream-500: #94B577; /* broto; texto fraco no escuro */
 
   /* COR — rampa de tinta (preto quente; nunca #000) */
-  --ink-900: #181310; /* texto primário E o único acento — extraído */
-  --ink-800: #2A2320; /* tela das faixas inverse */
-  --ink-600: #3D3430; /* texto secundário — extraído */
-  --ink-400: #75675E; /* texto muted — 4.83:1 sobre cream-200 */
-  --ink-300: #8E7F74; /* SÓ NÃO-TEXTO — ícones, bordas. 3.43:1 */
-  --ink-200: #D5CBC2; /* hairline decorativo apenas */
+  --ink-900: #062E18; /* noite; texto */
+  --ink-800: #074020; /* mata: fundo escuro */
+  --ink-600: #0D502A; /* texto secundário */
+  --ink-400: #17653F; /* texto fraco */
+  --ink-300: #40825C; /* SÓ NÃO-TEXTO: ícones, traços */
+  --ink-200: #D3C69A; /* fio decorativo */
 
   /* COR — alpha */
-  --alpha-hairline:      rgba(24, 19, 16, 0.12);
-  --alpha-hairline-soft: rgba(24, 19, 16, 0.06);
-  --alpha-scrim:         rgba(24, 19, 16, 0.45);
-  --alpha-on-inverse:    rgba(253, 245, 238, 0.16);
+  --alpha-hairline:      rgba(6, 46, 24, 0.12);
+  --alpha-hairline-soft: rgba(6, 46, 24, 0.06);
+  --alpha-scrim:         rgba(6, 46, 24, 0.45);
+  --alpha-on-inverse:    rgba(250, 235, 203, 0.16);
 
-  /* COR — aliases semânticos (sempre preferir estes às rampas cruas) */
-  --bg-canvas:       var(--cream-200);
-  --bg-elevated:     var(--cream-0);
-  --bg-alt:          var(--cream-100);
-  --bg-inverse:      var(--ink-800);
-  --bg-inverse-deep: var(--ink-900);
+  /* COR — acento. Um objeto laranja por cena: ele marca a resposta. */
+  --accent:         #DF501D; /* objetos e traços, nunca texto pequeno */
+  --accent-fill:    #F06520; /* fundo do botão primário, com texto ink-900 */
+  --accent-deep:    #A8350E; /* laranja legível como texto no claro */
+  --accent-on-dark: #FF8F57; /* laranja legível como texto no escuro */
 
-  --text-primary:          var(--ink-900);
-  --text-secondary:        var(--ink-600);
-  --text-muted:            var(--ink-400);
-  --text-on-inverse:       var(--cream-100);
-  --text-on-inverse-muted: var(--cream-500);
-
-  --border-hairline: var(--alpha-hairline);
-  --border-strong:   var(--ink-900);
-
-  /* NÃO existe acento cromático. Este alias existe para que nada invente um.
-     Rejeitados das referências: #F5A900 âmbar, #DAF85B lima, #483F88 índigo. */
-  --accent: var(--ink-900);
+  /* COR — campo e ilustrações */
+  --olive:        #6D8345;
+  --olive-shadow: #55623D;
+  --ground-1:     #40825C;
+  --ground-2:     #579254;
+  --ground-3:     #81AA6E;
+  --wall:         #1D734F;
+  --table:        #EBAD5B;
+  --leaf:         #E5F8E5; /* texto sobre os verdes */
 
   /* ---------------------------------------------------------
      2. TIPOGRAFIA
@@ -61,23 +52,30 @@
 
   /* Serif editorial — SÓ para hero words e display headings.
      Nunca em h1–h4 de componente (ver global.css). */
-  --font-editorial: 'Bodoni Moda', 'Instrument Serif', Georgia, serif;
-  --font-ui:        'Geist', 'Inter Tight', -apple-system, system-ui, sans-serif;
-  --font-mono:      'Geist Mono', ui-monospace, 'SF Mono', monospace;
+  /* Dois cortes da mesma letra: Display tem fios finíssimos e só funciona
+     acima de ~160px; Titulo engrossa os fios para números e palavras médias. */
+  --font-giant:     'Campo Display', 'Bodoni Moda', Georgia, serif;
+  --font-editorial: 'Campo Titulo', 'Bodoni Moda', Georgia, serif;
+  --font-ui:        'Outfit', -apple-system, system-ui, sans-serif;
+  --font-text:      'Source Serif 4', Georgia, serif;
+  /* O nome é antigo: rótulos e números usam a Outfit. Monoespaçada de
+     verdade só no cupom fiscal (TaxReceipt). */
+  --font-mono:      var(--font-ui);
+  --font-receipt:   'Geist Mono', ui-monospace, monospace;
 
   /* Escala fluida */
   --fs-display-hero: clamp(4rem, 18vw, 20rem);
   --fs-display-1:    clamp(3rem, 9vw, 8rem);
   --fs-display-2:    clamp(2.25rem, 6vw, 5rem);
-  --fs-h1:           clamp(2rem, 4.5vw, 3.5rem);
+  --fs-h1:           clamp(2.25rem, 5vw, 4rem);
   --fs-h2:           clamp(1.5rem, 3vw, 2.25rem);
   --fs-h3:           clamp(1.25rem, 2vw, 1.5rem);
   --fs-h4:           1.125rem;
-  --fs-body-lg:      clamp(1rem, 1.4vw, 1.25rem);
-  --fs-body:         1rem;
-  --fs-body-sm:      0.875rem;
-  --fs-caption:      0.8125rem;
-  --fs-meta:         0.6875rem;
+  --fs-body-lg:      clamp(1.125rem, 1.4vw, 1.3125rem);
+  --fs-body:         1.0625rem;
+  --fs-body-sm:      1rem;
+  --fs-caption:      0.875rem;
+  --fs-meta:         0.875rem;
 
   /* Line heights */
   --lh-display-hero: 0.82;
@@ -93,14 +91,14 @@
   --lh-meta:         1.2;
 
   /* Letter spacing */
-  --ls-display-hero: -0.03em;
+  --ls-display-hero: -0.01em;
   --ls-display-1:    -0.02em;
   --ls-display-2:    -0.015em;
   --ls-h1:           -0.02em;
   --ls-h2:           -0.015em;
   --ls-h3:           -0.01em;
   --ls-body:          0;
-  --ls-meta:          0.14em;
+  --ls-meta:          0.01em;
 
   /* Medida */
   --measure-narrow: 38ch;
@@ -159,10 +157,10 @@
      5. ELEVAÇÃO — só sombras quentes.
         rgba(0,0,0,α) lê frio sobre creme e destrói a paleta.
      --------------------------------------------------------- */
-  --shadow-sm:    0 1px 2px rgba(24, 19, 16, 0.04);
-  --shadow-md:    0 8px 24px -6px rgba(24, 19, 16, 0.08), 0 1px 3px rgba(24, 19, 16, 0.04);
-  --shadow-card:  0 24px 60px -12px rgba(24, 19, 16, 0.14), 0 2px 6px rgba(24, 19, 16, 0.05);
-  --shadow-float: 0 60px 120px -30px rgba(24, 19, 16, 0.22), 0 8px 24px -8px rgba(24, 19, 16, 0.08);
+  --shadow-sm:    0 1px 2px rgba(6, 46, 24, 0.04);
+  --shadow-md:    0 8px 24px -6px rgba(6, 46, 24, 0.08), 0 1px 3px rgba(6, 46, 24, 0.04);
+  --shadow-card:  0 24px 60px -12px rgba(6, 46, 24, 0.14), 0 2px 6px rgba(6, 46, 24, 0.05);
+  --shadow-float: 0 60px 120px -30px rgba(6, 46, 24, 0.22), 0 8px 24px -8px rgba(6, 46, 24, 0.08);
 
   /* ---------------------------------------------------------
      6. MOTION
@@ -198,7 +196,9 @@
   /* ---------------------------------------------------------
      8. TEXTURA
      --------------------------------------------------------- */
-  --grain-opacity: 0.04;
+  --grain-opacity: 0.09;
+  /* Traço de lápis: ruído mais fino num eixo que no outro */
+  --pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E");
 
   /* ---------------------------------------------------------
      9. CAMADA DE COMPATIBILIDADE
@@ -210,35 +210,6 @@
      Estes aliases existem para o código que já está escrito.
      --------------------------------------------------------- */
 
-  /* Superfícies */
-  --ink:        var(--ink-900);
-  --paper:      var(--cream-200);
-  --surface:    var(--cream-0);
-  --surface-2:  var(--cream-100);
-  --border:     var(--alpha-hairline);
-  --border-width: 1px;
-  --border-style: solid;
-  --border-base:  var(--border-width) var(--border-style) var(--border);
-
-  /* Texto */
-  --muted:   var(--ink-600);
-  --muted-2: var(--ink-400);
-
-  /* Acentos — eram azul/âmbar/verde/vermelho. Agora todos tinta.
-     A diferenciação passa a ser peso, traço, forma e textura. */
-  --signal:     var(--ink-900);
-  --signal-dim: rgba(24, 19, 16, 0.10);
-  --value:      var(--ink-600);
-  --positive:   var(--ink-900);
-  --negative:   var(--ink-400);
-
-  /* Grade cartesiana (viz) — o fundo global saiu, mas os eixos
-     dentro dos SVGs continuam usando estes nomes. */
-  --grid:       var(--ink-200);
-  --grid-faint: var(--alpha-hairline-soft);
-
-  --focus-ring: var(--ink-900);
-
   /* Fontes — ATENÇÃO: --font-display continua sendo o GROTESK.
      global.css aplica --font-display a todo h1–h6; apontá-lo para
      Bodoni colocaria serif em cada título de card, exatamente o que
@@ -247,7 +218,7 @@
   --font-body:    var(--font-ui);
 
   /* Escala tipográfica antiga → nova */
-  --text-xs:   var(--fs-meta);
+  --text-xs:   0.6875rem;
   --text-sm:   var(--fs-caption);
   --text-base: var(--fs-body);
   --text-lg:   var(--fs-body-lg);
@@ -305,43 +276,96 @@
 }
 
 /* ============================================================
-   FAIXAS INVERSE — a quebra de ritmo.
-   Vira os aliases semânticos E os de compatibilidade, para que
-   todo componente filho se adapte sem saber que está no escuro.
-   Nunca recolorir filhos manualmente dentro de .inverse.
+   TONS DE FUNDO — a página é um campo ao longo do dia.
+   Cada tom redeclara TODAS as cores semânticas (e os nomes antigos), então
+   um filho nunca precisa saber onde está. Um card claro dentro da mata usa
+   data-tone="papel" e volta ao claro inteiro.
    ============================================================ */
 
+:root,
+[data-tone='claro'],
+[data-tone='papel'],
+[data-tone='ceu'] {
+  --bg-canvas:       var(--cream-100);
+  --bg-elevated:     var(--cream-0);
+  --bg-alt:          var(--cream-50);
+  --bg-inverse:      var(--ink-800);
+  --bg-inverse-deep: var(--ink-900);
+
+  --text-primary:          var(--ink-900);
+  --text-secondary:        var(--ink-600);
+  --text-muted:            var(--ink-400);
+  --text-on-inverse:       var(--cream-100);
+  --text-on-inverse-muted: var(--cream-500);
+  --accent-text:           var(--accent-deep);
+
+  --border-hairline: var(--alpha-hairline);
+  --border-strong:   var(--ink-900);
+
+  /* Nomes antigos, ainda usados nos visuais */
+  --ink:        var(--ink-900);
+  --paper:      var(--cream-200);
+  --surface:    var(--cream-0);
+  --surface-2:  var(--cream-100);
+  --border:     var(--alpha-hairline);
+  --muted:      var(--ink-600);
+  --muted-2:    var(--ink-400);
+  --signal:     var(--ink-900);
+  --signal-dim: rgba(6, 46, 24, 0.10);
+  --value:      var(--ink-600);
+  --positive:   var(--ink-900);
+  --negative:   var(--ink-400);
+  --grid:       var(--ink-200);
+  --grid-faint: var(--alpha-hairline-soft);
+  --focus-ring: var(--ink-900);
+}
+
+[data-tone='papel'] { --bg-canvas: var(--cream-0); }
+[data-tone='ceu']   { --bg-canvas: var(--cream-200); }
+
 .inverse,
-[data-theme='inverse'] {
+[data-tone='mata'],
+[data-tone='noite'],
+[data-tone='vala'] {
   --bg-canvas:       var(--ink-800);
   --bg-elevated:     var(--ink-900);
   --bg-alt:          var(--ink-900);
-  --text-primary:    var(--cream-100);
-  --text-secondary:  var(--cream-400);
-  --text-muted:      var(--cream-500);
+  --text-primary:    var(--leaf);
+  --text-secondary:  #C4DCC1;
+  --text-muted:      #A9C796;
+  --accent-text:     var(--accent-on-dark);
   --border-hairline: var(--alpha-on-inverse);
-  --border-strong:   var(--cream-100);
+  --border-strong:   var(--leaf);
 
-  /* Aliases de compatibilidade seguem junto */
-  --ink:       var(--cream-100);
-  --paper:     var(--ink-800);
-  --surface:   var(--ink-900);
-  --surface-2: var(--ink-900);
-  --border:    var(--alpha-on-inverse);
-  --muted:     var(--cream-400);
-  --muted-2:   var(--cream-500);
-
-  --signal:     var(--cream-100);
-  --signal-dim: rgba(253, 245, 238, 0.12);
-  --value:      var(--cream-400);
-  --positive:   var(--cream-100);
-  --negative:   var(--cream-500);
-
+  --ink:        var(--leaf);
+  --paper:      var(--ink-800);
+  --surface:    var(--ink-900);
+  --surface-2:  var(--ink-900);
+  --border:     var(--alpha-on-inverse);
+  --muted:      #C4DCC1;
+  --muted-2:    #A9C796;
+  --signal:     var(--leaf);
+  --signal-dim: rgba(250, 235, 203, 0.12);
+  --value:      #C4DCC1;
+  --positive:   var(--leaf);
+  --negative:   #A9C796;
   --grid:       var(--alpha-on-inverse);
-  --grid-faint: rgba(253, 245, 238, 0.06);
-  --focus-ring: var(--cream-100);
-  --accent:     var(--cream-100);
+  --grid-faint: rgba(250, 235, 203, 0.06);
+  --focus-ring: var(--leaf);
+}
 
-  background: var(--bg-canvas);
+[data-tone='noite'] { --bg-canvas: var(--ink-900); --bg-elevated: var(--ink-800); }
+/* No verde médio só o texto claro cheio passa no contraste. */
+[data-tone='vala'] {
+  --bg-canvas: var(--wall);
+  --text-secondary: var(--leaf);
+  --text-muted: var(--leaf);
+  --muted: var(--leaf);
+  --muted-2: var(--leaf);
+}
+
+[data-tone],
+.inverse {
+  background-color: var(--bg-canvas);
   color: var(--text-primary);
 }

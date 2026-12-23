@@ -69,7 +69,6 @@ const PIECES = BAIRROS.map(([id, cx, cy, renda, saneamento, seguranca, d]) => {
 
 const COPY = {
   pt: {
-    place: 'FORTALEZA, CE',
     join: { word: '121', sub: ['bairros comparados', 'num mapa só'] },
     metrics: [
       { word: 'Renda', sub: ['rendimento médio dos', 'responsáveis, Censo 2022'], lo: 'mais baixa', hi: 'mais alta' },
@@ -85,7 +84,6 @@ const COPY = {
     aria: 'Mapa dos 121 bairros de Fortaleza que se monta como um quebra-cabeça, muda de tom por renda, saneamento e segurança e termina destacando os bairros mais compatíveis com um perfil de exemplo do questionário Onde morar.',
   },
   en: {
-    place: 'FORTALEZA, BRAZIL',
     join: { word: '121', sub: ['neighborhoods compared', 'on a single map'] },
     metrics: [
       { word: 'Income', sub: ['average income of heads of', 'household, 2022 Census'], lo: 'lower', hi: 'higher' },
@@ -107,16 +105,16 @@ const COPY = {
 const WIDE = {
   w: 600, h: 315,
   map: { x: 252, y: 16, k: 0.0967 },
-  place: 36, word: 92, wordSize: 37, sub: 116, subSize: 13, lead: 17,
+  word: 92, wordSize: 37, sub: 116, subSize: 13, lead: 17,
   x: 24, legend: 260, swatch: 41, list: 200,
   /* 12,4 em 600 = 9,7px reais no menor contêiner largo (470px) */
   small: 12.4, pin: 9.5,
 }
 const COMPACT = {
-  w: 300, h: 424,
-  map: { x: 14, y: 106, k: 0.08 },
-  place: 24, word: 60, wordSize: 33, sub: 80, subSize: 11.5, lead: 14,
-  x: 14, legend: 368, swatch: 54.4, list: 356,
+  w: 300, h: 452,
+  map: { x: 14, y: 134, k: 0.08 },
+  word: 88, wordSize: 33, sub: 108, subSize: 11.5, lead: 14,
+  x: 14, legend: 396, swatch: 54.4, list: 384,
   small: 10.5, pin: 8.5,
 }
 
@@ -166,7 +164,7 @@ export function NeighborhoodMap({ inView, active, reducedMotion, lang }: Project
     const fill =
       phase === 1 ? TONES[1]
         : metric >= 0 ? TONES[p.levels[metric]]
-          : lit ? TONES[4] : NEXT.has(p.id) ? TONES[2] : 'var(--cream-300)'
+          : lit ? 'var(--accent)' : NEXT.has(p.id) ? TONES[2] : 'var(--cream-300)'
     if (still) return { ...base, fill }
     if (phase === 1) {
       return {
@@ -277,7 +275,6 @@ export function NeighborhoodMap({ inView, active, reducedMotion, lang }: Project
         })}
 
         {/* ---------- texto ---------- */}
-        <text x={G.x} y={G.place} style={mono}>{t.place}</text>
         {caption('join', phase === 1, t.join.word, t.join.sub)}
         {t.metrics.map((m, i) => caption(m.word, metric === i, m.word, m.sub))}
         {caption('quiz', quiz, t.quiz.word, t.quiz.sub)}

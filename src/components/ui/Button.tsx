@@ -1,6 +1,6 @@
 import type { ReactNode, ButtonHTMLAttributes, AnchorHTMLAttributes } from 'react'
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost'
+type ButtonVariant = 'primary' | 'solid' | 'secondary' | 'ghost'
 
 type BaseProps = {
   children: ReactNode
@@ -13,10 +13,14 @@ type ButtonAsButton = BaseProps & ButtonHTMLAttributes<HTMLButtonElement> & { hr
 type ButtonAsAnchor = BaseProps & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }
 type ButtonProps = ButtonAsButton | ButtonAsAnchor
 
-/* Sem acento cromático: a hierarquia entre variantes é preenchimento
-   sólido vs. hairline vs. nada. O primary é tinta cheia com texto creme. */
+/* O laranja é do primário: um por tela, na ação principal. */
 const variantStyles: Record<ButtonVariant, React.CSSProperties> = {
   primary: {
+    backgroundColor: 'var(--accent-fill)',
+    color: 'var(--ink-900)',
+    border: '1px solid var(--accent-fill)',
+  },
+  solid: {
     backgroundColor: 'var(--text-primary)',
     color: 'var(--bg-canvas)',
     border: '1px solid var(--text-primary)',
@@ -24,7 +28,7 @@ const variantStyles: Record<ButtonVariant, React.CSSProperties> = {
   secondary: {
     backgroundColor: 'transparent',
     color: 'var(--text-primary)',
-    border: '1px solid var(--border-hairline)',
+    border: '1px solid var(--text-muted)',
   },
   ghost: {
     backgroundColor: 'transparent',
@@ -35,8 +39,8 @@ const variantStyles: Record<ButtonVariant, React.CSSProperties> = {
 
 export function Button({ children, variant = 'primary', size = 'base', className = '', ...props }: ButtonProps) {
   const sizeStyles: React.CSSProperties = size === 'sm'
-    ? { padding: '0 18px', minHeight: 40, fontSize: 'var(--fs-body-sm)' }
-    : { padding: '0 26px', minHeight: 44, fontSize: 'var(--fs-body-sm)' } /* 44px = alvo mínimo */
+    ? { padding: '0 18px', minHeight: 40 }
+    : { padding: '0 26px', minHeight: 44 } /* 44px = alvo mínimo */
 
   const sharedStyles: React.CSSProperties = {
     display: 'inline-flex',
@@ -44,10 +48,9 @@ export function Button({ children, variant = 'primary', size = 'base', className
     justifyContent: 'center',
     gap: 'var(--space-2)',
     fontFamily: 'var(--font-mono)',
-    fontSize: 'var(--fs-meta)',
+    fontSize: '1rem',
     letterSpacing: 'var(--ls-meta)',
-    textTransform: 'uppercase',
-    fontWeight: 500,
+    fontWeight: 600,
     lineHeight: 1,
     borderRadius: 'var(--radius-full)', /* pill — a linguagem de forma do sistema */
     cursor: 'pointer',

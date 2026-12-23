@@ -3,10 +3,10 @@ import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { projects } from '@/content/cv'
 import type { Lang, Project } from '@/content/cv'
-import { Section, SectionTitle, Eyebrow, Card, Tag, Button, VerticalLabel } from '@/components/ui'
-import { durations, easings, fadeUp, staggerContainer, imageRevealWrap, imageRevealInner, travel } from '@/lib/motion'
-import { MQ, useMediaQuery } from '@/lib/responsive'
+import { Container, Section, Planted, Button } from '@/components/ui'
+import { durations, easings, imageRevealWrap, travel } from '@/lib/motion'
 import type { ProjectVizProps } from '@/lib/usePhase'
+import '@/styles/projects.css'
 
 /* Uma animação por projeto, cada uma no seu próprio pacote: algumas levam
    mapas reais dentro, e quem não rola até aqui não precisa baixá-los. */
@@ -14,104 +14,41 @@ const VISUAL_MAP: Record<Project['visual'], React.ComponentType<ProjectVizProps>
   MoneyTrail: lazy(() => import('@/components/visuals/MoneyTrail').then((m) => ({ default: m.MoneyTrail }))),
   TaxReceipt: lazy(() => import('@/components/visuals/TaxReceipt').then((m) => ({ default: m.TaxReceipt }))),
   DeliveryAgent: lazy(() => import('@/components/visuals/DeliveryAgent').then((m) => ({ default: m.DeliveryAgent }))),
-  NeighborhoodMap: lazy(() => import('@/components/visuals/NeighborhoodMap').then((m) => ({ default: m.NeighborhoodMap }))),
+  Neighborhoods3D: lazy(() => import('@/components/visuals/bairros3d/Neighborhoods3D')),
   PixColumns: lazy(() => import('@/components/visuals/PixColumns').then((m) => ({ default: m.PixColumns }))),
 }
 
-/**
- * Device 2 (label vertical) só existe de md para cima. O componente
- * traz `display: flex` inline, que venceria o `display: none` do
- * global.css, então a decisão sobe para o React.
- */
-function useIsDesktop() {
-  return useMediaQuery('(min-width: 768px)')
-}
-
 /* ============================================================
-   02 — PROJETOS SELECIONADOS
+   02 — PROJETOS · a mata, vista de cima
 
-   Orçamento de motion (limite: 2 por altura de tela):
-   1. Entrada escalonada dos cards
-   2. Receita 9 — image reveal da visualização (máscara clip-path +
-      escala interna dessincronizadas)
-   3. A animação de cada projeto, que só anda enquanto está na tela
-   Sem parallax aqui: disputaria com as animações.
+   Bairros de Fortaleza abre em largura total, em 3D. Os outros quatro
+   descem em escada, cada um numa peça de cor própria, com o título dentro
+   da arte. Descrição e links ficam fora da peça, sobre o verde.
    ============================================================ */
 
 export function Projects() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Lang
-  const shouldReduceMotion = useReducedMotion()
-  const isDesktop = useIsDesktop()
+  const reduced = !!useReducedMotion()
 
   return (
-    <Section id="projects">
-      <motion.div
-        variants={!shouldReduceMotion ? staggerContainer() : undefined}
-        initial={!shouldReduceMotion ? 'hidden' : undefined}
-        whileInView="show"
-        viewport={{ once: true, margin: '-80px' }}
-      >
-        <motion.div
-          variants={!shouldReduceMotion ? fadeUp : undefined}
-          style={{ marginBottom: 'var(--head-gap)', maxWidth: 'var(--measure)' }}
-        >
-          <Eyebrow index="02">{t('nav.projects')}</Eyebrow>
-          <SectionTitle>{t('sections.projects')}</SectionTitle>
-        </motion.div>
-
-        <div style={{ position: 'relative' }}>
-          {/* Device 2 — label vertical fixado na margem esquerda */}
-          {isDesktop && (
-            <div
-              style={{
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                bottom: 0,
-                display: 'flex',
-                alignItems: 'flex-start',
-                pointerEvents: 'none',
-              }}
-            >
-              <VerticalLabel index="02">{t('misc.label_selected')}</VerticalLabel>
-            </div>
-          )}
-
-          {/* .project-grid: colunas, gap e o deslocamento alternado
-              (que só existe quando há duas colunas) moram no CSS. */}
-          <div
-            className="project-grid"
-            style={{ marginLeft: isDesktop ? 'clamp(0px, 5vw, 88px)' : 0 }}
-          >
-            {projects.map((project, i) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                lang={lang}
-                index={i}
-                shouldReduceMotion={!!shouldReduceMotion}
-                t={t}
-              />
-            ))}
-          </div>
-        </div>
-      </motion.div>
+    <Section id="projects" tone="mata" bare className="projects">
+      <Planted sky="var(--cream-100)">{t('nav.projects')}</Planted>
+      <Container>
+      <div className="plots">
+        {projects.map((project) => (
+          <Plot key={project.id} project={project} lang={lang} reduced={reduced} t={t} />
+        ))}
+      </div>
+      </Container>
     </Section>
   )
 }
 
-function ProjectCard({
-  project,
-  lang,
-  index,
-  shouldReduceMotion,
-  t,
-}: {
+function Plot({ project, lang, reduced, t }: {
   project: Project
   lang: Lang
-  index: number
-  shouldReduceMotion: boolean
+  reduced: boolean
   t: (key: string) => string
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -121,90 +58,53 @@ function ProjectCard({
   const near = useInView(vizRef, { once: true, margin: '900px 0px' })
   const active = useInView(vizRef, { amount: 0.25 })
   const Visual = VISUAL_MAP[project.visual]
-  /* Atraso por índice só quando os cards entram lado a lado. */
-  const compact = useMediaQuery(MQ.compact)
 
   return (
-    <motion.div
+    <motion.article
       ref={ref}
-      className={project.featured ? 'project-featured' : undefined}
-      initial={!shouldReduceMotion ? { opacity: 0, y: travel.y } : undefined}
+      className="plot"
+      data-id={project.id}
+      data-featured={!!project.featured}
+      initial={!reduced ? { opacity: 0, y: travel.y * 2 } : false}
       animate={inView ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: durations.reveal, delay: compact ? 0 : index * 0.12, ease: easings.reveal }}
+      transition={{ duration: durations.reveal, ease: easings.reveal }}
     >
-      <Card
-        as="article"
-        style={{
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          padding: 'var(--card-pad-tight)',
-        }}
+      <motion.div
+        className="plot__art"
+        data-tone={project.featured ? 'mata' : 'papel'}
+        variants={!reduced ? imageRevealWrap : undefined}
+        initial={!reduced ? 'hidden' : false}
+        animate={inView ? 'show' : undefined}
       >
-        {/* Receita 9 — a máscara sobe e a viz assenta depois dela.
-            .viz-panel--top: no compacto sangra até o topo do card. */}
-        <motion.div
-          variants={!shouldReduceMotion ? imageRevealWrap : undefined}
-          initial={!shouldReduceMotion ? 'hidden' : undefined}
-          animate={inView ? 'show' : undefined}
-          className="viz-panel viz-panel--top project-frame"
-          style={{
-            marginBottom: 'var(--space-6)',
-            padding: 0,
-            overflow: 'hidden',
-          }}
-        >
-          <motion.div variants={!shouldReduceMotion ? imageRevealInner : undefined}>
-            <div ref={vizRef} className="project-viz" data-viz={project.visual}>
-              {near && (
-                <Suspense fallback={null}>
-                  <Visual inView={inView} active={active} reducedMotion={shouldReduceMotion} lang={lang} />
-                </Suspense>
-              )}
-            </div>
-          </motion.div>
-        </motion.div>
+        <h3 className="plot__title">{project.title[lang]}</h3>
+        <div ref={vizRef} className="plot__viz" data-viz={project.visual}>
+          {near && (
+            <Suspense fallback={null}>
+              <Visual inView={inView} active={active} reducedMotion={reduced} lang={lang} />
+            </Suspense>
+          )}
+        </div>
+      </motion.div>
 
-        {/* No destaque (largura toda) texto e ações dividem a linha;
-            nos demais, empilham. Regra em .project-body. */}
-        <div className="project-body">
-          <div>
-            {/* Eyebrow meta ACIMA do título — o padrão "PORTRAIT / EDITORIAL"
-                da referência editorial. */}
-            <p className="t-meta" style={{ marginBottom: 'var(--space-3)' }}>
-              {project.subtitle[lang]}
-            </p>
-
-            <h3 className={project.featured ? 't-h2' : 't-h3'} style={{ marginBottom: 'var(--space-4)' }}>
-              {project.title[lang]}
-            </h3>
-
-            <p className="t-body-sm" style={{ color: 'var(--text-secondary)', maxWidth: 'var(--measure)' }}>
-              {project.description[lang]}
-            </p>
-          </div>
-
-          <div className="project-meta">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-              {project.tags.map(tag => <Tag key={tag}>{tag}</Tag>)}
-            </div>
-
-            <div
-              className="cta-row"
-              style={{ paddingTop: 'var(--space-6)', borderTop: '1px solid var(--border-hairline)' }}
-            >
-              {project.live && (
-                <Button href={project.live} variant="secondary" size="base" target="_blank" rel="noopener noreferrer">
-                  {t('misc.view_project')} →
-                </Button>
-              )}
-              <Button href={project.github} variant="secondary" size="base" target="_blank" rel="noopener noreferrer">
-                {t('misc.view_code')} →
+      <div className="plot__text">
+        <div>
+          <p className="plot__kicker">{project.subtitle[lang]}</p>
+          <p className="t-body">{project.description[lang]}</p>
+        </div>
+        <div className="plot__meta">
+          <p className="plot__stack">{project.tags.join(', ')}</p>
+          <div className="cta-row">
+            {project.live && (
+              <Button href={project.live} variant="solid" target="_blank" rel="noopener noreferrer">
+                {t('misc.view_project')}
               </Button>
-            </div>
+            )}
+            <Button href={project.github} variant="secondary" target="_blank" rel="noopener noreferrer">
+              {t('misc.view_code')}
+            </Button>
           </div>
         </div>
-      </Card>
-    </motion.div>
+      </div>
+    </motion.article>
   )
 }

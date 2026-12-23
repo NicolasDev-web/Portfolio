@@ -7,9 +7,8 @@ interface SectionProps {
   id?: string
   children: ReactNode
   className?: string
-  /** Faixa inverse (device 5) — tinta quente full-bleed, quebra de ritmo.
-   *  No máximo uma ou duas por página. */
-  inverse?: boolean
+  /** Hora do dia desta faixa do campo. As cores moram em tokens.css. */
+  tone?: 'claro' | 'ceu' | 'mata' | 'vala' | 'noite'
   /** Permite que um filho sangre para fora da tela sem criar scroll
    *  horizontal na página. overflow-x mora aqui, nunca no body. */
   bleed?: boolean
@@ -21,17 +20,18 @@ export function Section({
   id,
   children,
   className = '',
-  inverse = false,
+  tone = 'claro',
   bleed = false,
   bare = false,
 }: SectionProps) {
-  const classes = [inverse ? 'inverse' : '', bleed ? 'bleed-section' : '', className]
+  const classes = [bleed ? 'bleed-section' : '', className]
     .filter(Boolean)
     .join(' ')
 
   return (
     <section
       id={id}
+      data-tone={tone}
       style={{
         paddingTop: 'var(--space-section-y)',
         paddingBottom: 'var(--space-section-y)',

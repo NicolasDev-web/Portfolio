@@ -249,7 +249,7 @@ export function DeliveryAgent({ inView, active, reducedMotion, lang }: ProjectVi
               )
             })}
             <motion.line
-              x1={cutX} x2={cutX} y1={hist.label + 7} y2={hist.base} stroke="var(--ink)" strokeWidth={1.6} strokeDasharray="3 2.5"
+              x1={cutX} x2={cutX} y1={hist.label + 7} y2={hist.base} stroke="var(--accent)" strokeWidth={2} strokeDasharray="3 2.5"
               initial={false} animate={{ opacity: phase >= MEASURE ? 1 : 0 }} transition={move(0.4, 0.95)}
             />
             <motion.text
@@ -360,12 +360,12 @@ export function DeliveryAgent({ inView, active, reducedMotion, lang }: ProjectVi
           transition={phase === APPROVE ? { duration: 0.35, ease: easings.micro } : move(0.25, phase === WAIT ? 0.35 : 0)}
         >
           <motion.rect
-            x={button.x - 4} y={button.y - 4} width={button.w + 8} height={34} rx={17} fill="none" stroke="var(--ink)" strokeWidth={1.5}
+            x={button.x - 4} y={button.y - 4} width={button.w + 8} height={34} rx={17} fill="none" stroke="var(--accent)" strokeWidth={2}
             initial={false} animate={{ opacity: phase === WAIT && !reduced ? [0, 0.7, 0] : 0 }}
             transition={phase === WAIT ? { duration: 1.2, delay: 0.5, repeat: active ? 1 : 0, ease: easings.inOut } : { duration: 0 }}
           />
-          <rect x={button.x} y={button.y} width={button.w} height={26} rx={13} fill="var(--ink)" />
-          <text x={button.x + button.w / 2} y={button.y + 17.5} textAnchor="middle" fontFamily="var(--font-ui)" fontSize={13} fontWeight={600} fill="var(--surface)">{t.approve}</text>
+          <rect x={button.x} y={button.y} width={button.w} height={26} rx={13} fill="var(--accent-fill)" />
+          <text x={button.x + button.w / 2} y={button.y + 17.5} textAnchor="middle" fontFamily="var(--font-ui)" fontSize={13} fontWeight={600} fill="var(--ink-900)">{t.approve}</text>
         </motion.g>
 
         {/* Cursor do gerente: chega depois de um instante de silêncio */}

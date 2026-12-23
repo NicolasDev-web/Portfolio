@@ -1,294 +1,305 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
-import { easings, durations } from '@/lib/motion'
+import { useCallback, useEffect, useRef } from 'react'
+import type { CSSProperties, MouseEvent, PointerEvent } from 'react'
+import { useLenis } from 'lenis/react'
+import type { Lang } from '@/content/cv'
+import { ITEMS, LANES, LINKS, MONTH_COUNT, TICKS, monthLabel } from './data/heroGraph'
+import { groundY, laneX, monthDepth, project, projectGround, shadowOf, sunAt, unproject } from './hero3d/field'
+import type { FieldLayout, FieldState } from './hero3d/field'
+import { CROUCHING, FIGURE_BOX, FIGURE_SCALE, FIGURE_SPOTS, STANDING } from './hero3d/figures'
 
 interface HeroPlaneProps {
-  reducedMotion?: boolean
-  inView?: boolean
-  lang?: 'pt' | 'en'
+  state: FieldState
+  layout: FieldLayout
+  lang: Lang
+  /** A cena 3D já desenha estacas e riscos; aqui ficam rótulos e ponteiro. */
+  scene: boolean
 }
 
 /* ============================================================
-   HERO PLANE — plano cartesiano interativo.
+   HERO PLANE — o grafo plantado no campo.
 
-   Repintado para a rampa de tinta: agora vive dentro do cartão
-   flutuante, sobre --cream-0, sem a grade global de fundo que
-   existia antes.
+   Um eixo é o tempo (do horizonte até quem olha), o outro são três
+   faixas. A interação é a de sempre: cruz tracejada com coordenada,
+   estacas que se inclinam para o cursor e linhas até as três mais
+   próximas. O pé da estaca não sai do lugar, porque ele é o dado.
 
-   Onde a cor separava as camadas, agora separam peso de traço,
-   padrão de tracejado, forma do marcador e opacidade:
-   • eixos      — traço contínuo, hairline
-   • ticks      — traço contínuo mais curto, opacidade menor
-   • projetos   — disco sólido + halo, marcador CHEIO
-   • crosshair  — tracejado + anel VAZADO, nunca sólido
+   Sem WebGL este componente desenha tudo em SVG. Com WebGL, o SVG some
+   e sobram os rótulos e o ponteiro, que alimenta a cena.
    ============================================================ */
 
-const PROJECTS = [
-  { x: 0.22, y: 0.55, label: 'Agiliza AI' },
-  { x: 0.48, y: 0.35, label: 'Reforma' },
-  { x: 0.68, y: 0.62, label: 'Bairros' },
-  { x: 0.75, y: 0.28, label: 'MRV&CO' },
-  { x: 0.35, y: 0.72, label: 'Accord' },
-  { x: 0.58, y: 0.48, label: 'Databricks' },
-  { x: 0.24, y: 0.24, label: 'Pix' },
-  { x: 0.86, y: 0.8, label: 'Rastro' },
-]
+const NAV_HEIGHT = 64
+const pt = ([x, y]: [number, number]) => `${x.toFixed(1)} ${y.toFixed(1)}`
 
-/* Raio (px) em que um ponto sente o cursor, e o quanto ele se aproxima */
-const PULL_RADIUS = 170
-const PULL = 0.22
+const line = (l: FieldLayout, a: { x: number; d: number }, b: { x: number; d: number }) =>
+  `M${pt(projectGround(l, a.x, a.d))}L${pt(projectGround(l, b.x, b.d))}`
 
-export function HeroPlane({ reducedMotion = false, inView = true, lang = 'pt' }: HeroPlaneProps) {
-  const shouldReduceMotion = useReducedMotion() || reducedMotion
+/** Uma faixa de mês, atravessando a tela. */
+function monthBand(l: FieldLayout, month: number) {
+  const at = (sx: number, d: number) => projectGround(l, ((sx - l.w / 2) * d) / l.f, d)
+  const a = monthDepth(l, month)
+  const b = monthDepth(l, month + 1)
+  const xs = [0, 0.25, 0.5, 0.75, 1].map((t) => t * l.w)
+  return `M${xs.map((x) => pt(at(x, a))).join('L')}L${[...xs].reverse().map((x) => pt(at(x, b))).join('L')}Z`
+}
+
+function Person({ layout: l, spot, figure }: {
+  layout: FieldLayout
+  spot: { lane: number; month: number }
+  figure: typeof STANDING
+}) {
+  const d = monthDepth(l, spot.month)
+  const [x, y] = projectGround(l, laneX(l, spot.lane), d)
+  const k = (l.pole * FIGURE_SCALE * l.f) / d / FIGURE_BOX.foot
+  return (
+    <g transform={`translate(${x - (FIGURE_BOX.w / 2) * k} ${y - FIGURE_BOX.foot * k}) scale(${k})`}>
+      {figure.parts.map((p) => <path key={p.d} d={p.d} fill={p.fill} />)}
+    </g>
+  )
+}
+
+function handOf(l: FieldLayout, spot: { lane: number; month: number }, hand: [number, number]) {
+  const d = monthDepth(l, spot.month)
+  const unit = (l.pole * FIGURE_SCALE) / FIGURE_BOX.foot
+  const x = laneX(l, spot.lane)
+  return project(l, x + (hand[0] - FIGURE_BOX.w / 2) * unit, groundY(l, x, d) + (FIGURE_BOX.foot - hand[1]) * unit, d)
+}
+
+export function HeroPlane({ state, layout, lang, scene }: HeroPlaneProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
-  const [cursor, setCursor] = useState({ x: 0.5, y: 0.4 })
-  const [cursorActive, setCursorActive] = useState(false)
-  const [size, setSize] = useState({ w: 600, h: 420 })
+  const labels = useRef<(HTMLAnchorElement | null)[]>([])
+  const coordRef = useRef<HTMLSpanElement>(null)
   const hideTimer = useRef<number | null>(null)
+  const lenis = useLenis()
+
+  /* Escreve no DOM sem passar pelo React: roda a cada quadro. */
+  const paint = useCallback(() => {
+    const l = state.layout
+    ITEMS.forEach((_, i) => {
+      const s = state.stake(i)
+      const label = labels.current[i]
+      if (label) {
+        label.style.transform = `translate3d(${s.hx.toFixed(1)}px, ${(s.hy - 9 * s.scale ** 0.5).toFixed(1)}px, 0)`
+        label.toggleAttribute('data-active', i === state.active)
+      }
+    })
+    const c = state.cursor
+    const coord = coordRef.current
+    if (coord) {
+      coord.style.opacity = String(state.on)
+      if (state.on > 0) {
+        const text = state.coordinate(lang)
+        if (coord.textContent !== text) coord.textContent = text
+        const left = c.x > l.w - 190
+        coord.style.transform = `translate3d(${(c.x + (left ? -14 : 14)).toFixed(1)}px, ${(c.y + 12).toFixed(1)}px, 0)${left ? ' translateX(-100%)' : ''}`
+      }
+    }
+
+    const svg = svgRef.current
+    if (!svg) return
+    const sun = sunAt(l, state.scroll)
+    svg.querySelectorAll<SVGGElement>('[data-stake]').forEach((g, i) => {
+      const s = state.stake(i)
+      const spot = l.spots[i]
+      const tip = shadowOf(l, sun, spot.x + (state.heads[i].x * spot.d) / l.f, groundY(l, spot.x, spot.d) + l.pole, spot.d)
+      const [tx, ty] = projectGround(l, tip.x, tip.d)
+      const [shade, drop, rod, ball] = g.children
+      shade.setAttribute('d', `M${s.bx} ${s.by}L${tx} ${ty}`)
+      drop.setAttribute('cx', String(tx))
+      drop.setAttribute('cy', String(ty))
+      rod.setAttribute('d', `M${s.bx} ${s.by}L${s.hx} ${s.hy}`)
+      ball.setAttribute('cx', String(s.hx))
+      ball.setAttribute('cy', String(s.hy))
+      g.toggleAttribute('data-active', i === state.active)
+    })
+    svg.querySelectorAll('[data-link]').forEach((p, i) => {
+      const k = LINKS[i]
+      p.toggleAttribute('data-active', k.a === state.active || k.b === state.active)
+    })
+    const cross = svg.querySelector('[data-cross]')
+    if (!cross) return
+    cross.setAttribute('opacity', String(state.on))
+    if (state.on === 0) return
+    const g = unproject(l, c.x, c.y)
+    const half = ((l.w / 2) * g.d) / l.f
+    const across = [-1, -0.5, 0, 0.5, 1].map((t) => pt(projectGround(l, t * half, g.d))).join('L')
+    const [axes, near, ring] = cross.children
+    axes.setAttribute('d', `M${across}${line(l, { x: g.x, d: l.D }, { x: g.x, d: unproject(l, c.x, l.h - 40).d })}`)
+    near.setAttribute('d', state.nearest.map((i) => `M${c.x} ${c.y}L${pt(projectGround(l, l.spots[i].x, l.spots[i].d))}`).join(''))
+    ring.setAttribute('cx', String(c.x))
+    ring.setAttribute('cy', String(c.y))
+  }, [state, lang])
+
+  useEffect(() => {
+    let raf = 0
+    const tick = (now: number) => {
+      raf = 0
+      const more = state.step(now / 1000)
+      paint()
+      if (more) wake()
+    }
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+    const unlisten = state.listen(wake)
+    return () => {
+      unlisten()
+      cancelAnimationFrame(raf)
+    }
+  }, [state, paint])
+
+  /* Tamanho novo ou volta ao 2D: tudo no lugar antes de o quadro sair. */
+  useEffect(() => {
+    state.setLayout(layout)
+    paint()
+  }, [state, layout, scene, paint])
 
   useEffect(() => () => {
     if (hideTimer.current !== null) window.clearTimeout(hideTimer.current)
   }, [])
 
-  useEffect(() => {
-    const el = svgRef.current?.parentElement
-    if (!el) return
-    const ro = new ResizeObserver(([entry]) => {
-      setSize({ w: entry.contentRect.width, h: entry.contentRect.height })
-    })
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-
-  /* Pointer events, não mouse events: o crosshair também responde ao
-     dedo. No toque não existe "hover", então ele aparece onde o dedo
-     encosta, acompanha o arrasto horizontal e permanece um instante
-     depois de soltar — tempo de ler a coordenada que o dedo cobria.
-     `touch-action: pan-y` (no svg) mantém a rolagem vertical da página. */
-  const track = (e: React.PointerEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    setCursor({
-      x: Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)),
-      y: Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height)),
-    })
-  }
-
-  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (shouldReduceMotion) return
-    track(e)
-  }
-
-  const handlePointerEnter = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (shouldReduceMotion) return
+  /* No toque não existe "hover": a cruz aparece onde o dedo encosta,
+     segue o arrasto horizontal e fica um instante depois de soltar.
+     `touch-action: pan-y` mantém a rolagem vertical da página. */
+  const track = (e: PointerEvent) => {
+    const box = rootRef.current?.parentElement?.getBoundingClientRect()
+    if (!box) return
     if (hideTimer.current !== null) window.clearTimeout(hideTimer.current)
-    track(e)
-    setCursorActive(true)
+    state.point(e.clientX - box.left, e.clientY - box.top)
   }
-
-  const handlePointerLeave = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (e.pointerType === 'mouse') {
-      setCursorActive(false)
-      return
-    }
+  const leave = (e: PointerEvent) => {
     if (hideTimer.current !== null) window.clearTimeout(hideTimer.current)
-    hideTimer.current = window.setTimeout(() => setCursorActive(false), 1600)
+    if (e.pointerType === 'mouse') state.leave()
+    else hideTimer.current = window.setTimeout(() => state.leave(), 2200)
   }
 
-  const { w, h } = size
-  const cx = cursor.x * w
-  const cy = cursor.y * h
-  const points = PROJECTS.map((pt) => {
-    const x = w * 0.1 + pt.x * w * 0.88
-    const y = h * 0.8 - pt.y * h * 0.75
-    const dist = Math.hypot(cx - x, cy - y)
-    const force = cursorActive && !shouldReduceMotion ? Math.max(0, 1 - dist / PULL_RADIUS) * PULL : 0
-    return { ...pt, x, y, dist, dx: (cx - x) * force, dy: (cy - y) * force }
-  })
-  /* O cursor se liga aos três pontos mais próximos, como um k-NN. */
-  const nearest = cursorActive ? [...points].sort((a, b) => a.dist - b.dist).slice(0, 3) : []
-  const trail = [...points].sort((a, b) => a.x - b.x)
+  const go = (i: number, e: MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    const lane = LANES.find((n) => n.id === ITEMS[i].lane)
+    const target = lane && document.querySelector<HTMLElement>(lane.href)
+    if (!target) return
+    e.preventDefault()
+    if (lenis) lenis.scrollTo(target, { offset: -NAV_HEIGHT })
+    else target.scrollIntoView()
+  }
+  /* Com o mouse, clicar perto de uma estaca basta. No toque só o rótulo
+     leva à seção: o toque no campo serve para ler a coordenada. */
+  const clickField = (e: MouseEvent<HTMLDivElement>) => {
+    if ((e.target as Element).closest('a')) return
+    if ((e.nativeEvent as globalThis.PointerEvent).pointerType !== 'mouse') return
+    const box = rootRef.current?.parentElement?.getBoundingClientRect()
+    const i = box ? state.hit(e.clientX - box.left, e.clientY - box.top) : -1
+    if (i >= 0) go(i, e)
+  }
 
-  const ticksX = Math.floor(w / 80)
-  const ticksY = Math.floor(h / 60)
-
+  const l = layout
   return (
-    <svg
-      ref={svgRef}
-      viewBox={`0 0 ${w} ${h}`}
-      width="100%"
-      height="100%"
-      onPointerMove={handlePointerMove}
-      onPointerEnter={handlePointerEnter}
-      onPointerDown={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
-      onPointerCancel={handlePointerLeave}
-      aria-hidden="true"
-      style={{ display: 'block', overflow: 'visible', touchAction: 'pan-y' }}
-    >
-      {/* Eixos — hairline contínua */}
-      <line x1={0} y1={h * 0.8} x2={w} y2={h * 0.8} stroke="var(--ink-300)" strokeWidth={1} />
-      <line x1={w * 0.1} y1={0} x2={w * 0.1} y2={h} stroke="var(--ink-300)" strokeWidth={1} />
-
-      {/* Ticks eixo X */}
-      {Array.from({ length: ticksX }, (_, i) => {
-        const tx = w * 0.1 + (i + 1) * ((w * 0.9) / ticksX)
-        return (
-          <g key={`tx-${i}`}>
-            <line x1={tx} y1={h * 0.8 - 3} x2={tx} y2={h * 0.8 + 3} stroke="var(--ink-300)" strokeWidth={1} opacity={0.7} />
-            {/* Ticks sob o rótulo do eixo ficam só com o traço — o número
-                colidia com "EXPERIÊNCIA" (~84px a partir da borda). */}
-            {tx < w - 84 && <text
-              x={tx}
-              y={h * 0.8 + 14}
-              textAnchor="middle"
-              fill="var(--text-muted)"
-              fontFamily="var(--font-mono)"
-              fontSize={9}
-            >
-              {(i + 1).toString().padStart(2, '0')}
-            </text>}
+    <div ref={rootRef} className="hero-plane">
+      {!scene && (
+        <svg ref={svgRef} className="hero-marks" viewBox={`0 0 ${l.w} ${l.h}`} width={l.w} height={l.h} aria-hidden="true">
+          {Array.from({ length: Math.ceil(MONTH_COUNT / 2) }, (_, i) => (
+            <path key={i} className="hero-band" d={monthBand(l, i * 2)} />
+          ))}
+          {[0, LANES[0].to, LANES[1].to, 1].map((u) => (
+            <path
+              key={u}
+              className="hero-furrow"
+              d={line(l, { x: laneX(l, u), d: l.dStart }, { x: laneX(l, u), d: l.dEnd })}
+            />
+          ))}
+          {LINKS.map((k) => (
+            <path key={`${k.a}-${k.b}`} data-link className="hero-link" d={line(l, l.spots[k.a], l.spots[k.b])} />
+          ))}
+          <Person layout={l} spot={FIGURE_SPOTS.standing} figure={STANDING} />
+          <Person layout={l} spot={FIGURE_SPOTS.crouching} figure={CROUCHING} />
+          <path
+            className="hero-tape"
+            d={`M${pt(handOf(l, FIGURE_SPOTS.standing, STANDING.hand))}L${pt(handOf(l, FIGURE_SPOTS.crouching, CROUCHING.hand))}`}
+          />
+          {ITEMS.map((it) => (
+            <g key={it.id} data-stake className="hero-stake">
+              <path className="hero-stake__shade" />
+              <ellipse className="hero-stake__drop" rx={5} ry={3} />
+              <path className="hero-stake__rod" />
+              <circle className="hero-stake__ball" r={5} />
+            </g>
+          ))}
+          <g data-cross className="hero-cross" opacity={0}>
+            <path strokeDasharray="5 5" opacity={0.8} />
+            <path strokeWidth={1.5} />
+            <ellipse rx={7} ry={4.5} />
           </g>
-        )
-      })}
-
-      {/* Ticks eixo Y */}
-      {Array.from({ length: ticksY }, (_, i) => {
-        const ty = h * 0.8 - (i + 1) * ((h * 0.75) / ticksY)
-        return (
-          <g key={`ty-${i}`}>
-            <line x1={w * 0.1 - 3} y1={ty} x2={w * 0.1 + 3} y2={ty} stroke="var(--ink-300)" strokeWidth={1} opacity={0.7} />
-            <text
-              x={w * 0.1 - 8}
-              y={ty + 4}
-              textAnchor="end"
-              fill="var(--text-muted)"
-              fontFamily="var(--font-mono)"
-              fontSize={9}
-            >
-              {((i + 1) * 20).toString()}
-            </text>
-          </g>
-        )
-      })}
-
-      {/* Setas dos eixos */}
-      <polygon
-        points={`${w},${h * 0.8} ${w - 8},${h * 0.8 - 4} ${w - 8},${h * 0.8 + 4}`}
-        fill="var(--ink-300)"
-      />
-      <polygon
-        points={`${w * 0.1},0 ${w * 0.1 - 4},8 ${w * 0.1 + 4},8`}
-        fill="var(--ink-300)"
-      />
-
-      {/* Rótulos dos eixos — meta, mais pesado que os ticks */}
-      <text
-        x={w - 2}
-        y={h * 0.8 + 14}
-        textAnchor="end"
-        fill="var(--text-secondary)"
-        fontFamily="var(--font-mono)"
-        fontSize={9}
-        letterSpacing="0.14em"
-      >
-        {lang === 'en' ? 'EXPERIENCE' : 'EXPERIÊNCIA'}
-      </text>
-      <text
-        x={w * 0.1 + 6}
-        y={12}
-        fill="var(--text-secondary)"
-        fontFamily="var(--font-mono)"
-        fontSize={9}
-        letterSpacing="0.14em"
-      >
-        {lang === 'en' ? 'IMPACT' : 'IMPACTO'}
-      </text>
-
-      {/* Linha que costura os pontos, da esquerda para a direita */}
-      <motion.path
-        d={trail.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')}
-        fill="none"
-        stroke="var(--ink-200)"
-        strokeWidth={1}
-        initial={!shouldReduceMotion ? { pathLength: 0 } : false}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 2.4, delay: 1, ease: easings.wipe }}
-      />
-
-      {nearest.map((p) => (
-        <line
-          key={p.label}
-          x1={cx} y1={cy} x2={p.x + p.dx} y2={p.y + p.dy}
-          stroke="var(--text-primary)"
-          strokeWidth={1}
-          opacity={0.55}
-        />
-      ))}
-
-      {/* Pontos de projeto — marcador CHEIO, o oposto do crosshair vazado */}
-      {points.map((pt, i) => {
-        const px = pt.x
-        const py = pt.y
-        /* Rótulo à esquerda só quando ele realmente não cabe à direita —
-           medido contra a largura atual, não contra uma fração fixa:
-           num plano estreito, virar cedo demais empilha rótulos. */
-        const flip = px + 9 + pt.label.length * 6 > w
-        return (
-          <motion.g
-            key={pt.label}
-            variants={!shouldReduceMotion ? {
-              hidden: { opacity: 0, scale: 0 },
-              show: {
-                opacity: 1,
-                scale: 1,
-                transition: { delay: 0.8 + i * 0.12, duration: durations.ui, ease: easings.reveal },
-              },
-            } : undefined}
-            initial={!shouldReduceMotion && inView ? 'hidden' : undefined}
-            animate={!shouldReduceMotion && inView ? 'show' : undefined}
-          >
-            <motion.g animate={{ x: pt.dx, y: pt.dy }} transition={{ type: 'spring', stiffness: 220, damping: 18 }}>
-            <circle cx={px} cy={py} r={9} fill="var(--text-primary)" opacity={0.08} />
-            <circle cx={px} cy={py} r={3.5} fill="var(--text-primary)" />
-            <text
-              x={flip ? px - 9 : px + 9}
-              y={py - 7}
-              textAnchor={flip ? 'end' : 'start'}
-              fill="var(--text-muted)"
-              fontFamily="var(--font-mono)"
-              fontSize={9}
-              letterSpacing="0.06em"
-            >
-              {pt.label}
-            </text>
-            </motion.g>
-          </motion.g>
-        )
-      })}
-
-      {/* Crosshair — tracejado + anel VAZADO. Só após onMouseEnter. */}
-      {!shouldReduceMotion && cursorActive && (
-        <motion.g
-          animate={{ x: cx, y: cy, opacity: 1 }}
-          initial={{ opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 28, mass: 0.5 }}
-          style={{ originX: '0px', originY: '0px' }}
-        >
-          <line x1={-w} y1={0} x2={w} y2={0} stroke="var(--text-primary)" strokeWidth={0.75} strokeDasharray="3 5" opacity={0.45} />
-          <line x1={0} y1={-h} x2={0} y2={h} stroke="var(--text-primary)" strokeWidth={0.75} strokeDasharray="3 5" opacity={0.45} />
-          <circle cx={0} cy={0} r={5} fill="none" stroke="var(--text-primary)" strokeWidth={1} opacity={0.8} />
-          <text
-            x={9}
-            y={-9}
-            fill="var(--text-primary)"
-            fontFamily="var(--font-mono)"
-            fontSize={8}
-            opacity={0.75}
-          >
-            ({(cursor.x * 100).toFixed(0)}, {((1 - cursor.y) * 100).toFixed(0)})
-          </text>
-        </motion.g>
+        </svg>
       )}
-    </svg>
+
+      <div
+        className="hero-reach"
+        style={{ top: l.horizon - 24 }}
+        onPointerMove={track}
+        onPointerEnter={track}
+        onPointerDown={track}
+        onPointerLeave={leave}
+        onPointerCancel={leave}
+        onClick={clickField}
+        aria-hidden="true"
+      />
+
+      <div className="hero-axes" aria-hidden="true">
+        {TICKS.map((m) => {
+          const [x, y] = projectGround(l, laneX(l, 0), monthDepth(l, m + 0.5))
+          return (
+            <span key={m} className="hero-tick" style={{ left: Math.max(x - 4, l.small ? 82 : 98), top: y }}>
+              {monthLabel(m, lang)}
+            </span>
+          )
+        })}
+        {LANES.map((lane) => {
+          const [x, y] = projectGround(l, laneX(l, (lane.from + lane.to) / 2), l.dEnd)
+          return (
+            <span key={lane.id} className="hero-lane" style={{ left: x, top: y + (l.small ? 5 : -5) }}>
+              {lane.label[lang]}
+            </span>
+          )
+        })}
+      </div>
+
+      <ul
+        className="hero-labels"
+        role="list"
+        aria-label={lang === 'en' ? 'Timeline: work, projects and achievements' : 'Linha do tempo: trabalho, projetos e conquistas'}
+      >
+        {ITEMS.map((it, i) => {
+          const lane = LANES.find((n) => n.id === it.lane)!
+          const when = monthLabel(it.month, lang)
+          const side = l.spots[i].x * l.f / l.spots[i].d / l.w
+          return (
+            <li key={it.id} style={{ '--i': i } as CSSProperties}>
+              <a
+                ref={(el) => {
+                  labels.current[i] = el
+                }}
+                href={lane.href}
+                className="hero-label"
+                data-side={side > 0.3 ? 'right' : side < -0.3 ? 'left' : undefined}
+                aria-label={`${it.label}: ${lane.one[lang]}, ${when}`}
+                draggable={false}
+                onClick={(e) => go(i, e)}
+                onPointerMove={track}
+                onPointerEnter={track}
+                onPointerLeave={leave}
+                onFocus={(e) => e.currentTarget.matches(':focus-visible') && state.focus(i)}
+                onBlur={() => state.focus(-1)}
+              >
+                <span className="hero-label__tag">
+                  {l.w < 1360 ? it.short : it.label}
+                  <span className="hero-label__date">{when}</span>
+                </span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+      <span ref={coordRef} className="hero-coord" aria-hidden="true" />
+    </div>
   )
 }

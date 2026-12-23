@@ -419,10 +419,10 @@ export function MoneyTrail({ inView, active, reducedMotion, lang }: ProjectVizPr
                     transition={go(0.45, 1.3 + i * 0.04)}
                     style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
                   >
-                    <circle cx={b.end[0]} cy={b.end[1]} r={m.ring} fill="var(--cream-100)" stroke="var(--ink-900)" strokeWidth={3.2} strokeDasharray="8 6.6" />
+                    <circle cx={b.end[0]} cy={b.end[1]} r={m.ring} fill="var(--cream-0)" stroke="var(--accent)" strokeWidth={3.6} strokeDasharray="8 6.6" />
                     <text
                       x={b.end[0]} y={b.end[1] + (fs.mark / m.s) * 0.35} textAnchor="middle"
-                      fontFamily={mono} fontWeight={700} fontSize={fs.mark / m.s} fill="var(--ink-900)"
+                      fontFamily={mono} fontWeight={700} fontSize={fs.mark / m.s} fill="var(--accent-deep)"
                     >?</text>
                   </motion.g>
                 )}
@@ -533,7 +533,7 @@ export function MoneyTrail({ inView, active, reducedMotion, lang }: ProjectVizPr
                 <text x={1182} y={82 - fs.call * 1.15} textAnchor="end">{t.reached[0]}</text>
                 <text x={1182} y={82} textAnchor="end">{t.reached[1]}</text>
                 <text x={1182} y={476} textAnchor="end">
-                  <tspan fontFamily={mono} fontWeight={700} fill="var(--ink-900)">?</tspan>
+                  <tspan fontFamily={mono} fontWeight={700} fill="var(--accent-deep)">?</tspan>
                   <tspan dx={fs.call * 0.4}>{t.unknown[0]}</tspan>
                 </text>
                 <text x={1182} y={476 + fs.call * 1.18} textAnchor="end">{t.unknown[1]}</text>

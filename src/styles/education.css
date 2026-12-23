@@ -1,0 +1,79 @@
+/* EDUCAÇÃO — placas e régua do tempo */
+.schools { display: grid; gap: var(--space-6); }
+.school {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: clamp(24px, 3.4vw, 48px);
+  border-radius: 28px;
+  box-shadow: 14px 20px 34px -14px rgba(30, 62, 30, 0.42);
+}
+.school__logo { display: block; width: auto; height: clamp(72px, 8.4vw, 116px); align-self: flex-start; }
+.school__courses { display: grid; gap: var(--space-6) var(--space-8); }
+.school__courses h3 {
+  margin-bottom: var(--space-2);
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.school__courses p { font-family: var(--font-text); font-size: 1rem; line-height: 1.5; color: var(--text-secondary); }
+
+.ruler { position: relative; margin-top: var(--space-20); padding-top: var(--space-6); }
+.ruler__track { position: relative; height: 72px; }
+.ruler__name {
+  position: absolute;
+  top: 0;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  /* A linha de hoje passa por trás do nome */
+  z-index: 1;
+  background: var(--bg-canvas);
+}
+.ruler__bar {
+  position: absolute;
+  top: 28px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 11px;
+  background: repeating-linear-gradient(-55deg, var(--olive-shadow) 0 1.5px, transparent 1.5px 7px), var(--cream-300);
+}
+.ruler__past { position: absolute; inset: 0 auto 0 0; background: var(--ink-800); }
+.ruler__years { position: relative; height: 40px; border-top: 1.5px solid var(--ink-900); }
+.ruler__years span {
+  position: absolute;
+  top: 0;
+  padding: 8px 0 0 8px;
+  border-left: 1.5px solid var(--ink-900);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  line-height: 1;
+  color: var(--text-secondary);
+}
+.ruler__today { position: absolute; top: -22px; bottom: 40px; width: 3px; margin-left: -1.5px; background: var(--accent); }
+.ruler__today b {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding: 5px 12px 6px;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  color: var(--ink-900);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  translate: -50% 0;
+}
+
+@media (min-width: 900px) {
+  .schools { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .school { min-height: 360px; }
+  .school[data-tone='noite'] .school__courses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

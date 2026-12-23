@@ -1,34 +1,86 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { MQ, useMediaQuery } from '@/lib/responsive'
 import { useTranslation } from 'react-i18next'
 import { identity } from '@/content/cv'
-import { Container, Button, VerticalLabel } from '@/components/ui'
+import type { Lang } from '@/content/cv'
+import { Button } from '@/components/ui'
 import { HeroPlane } from '@/components/visuals'
+import { FONT_CAP, FONT_EM, FieldState, computeLayout, crestPath, minHeight, projectGround, sunAt, unproject } from '@/components/visuals/hero3d/field'
+import type { FieldInput, FieldLayout } from '@/components/visuals/hero3d/field'
 import { maskLineUp, fadeUp, staggerContainer, easings, durations } from '@/lib/motion'
+import '@/components/visuals/hero3d/hero.css'
 
 /* ============================================================
-   HERO — Warm Editorial
+   HERO — a palavra plantada no campo.
 
-   Devices em cena:
-   1  cartão flutuante (.surface-float) sobre a tela creme
-   2  label vertical rotacionado preso à borda esquerda
-   3  sangria de display fora da tela — a única .t-display-hero
-      da página inteira, e a única serif desta seção
-
-   Orçamento de motion desta viewport = 2 receitas:
-   • Receita 1 — line mask reveal (texto do cartão)
-   • Receita 3 — distorção cinética do glifo (a palavra de display)
-   Por isso não entram nem o MagneticButton (receita 7) nem o
-   Parallax (receita 10) que o herói usava antes.
+   Camadas, de trás para a frente:
+   céu (CSS) → palavra → chão → sombra → cena 3D → grafo → névoa → texto.
+   Tudo o que está antes da cena 3D existe sem ela e fica exatamente nas
+   mesmas posições (hero3d/field.ts), então o 3D entra por cima, sem salto,
+   e quem não tem WebGL vê a mesma composição.
    ============================================================ */
 
-const MELT_MS = 2000
+/* Falha ao baixar a cena não pode derrubar a página. */
+const HeroScene = lazy(() => import('@/components/visuals/hero3d').catch(() => ({ default: () => null })))
+
+/** A palavra entra em 1,4 s; a cena só a substitui depois disso. */
+const SETTLE_MS = 1500
+
+function Backdrop({ layout: l, reduced }: { layout: FieldLayout; reduced: boolean }) {
+  const letters = l.glyphs.map((g, i) => ({ ...g, key: `${g.char}${i}`, y: l.horizon + g.drop }))
+  const fontSize = (l.cap * FONT_EM) / FONT_CAP
+
+  /* Sombra da palavra: reflexo esticado e inclinado, com a mesma ponta
+     que a luz da cena 3D calcula. */
+  const sun = sunAt(l, 0)
+  const tipY = l.horizon + (l.h - l.horizon) * 0.56
+  const tipD = unproject(l, l.w / 2, tipY).d
+  const tipX = projectGround(l, sun.x * (l.D - tipD), tipD)[0] - l.w / 2
+  const stretch = (tipY - l.horizon) / l.cap
+  const lean = tipX / l.cap
+
+  return (
+    <div className="hero-backdrop" aria-hidden="true">
+      <div className="hero-glow" style={{ height: l.horizon + 20 }} />
+      <svg className="hero-word" width={l.w} height={l.h} viewBox={`0 0 ${l.w} ${l.h}`}>
+        {letters.map((g, i) => (
+          <motion.text
+            key={g.key}
+            x={g.x}
+            y={g.y}
+            fontSize={fontSize}
+            initial={reduced ? false : { y: l.cap * 1.08 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 1.1, delay: 0.1 + i * 0.07, ease: easings.reveal }}
+          >
+            {g.char}
+          </motion.text>
+        ))}
+      </svg>
+      <div className="hero-ground" style={{ clipPath: `path('${crestPath(l)}')`, '--horizon': `${l.horizon}px` } as CSSProperties}>
+        <motion.svg
+          className="hero-word-shade"
+          width={l.w}
+          height={l.h}
+          viewBox={`0 0 ${l.w} ${l.h}`}
+          initial={reduced ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: durations.reveal, delay: reduced ? 0 : 0.7, ease: easings.reveal }}
+        >
+          <g transform={`matrix(1 0 ${-lean} ${-stretch} ${lean * l.horizon} ${l.horizon * (1 + stretch)})`}>
+            {letters.map((g) => <text key={g.key} x={g.x} y={l.horizon} fontSize={fontSize}>{g.char}</text>)}
+          </g>
+        </motion.svg>
+      </div>
+    </div>
+  )
+}
 
 export function Hero() {
   const { t, i18n } = useTranslation()
-  const shouldReduceMotion = useReducedMotion()
-  const lang = i18n.language as 'pt' | 'en'
+  const reduced = !!useReducedMotion()
+  const lang: Lang = i18n.language.startsWith('en') ? 'en' : 'pt'
 
   /* Nome com que o arquivo chega na pasta do recrutador. É também o nome
      real do PDF: a Vercel o envia no cabeçalho e ignora o `download`. */
@@ -42,300 +94,143 @@ export function Hero() {
   const cvUrl = ((lang === 'en' ? import.meta.env.VITE_CV_URL_EN : import.meta.env.VITE_CV_URL_PT)
     || `${import.meta.env.BASE_URL}cv/${cvName}`) as string
 
-  /* Layout assimétrico 5/7 no desktop; empilha no estreito.
-     Media query em hook porque o layout mora em style inline. */
-  const narrow = useMediaQuery('(max-width: 900px)')
-  /* Compacto: o primeiro viewport precisa entregar nome, papel e CTAs.
-     O respiro desktop (128px no topo, 48px entre blocos) empurrava os
-     botões para baixo da dobra. */
-  const compact = useMediaQuery(MQ.compact)
-  /* Celular deitado: largo o bastante para o layout de duas colunas,
-     mas com ~390px de altura — o respiro vertical desktop comeria um
-     terço da tela. */
-  const short = useMediaQuery('(max-height: 480px)')
-  const tight = compact || short
+  /* "Dados." vira DADOS: no horizonte a palavra não leva ponto. */
+  const word = t('misc.hero_word').replace(/[^\p{L}]/gu, '').toUpperCase()
 
-  /* ---- Receita 3 — distorção cinética do glifo ----
-     Um feTurbulence alimenta um feDisplacementMap; o hover dispara
-     o <animate> da baseFrequency. Caro: exatamente UMA instância
-     na página, e é esta. */
-  const meltRef = useRef<SVGElement>(null)
-  const meltTimer = useRef<number | null>(null)
-  const [melting, setMelting] = useState(false)
-  const [wordHover, setWordHover] = useState(false)
-
+  /* ---- Medidas: a seção, a janela sem a barra do navegador e o texto ---- */
+  const rootRef = useRef<HTMLElement>(null)
+  const viewRef = useRef<HTMLDivElement>(null)
+  const copyRef = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState<FieldInput>(() => ({
+    w: document.documentElement.clientWidth || window.innerWidth,
+    h: window.innerHeight,
+    view: window.innerHeight,
+    textBottom: 0,
+  }))
   useEffect(() => {
-    return () => {
-      if (meltTimer.current !== null) window.clearTimeout(meltTimer.current)
-    }
+    const [root, view, copy] = [rootRef.current, viewRef.current, copyRef.current]
+    if (!root || !view || !copy) return
+    const ro = new ResizeObserver(() => {
+      const next = {
+        w: root.clientWidth,
+        h: root.clientHeight,
+        view: view.clientHeight,
+        textBottom: copy.offsetTop + copy.offsetHeight,
+      }
+      setSize((prev) => (Object.keys(next) as (keyof FieldInput)[]).every((k) => prev[k] === next[k]) ? prev : next)
+    })
+    ;[root, view, copy].forEach((el) => ro.observe(el))
+    return () => ro.disconnect()
   }, [])
 
-  const startMelt = () => {
-    setWordHover(true)
-    /* Reduced motion: sem filtro — só um deslocamento de opacidade
-       de 180ms, resolvido pelo estilo abaixo. */
-    if (shouldReduceMotion || melting) return
-    const node = meltRef.current as (SVGElement & { beginElement?: () => void }) | null
-    if (!node?.beginElement) return
-    setMelting(true)
-    node.beginElement()
-    meltTimer.current = window.setTimeout(() => setMelting(false), MELT_MS)
-  }
+  const layout = useMemo(() => computeLayout(size, word), [size, word])
+  const [state] = useState(() => new FieldState(layout))
+  useEffect(() => {
+    state.setReduced(reduced)
+  }, [state, reduced])
 
-  const endMelt = () => setWordHover(false)
+  /* ---- O sol desce com a rolagem ---- */
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || reduced) return
+    const onScroll = () => {
+      const p = Math.min(1, Math.max(0, window.scrollY / (root.clientHeight || 1)))
+      root.style.setProperty('--dusk', p.toFixed(3))
+      state.setScroll(p)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [state, reduced])
 
-  const reveal = (children: React.ReactNode, style?: React.CSSProperties) => (
+  /* ---- 3D: só depois que a página respirou, e se a máquina aguenta ---- */
+  const [wants3d, setWants3d] = useState(false)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    /* O teste completo (placa fraca, renderização por software) fica na
+       própria cena: importá-lo aqui traria o three.js para o pacote inicial. */
+    if (saver || !('WebGL2RenderingContext' in window)) return
+    const timer = window.setTimeout(() => setWants3d(true), reduced ? 100 : SETTLE_MS)
+    return () => window.clearTimeout(timer)
+  }, [reduced])
+
+  const reveal = (children: ReactNode) => (
     <span className="reveal-line" style={{ paddingBottom: '0.08em' }}>
-      <motion.span variants={!shouldReduceMotion ? maskLineUp : undefined} style={style}>
-        {children}
-      </motion.span>
+      <motion.span variants={!reduced ? maskLineUp : undefined}>{children}</motion.span>
     </span>
   )
 
   return (
     <header
+      ref={rootRef}
       id="hero"
-      className="bleed-section"
+      className="hero"
+      data-tone="ceu"
+      data-scene={ready || undefined}
       style={{
-        position: 'relative',
-        minHeight: '100svh',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        gap: tight ? 'var(--space-8)' : 'var(--space-12)',
-        paddingTop: tight
-          ? 'calc(var(--nav-height) + env(safe-area-inset-top, 0px) + var(--space-4))'
-          : 'calc(64px + var(--space-16))',
-        paddingBottom: tight ? 'var(--space-10)' : 'var(--space-16)',
-      }}
+        minHeight: `max(100svh, ${minHeight(size, word)}px)`,
+        '--word-x': `${layout.wordX}px`,
+      } as CSSProperties}
     >
-      {/* Filtro de derretimento — instância única da página */}
-      <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>
-        <defs>
-          <filter id="hero-melt" x="-20%" y="-25%" width="140%" height="150%">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.0001 0.0001"
-              numOctaves={1}
-              result="warp"
-            >
-              <animate
-                ref={meltRef}
-                attributeName="baseFrequency"
-                dur="2s"
-                values="0.0001 0.0001;0.02 0.008;0.0001 0.0001"
-                begin="indefinite"
-                fill="freeze"
-              />
-            </feTurbulence>
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="warp"
-              scale={28}
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-        </defs>
-      </svg>
+      <div ref={viewRef} className="hero-view" aria-hidden="true" />
+      <Backdrop key={word} layout={layout} reduced={reduced} />
 
-      {/* Device 2 — label vertical na borda esquerda (some abaixo de md) */}
-      <VerticalLabel
-        index="01"
-        style={{
-          position: 'absolute',
-          left: 'var(--space-4)',
-          top: '38%',
-          zIndex: 1,
-        }}
-      >
-        {t('misc.label_index')}
-      </VerticalLabel>
+      {wants3d && (
+        <Suspense fallback={null}>
+          <HeroScene state={state} layout={layout} onReady={setReady} />
+        </Suspense>
+      )}
 
-      {/* Device 1 — cartão flutuante */}
-      <Container>
-        <motion.div
-          className="surface-float"
-          variants={!shouldReduceMotion ? staggerContainer(0.08, 0.25) : undefined}
-          initial={!shouldReduceMotion ? 'hidden' : undefined}
-          animate="show"
-          style={{
-            position: 'relative',
-            display: 'grid',
-            gridTemplateColumns: narrow ? '1fr' : 'minmax(0, 5fr) minmax(0, 7fr)',
-            gap: 'clamp(24px, 4vw, 56px)',
-            alignItems: 'center',
-            padding: compact ? 'var(--space-5)' : 'clamp(24px, 3.5vw, 56px)',
-          }}
-        >
-          {/* Coluna de texto */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? 'var(--space-5)' : 'var(--space-6)' }}>
-            {/* Disponibilidade — chip acromático, ponto pulsante em tinta */}
-            <motion.div variants={!shouldReduceMotion ? fadeUp : undefined}>
-              <span className="chip" style={{ gap: 'var(--space-2)', cursor: 'default' }}>
-                <motion.span
-                  aria-hidden="true"
-                  animate={!shouldReduceMotion ? { opacity: [1, 0.25, 1] } : undefined}
-                  transition={{ duration: 2.4, repeat: Infinity, ease: easings.micro }}
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: 'var(--radius-full)',
-                    backgroundColor: 'var(--text-primary)',
-                    display: 'inline-block',
-                  }}
-                />
-                {t('hero.available')}
-              </span>
-            </motion.div>
+      <div className="hero-fog" aria-hidden="true" />
 
-            {/* Nome — grotesk, nunca serif: a serif é só da palavra de display */}
-            <h1 className="t-h1" style={{ margin: 0 }}>
-              {reveal(identity.name)}
-            </h1>
-
-            {/* Papel — mono meta */}
-            <p className="t-meta" style={{ margin: 0 }}>
-              {reveal(identity.headline[lang])}
-            </p>
-
-            <span
-              aria-hidden="true"
-              style={{
-                display: 'block',
-                height: 1,
-                width: '100%',
-                backgroundColor: 'var(--border-hairline)',
-              }}
-            />
-
-            {/* Tagline */}
-            <p className="t-h3" style={{ margin: 0, color: 'var(--text-secondary)', maxWidth: 'var(--measure-narrow)' }}>
-              {reveal(t('hero.tagline'))}
-            </p>
-
-            {/* CTAs — a lógica de CV com override por env fica intacta */}
-            <motion.div
-              variants={!shouldReduceMotion ? fadeUp : undefined}
-              className="cta-row"
-            >
-              <Button href="#projects" variant="primary">
-                {t('hero.cta_primary')}
-              </Button>
-              {cvUrl ? (
-                <Button
-                  href={cvUrl}
-                  variant="secondary"
-                  download={cvName}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t('hero.cta_secondary')}
-                </Button>
-              ) : (
-                <Button href={`mailto:${identity.email}`} variant="secondary">
-                  {t('hero.cta_secondary')}
-                </Button>
-              )}
-            </motion.div>
-
-            {/* Coordenadas */}
-            <motion.p
-              variants={!shouldReduceMotion ? fadeUp : undefined}
-              className="t-meta"
-              style={{ margin: 0 }}
-            >
-              {t('hero.coords')}
-            </motion.p>
-          </div>
-
-          {/* Viz — plano cartesiano, agora sobre cream-0 */}
-          <motion.div
-            variants={!shouldReduceMotion ? fadeUp : undefined}
-            style={{
-              height: compact ? 'clamp(200px, 58vw, 260px)' : 'clamp(280px, 42vw, 460px)',
-              position: 'relative',
-            }}
-          >
-            <HeroPlane inView reducedMotion={!!shouldReduceMotion} lang={lang} />
-          </motion.div>
-        </motion.div>
-      </Container>
-
-      {/* Device 3 — palavra de display, alinhada ao grid do Container.
-          Único .t-display-hero da página. */}
-      <Container>
-        <div
-          aria-hidden="true"
-          style={{
-            userSelect: 'none',
-            lineHeight: 0,
-          }}
-        >
-          <motion.span
-            className="t-display-hero"
-            onPointerEnter={startMelt}
-            onPointerLeave={endMelt}
-            initial={!shouldReduceMotion ? { opacity: 0 } : undefined}
-            animate={{ opacity: shouldReduceMotion && wordHover ? 0.62 : 1 }}
-            transition={{
-              duration: shouldReduceMotion ? durations.micro : durations.reveal,
-              ease: shouldReduceMotion ? easings.micro : easings.reveal,
-              delay: shouldReduceMotion ? 0 : 0.5,
-            }}
-            style={{
-              display: 'inline-block',
-              color: 'var(--text-primary)',
-              filter: melting ? 'url(#hero-melt)' : undefined,
-              willChange: melting ? 'filter' : undefined,
-            }}
-          >
-            {/* A palavra assenta letra por letra. */}
-            {[...t('misc.hero_word')].map((char, i) => (
-              <motion.span
-                key={`${lang}-${i}`}
-                initial={!shouldReduceMotion ? { opacity: 0, y: '0.32em', rotate: i % 2 ? 7 : -7 } : false}
-                animate={{ opacity: 1, y: 0, rotate: 0 }}
-                transition={{ duration: 1.1, delay: 0.55 + i * 0.09, ease: easings.reveal }}
-                style={{ display: 'inline-block', transformOrigin: '50% 100%' }}
-              >
-                {char}
-              </motion.span>
-            ))}
-          </motion.span>
-        </div>
-      </Container>
-
-      {/* Indicador de scroll — à direita, para não centralizar nada */}
       <motion.div
-        initial={!shouldReduceMotion ? { opacity: 0 } : undefined}
-        animate={{ opacity: 1 }}
-        transition={{ delay: shouldReduceMotion ? 0 : 1.4, duration: durations.ui, ease: easings.reveal }}
-        className="scroll-cue"
-        style={{
-          position: 'absolute',
-          right: 'var(--gutter)',
-          bottom: 'var(--space-8)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 'var(--space-2)',
-        }}
+        ref={copyRef}
+        className="hero-copy"
+        variants={!reduced ? staggerContainer(0.08, 0.15) : undefined}
+        initial={!reduced ? 'hidden' : undefined}
+        animate="show"
       >
-        <span className="t-meta">{t('misc.scroll')}</span>
-        <motion.span
-          aria-hidden="true"
-          animate={!shouldReduceMotion ? { y: [0, 6, 0] } : undefined}
-          transition={{ duration: 1.6, repeat: Infinity, ease: easings.micro }}
-          style={{
-            display: 'block',
-            width: 1,
-            height: 32,
-            backgroundColor: 'var(--border-strong)',
-            opacity: 0.35,
-          }}
-        />
+        <div className="hero-id">
+          <h1 className="hero-name">{reveal(identity.name)}</h1>
+          <p className="hero-role">{reveal(identity.headline[lang])}</p>
+          <motion.p variants={!reduced ? fadeUp : undefined} className="hero-status">
+            <span className="hero-status__dot" aria-hidden="true" />
+            {t('hero.available')}
+          </motion.p>
+        </div>
+
+        <div className="hero-pitch">
+          <p className="hero-tagline">{reveal(t('hero.tagline'))}</p>
+          <motion.div variants={!reduced ? fadeUp : undefined} className="cta-row">
+            <Button href="#projects" variant="primary">
+              {t('hero.cta_primary')}
+            </Button>
+            {cvUrl ? (
+              <Button
+                href={cvUrl}
+                variant="secondary"
+                download={cvName}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('hero.cta_secondary')}
+              </Button>
+            ) : (
+              <Button href={`mailto:${identity.email}`} variant="secondary">
+                {t('hero.cta_secondary')}
+              </Button>
+            )}
+          </motion.div>
+        </div>
       </motion.div>
+
+      <HeroPlane state={state} layout={layout} lang={lang} scene={ready} />
+
+      <div className="hero-foot">
+        <span>{t('hero.coords')}</span>
+        <span className="scroll-cue hero-scroll" aria-hidden="true">{t('misc.scroll')}</span>
+      </div>
     </header>
   )
 }

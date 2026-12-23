@@ -187,7 +187,6 @@ export function Navbar() {
             fontFamily: 'var(--font-mono)',
             fontSize: 'var(--fs-meta)',
             letterSpacing: 'var(--ls-meta)',
-            textTransform: 'uppercase',
             zIndex: 1,
           }}
           onFocus={(e) => (e.currentTarget.style.left = 'var(--gutter)')}
@@ -257,7 +256,6 @@ export function Navbar() {
                         fontFamily: 'var(--font-mono)',
                         fontSize: 'var(--fs-meta)',
                         letterSpacing: 'var(--ls-meta)',
-                        textTransform: 'uppercase',
                         color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
                         whiteSpace: 'nowrap',
                         transition: 'color var(--dur-micro) var(--ease-micro)',

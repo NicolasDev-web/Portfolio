@@ -1,0 +1,210 @@
+/* CONQUISTAS — fotos de pé no campo */
+.awards { overflow-x: clip; }
+.awards--walk { padding-bottom: 0 !important; padding-top: 0 !important; }
+
+.walk { position: relative; }
+.walk__view {
+  --horizon: 74%;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(var(--cream-300), var(--cream-200) var(--horizon));
+}
+.walk__title { position: absolute; z-index: 4; top: clamp(76px, 10vh, 104px); left: max(var(--gutter), calc((100vw - var(--layout-max-width)) / 2 + var(--gutter))); }
+
+/* Campo: um chão deitado que corre sob a câmera */
+.walk__field {
+  position: absolute;
+  inset: var(--horizon) 0 0;
+  overflow: hidden;
+  background: linear-gradient(#8E9C5C, var(--olive) 30%, #56693A);
+  perspective: 900px;
+  perspective-origin: 50% 0;
+}
+.walk__ground {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2400px;
+  height: 3600px;
+  margin-left: -1200px;
+  transform-style: preserve-3d;
+}
+.walk__field::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
+  background-image: var(--pencil);
+}
+
+.walk__world {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  perspective-origin: 52% 70%;
+}
+.panel {
+  --w: min(47vw, 760px, 108vh);
+  position: absolute;
+  right: max(var(--gutter), calc((100vw - 1400px) / 2));
+  bottom: 12vh;
+  width: var(--w);
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.panel[data-shape='tall'] { --w: min(34vw, 47vh, 500px); right: max(8vw, calc((100vw - 1400px) / 2 + 80px)); }
+/* O arquivo tem 496 px: nunca maior que isso. */
+.panel[data-shape='small'] { --w: min(34vw, 496px); right: max(10vw, calc((100vw - 1400px) / 2 + 120px)); }
+
+.award__photo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: 6px;
+}
+.award__photo img {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 0 0 10px var(--cream-0), 4px 6px 0 10px #D8C79B;
+}
+.panel__legs { display: block; height: clamp(40px, 9vh, 96px); position: relative; }
+.panel[data-shape='small'] .panel__legs { height: clamp(120px, 22vh, 220px); }
+.panel__legs::before,
+.panel__legs::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 0;
+  width: 10px;
+  background: linear-gradient(90deg, var(--ink-800) 55%, var(--ink-600) 55%);
+}
+.panel__legs::before { left: 14%; }
+.panel__legs::after { right: 14%; }
+
+/* Sombra longa: a silhueta do painel deitada no campo, na direção de quem olha */
+.panel__shadow {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 1000px;
+  transform-origin: 50% 0;
+  transform: rotateX(-88deg) skewX(-30deg);
+  background: linear-gradient(rgba(6, 46, 24, 0.72), rgba(6, 46, 24, 0.5) 40%, rgba(6, 46, 24, 0));
+  filter: blur(6px);
+}
+
+.walk__text {
+  position: absolute;
+  z-index: 5;
+  left: max(var(--gutter), calc((100vw - var(--layout-max-width)) / 2 + var(--gutter)));
+  bottom: calc(100% - var(--horizon) + 4vh);
+  width: min(35vw, 480px);
+}
+
+.walk__time {
+  position: absolute;
+  z-index: 6;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  list-style: none;
+  padding-inline: max(var(--gutter), calc((100vw - var(--layout-max-width)) / 2 + var(--gutter)));
+  padding-bottom: 20px;
+}
+.walk__time button {
+  width: 100%;
+  min-height: 48px;
+  padding-top: 14px;
+  position: relative;
+  display: block;
+  text-align: left;
+  border: 0;
+  border-top: 2px solid rgba(255, 248, 233, 0.45);
+  background: none;
+  color: var(--cream-0);
+  font: 500 1rem/1.2 var(--font-ui);
+  cursor: pointer;
+}
+.walk__time button[aria-current] { font-weight: 700; }
+.walk__dot {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cream-0);
+  transition: background-color var(--dur-ui) var(--ease-micro), scale var(--dur-ui) var(--ease-micro);
+}
+.walk__time button[aria-current] .walk__dot { background: var(--accent); scale: 1.35; }
+
+/* Legenda */
+.caption { display: grid; justify-items: start; gap: clamp(10px, 1.8vh, 18px); }
+.caption__org { display: flex; align-items: center; gap: 12px; font-family: var(--font-text); font-size: 1.0625rem; color: var(--text-secondary); }
+.caption__org img { object-fit: contain; }
+.caption__title { font-size: clamp(2rem, 3.6vw, 3.25rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
+.caption__stat { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; font-family: var(--font-text); font-size: 1.125rem; }
+.caption__stat strong { font-family: var(--font-editorial); font-size: clamp(3rem, 5.4vw, 5rem); line-height: 0.9; color: var(--olive-shadow); }
+.caption .t-body { color: var(--text-secondary); }
+
+/* Sequência (celular, movimento reduzido, janela baixa) */
+.awards__list {
+  display: grid;
+  gap: var(--space-20);
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.award { display: grid; gap: var(--space-10); align-items: center; }
+.award[data-shape='tall'] .award__photo { max-width: 420px; }
+.award[data-shape='small'] .award__photo { max-width: 420px; }
+.award .award__photo { padding: 10px; }
+@media (min-width: 900px) {
+  .award { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-16); }
+  .award[data-shape='tall'] .award__photo,
+  .award[data-shape='small'] .award__photo { justify-self: end; }
+}
+
+/* Foto ampliada */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 24px;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+}
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox::backdrop { background: rgba(6, 46, 24, 0.92); }
+.lightbox figure { display: grid; gap: 16px; justify-items: center; }
+.lightbox img { width: auto; height: auto; max-width: min(92vw, 1280px); max-height: 80dvh; border-radius: 6px; }
+.lightbox figcaption { color: var(--leaf); font: 500 1.125rem/1.3 var(--font-ui); }
+.lightbox__close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--leaf);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--leaf);
+  font: 600 1rem/1 var(--font-ui);
+  cursor: pointer;
+}

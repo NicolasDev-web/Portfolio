@@ -111,7 +111,7 @@ export type Project = {
   description: Record<Lang, string>
   tags: string[]
   /** Animação que abre o card — chave do VISUAL_MAP em Projects.tsx */
-  visual: 'MoneyTrail' | 'TaxReceipt' | 'DeliveryAgent' | 'NeighborhoodMap' | 'PixColumns'
+  visual: 'MoneyTrail' | 'TaxReceipt' | 'DeliveryAgent' | 'Neighborhoods3D' | 'PixColumns'
   /** Ocupa a largura toda da grade */
   featured?: boolean
   live?: string
@@ -119,6 +119,20 @@ export type Project = {
 }
 
 export const projects: Project[] = [
+  {
+    id: 'bairros-de-fortaleza',
+    title: { pt: 'Bairros de Fortaleza', en: 'Bairros de Fortaleza' },
+    subtitle: { pt: 'Dados abertos da cidade', en: 'Open city data' },
+    description: {
+      pt: 'Compara os 121 bairros por renda, saneamento, segurança, trânsito, tempo de ônibus e preço do m², com um questionário para ajudar a escolher onde morar.',
+      en: 'Compares all 121 neighborhoods by income, sanitation, safety, traffic, bus travel time and price per m², with a quiz to help choose where to live.',
+    },
+    tags: ['Python', 'pandas', 'GeoPandas', 'r5py', 'Leaflet', 'Three.js'],
+    visual: 'Neighborhoods3D',
+    featured: true,
+    live: 'https://dashboardfortaleza.vercel.app',
+    github: 'https://github.com/NicolasDev-web/Dashboard_de_Bairros_de_Fortaleza',
+  },
   {
     id: 'rastro',
     title: { pt: 'Rastro', en: 'Rastro' },
@@ -129,7 +143,6 @@ export const projects: Project[] = [
     },
     tags: ['Python', 'FastAPI', 'TypeScript', 'Next.js', 'CGU', 'IBGE'],
     visual: 'MoneyTrail',
-    featured: true,
     live: 'https://rastro-ruby.vercel.app',
     github: 'https://github.com/NicolasDev-web/Rastro',
   },
@@ -159,19 +172,6 @@ export const projects: Project[] = [
     github: 'https://github.com/NicolasDev-web/Agiliza-AI',
   },
   {
-    id: 'bairros-de-fortaleza',
-    title: { pt: 'Bairros de Fortaleza', en: 'Bairros de Fortaleza' },
-    subtitle: { pt: 'Dados abertos da cidade', en: 'Open city data' },
-    description: {
-      pt: 'Compara os 121 bairros por renda, saneamento, segurança, trânsito, tempo de ônibus e preço do m², com um questionário para ajudar a escolher onde morar.',
-      en: 'Compares all 121 neighborhoods by income, sanitation, safety, traffic, bus travel time and price per m², with a quiz to help choose where to live.',
-    },
-    tags: ['Python', 'pandas', 'GeoPandas', 'r5py', 'Leaflet', 'Three.js'],
-    visual: 'NeighborhoodMap',
-    live: 'https://dashboardfortaleza.vercel.app',
-    github: 'https://github.com/NicolasDev-web/Dashboard_de_Bairros_de_Fortaleza',
-  },
-  {
     id: 'pix-brasil',
     title: { pt: 'Como o Brasil usa o Pix', en: 'How Brazil uses Pix' },
     subtitle: { pt: 'Reportagem de dados', en: 'Data story' },
@@ -198,7 +198,6 @@ export type Achievement = {
   /** Número de destaque; `value` conta até o valor quando entra na tela */
   stat?: { value: string; label: Record<Lang, string> }
   link?: { href: string; label: Record<Lang, string> }
-  visual?: 'Lakehouse'
 }
 
 export const achievements: Achievement[] = [
@@ -227,33 +226,6 @@ export const achievements: Achievement[] = [
     link: {
       href: 'https://www.databricks.com/blog/welcoming-first-cohort-databricks-student-fellows',
       label: { pt: 'Ler o anúncio', en: 'Read the announcement' },
-    },
-    visual: 'Lakehouse',
-  },
-  {
-    id: 'gohacks',
-    title: { pt: 'GoHacks Talent', en: 'GoHacks Talent' },
-    org: 'GoGroup',
-    period: { pt: 'Nov/2026', en: 'Nov 2026' },
-    description: {
-      pt: 'Meu primeiro hackathon. Fiquei entre os 11 melhores de 26 finalistas, escolhidos entre centenas de inscrições, com o Agiliza AI, um agente de IA para prazos de entrega.',
-      en: 'My first hackathon. I placed in the top 11 of 26 finalists, selected from hundreds of applicants, with Agiliza AI, an AI agent for delivery times.',
-    },
-    tags: {
-      pt: ['Hackathon', 'Agentes de IA', 'Logística', 'Pitch'],
-      en: ['Hackathon', 'AI agents', 'Logistics', 'Pitch'],
-    },
-    photo: {
-      src: 'gohacks.webp', width: 1280, height: 853, position: '45% 40%',
-      alt: {
-        pt: 'Nicolas ao microfone apresentando o Agiliza AI no GoHacks Talent',
-        en: 'Nicolas at the microphone presenting Agiliza AI at GoHacks Talent',
-      },
-    },
-    stat: { value: 'Top 11', label: { pt: 'de 26 finalistas', en: 'of 26 finalists' } },
-    link: {
-      href: 'https://github.com/NicolasDev-web/Agiliza-AI',
-      label: { pt: 'Ver o projeto', en: 'View the project' },
     },
   },
   {
@@ -294,6 +266,32 @@ export const achievements: Achievement[] = [
       alt: { pt: 'Retrato em preto e branco de Nicolas rindo', en: 'Black and white portrait of Nicolas laughing' },
     },
     stat: { value: '40h', label: { pt: 'de curso', en: 'of coursework' } },
+  },
+  {
+    id: 'gohacks',
+    title: { pt: 'GoHacks Talent', en: 'GoHacks Talent' },
+    org: 'GoGroup',
+    period: { pt: 'Nov/2026', en: 'Nov 2026' },
+    description: {
+      pt: 'Meu primeiro hackathon. Fiquei entre os 11 melhores de 26 finalistas, escolhidos entre centenas de inscrições, com o Agiliza AI, um agente de IA para prazos de entrega.',
+      en: 'My first hackathon. I placed in the top 11 of 26 finalists, selected from hundreds of applicants, with Agiliza AI, an AI agent for delivery times.',
+    },
+    tags: {
+      pt: ['Hackathon', 'Agentes de IA', 'Logística', 'Pitch'],
+      en: ['Hackathon', 'AI agents', 'Logistics', 'Pitch'],
+    },
+    photo: {
+      src: 'gohacks.webp', width: 1280, height: 853, position: '45% 40%',
+      alt: {
+        pt: 'Nicolas ao microfone apresentando o Agiliza AI no GoHacks Talent',
+        en: 'Nicolas at the microphone presenting Agiliza AI at GoHacks Talent',
+      },
+    },
+    stat: { value: 'Top 11', label: { pt: 'de 26 finalistas', en: 'of 26 finalists' } },
+    link: {
+      href: 'https://github.com/NicolasDev-web/Agiliza-AI',
+      label: { pt: 'Ver o projeto', en: 'View the project' },
+    },
   },
 ]
 

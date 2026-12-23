@@ -1,0 +1,223 @@
+/* Bairros de Fortaleza em relevo: o que é HTML por cima do canvas. */
+
+.b3d {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  /* O véu e as bordas somem nesta cor; é a mesma da seção. */
+  background: var(--ink-800);
+  color: var(--leaf);
+  font-family: var(--font-ui);
+}
+
+.b3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  /* Arrasto na horizontal gira; na vertical é a página que rola. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.b3d-canvas[data-drag] { cursor: grabbing; }
+
+/* Véu da cor da seção: garante o contraste do texto quando a cidade gira por baixo. */
+.b3d-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 185px at 14% 0, color-mix(in srgb, var(--ink-800) 88%, transparent) 58%, transparent),
+    linear-gradient(90deg, var(--ink-800) 4%, color-mix(in srgb, var(--ink-800) 85%, transparent) 27%, transparent 37%),
+    linear-gradient(0deg, var(--ink-800) 0, color-mix(in srgb, var(--ink-800) 70%, transparent) 72px, transparent 130px);
+}
+
+/* ---------- rótulos presos à cena ---------- */
+.b3d-pins { position: absolute; inset: 0; pointer-events: none; }
+.b3d-pins > * { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.b3d-pins > [data-off='true'] { visibility: hidden; }
+
+.b3d-sea {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  white-space: nowrap;
+  font: italic 400 15px/1 var(--font-text);
+  letter-spacing: 0.06em;
+  color: var(--cream-200);
+}
+.b3d-sea[data-hide] { opacity: 0; }
+
+.b3d-answer { opacity: 0; transition: opacity var(--dur-micro) var(--ease-micro); }
+.b3d-answer[data-show] { opacity: 1; transition: opacity var(--dur-ui) var(--ease-micro) 1.5s; }
+.b3d-answer span {
+  position: absolute;
+  bottom: 30px;
+  left: 0;
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  background: var(--cream-0);
+  color: var(--ink-900);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.b3d-answer::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: -0.75px;
+  width: 1.5px;
+  height: 27px;
+  background: var(--cream-0);
+}
+
+.b3d-tip { z-index: 1; opacity: 0; transition: opacity var(--dur-micro) var(--ease-micro); }
+.b3d-tip[data-show] { opacity: 1; }
+.b3d-tip-card {
+  position: absolute;
+  bottom: 20px;
+  left: calc(-104px + var(--shift, 0px));
+  width: 208px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--cream-0);
+  color: var(--ink-900);
+  box-shadow: 0 14px 34px -10px rgba(6, 46, 24, 0.55);
+}
+.b3d-tip[data-below='true'] .b3d-tip-card { bottom: auto; top: 26px; }
+.b3d-tip-card strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.2; }
+.b3d-lot { display: none; }
+.b3d-tip-card dl, .b3d-lot dl { margin: 8px 0 6px; display: grid; gap: 4px; }
+.b3d-tip-card dl > div, .b3d-lot dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; font-size: 13px; line-height: 1.35; }
+.b3d-tip-card dl { color: var(--ink-600); }
+.b3d-tip-card dl > [data-on] { color: var(--ink-900); }
+.b3d-tip-card dl > [data-on], .b3d-lot dl > [data-on] { font-weight: 600; }
+.b3d-tip-card dd, .b3d-lot dd { margin: 0; display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.b3d-tip-card small { font: 400 12.5px/1.3 var(--font-text); color: var(--ink-400); }
+
+/* ---------- legenda e controles ---------- */
+.b3d-panel {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0 28px 24px;
+  display: grid;
+  gap: 26px;
+  pointer-events: none;
+}
+.b3d-panel button, .b3d-caption > * { pointer-events: auto; }
+
+.b3d-caption {
+  width: min(300px, 30cqw);
+  justify-self: start;
+  animation: b3d-in 520ms var(--ease-reveal) both;
+}
+@keyframes b3d-in { from { opacity: 0; transform: translateY(10px); } }
+.b3d-caption p { text-wrap: pretty; }
+.b3d-caption p, .b3d-caption ol, .b3d-caption ul { margin: 0; padding: 0; list-style: none; }
+.b3d-word { font-size: clamp(28px, 3cqw, 40px); font-weight: 600; line-height: 1.02; letter-spacing: -0.02em; }
+.b3d-caption .b3d-sub { margin-top: 10px; font: 400 16px/1.4 var(--font-text); }
+.b3d-caption .b3d-note { margin-top: 12px; font: 400 14px/1.4 var(--font-text); color: var(--cream-200); }
+
+.b3d-caption .b3d-scale { display: flex; align-items: flex-end; gap: 4px; margin-top: 18px; }
+.b3d-scale li { flex: 1; display: grid; gap: 6px; font-size: 13px; line-height: 1; font-variant-numeric: tabular-nums; }
+.b3d-scale i { display: block; border-radius: 2px 2px 0 0; }
+.b3d-caption .b3d-ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px; line-height: 1.3; }
+
+.b3d-caption .b3d-key { display: grid; gap: 8px; margin-top: 16px; font-size: 15px; line-height: 1.3; }
+.b3d-key i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 3px; vertical-align: -1px; }
+.b3d-key b { font-weight: 600; }
+
+.b3d-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.b3d-themes {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--ink-900) 88%, transparent);
+}
+.b3d button {
+  min-height: 44px;
+  border: 0;
+  cursor: pointer;
+  font: 500 15px/1 var(--font-ui);
+  color: var(--leaf);
+  background: transparent;
+  transition: background var(--dur-micro) var(--ease-micro), color var(--dur-micro) var(--ease-micro);
+}
+.b3d button:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+.b3d-themes button { padding: 0 18px; border-radius: var(--radius-full); white-space: nowrap; }
+.b3d-themes button:hover, .b3d-bar .b3d-pill:hover, .b3d-bar .b3d-round:hover { background: var(--ink-400); }
+.b3d-bar button[aria-pressed='true'], .b3d-bar button[aria-pressed='true']:hover { background: var(--cream-200); color: var(--ink-900); }
+
+.b3d-tools, .b3d-models { display: flex; gap: 8px; }
+.b3d-bar .b3d-pill, .b3d-bar .b3d-round {
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--ink-900) 88%, transparent);
+  min-height: 50px;
+}
+.b3d-pill { padding: 0 18px; white-space: nowrap; }
+.b3d-pill[aria-busy='true'] { opacity: 0.75; }
+.b3d-bar .b3d-round { width: 50px; padding: 0; display: grid; place-items: center; flex: none; }
+.b3d-round svg { fill: currentColor; display: block; }
+
+/* ---------- médio: botões mais juntos ---------- */
+@container (max-width: 959px) {
+  .b3d-panel { padding: 0 20px 20px; }
+  .b3d button { font-size: 14px; }
+  .b3d-themes button { padding: 0 11px; }
+  .b3d-pill { padding: 0 12px; }
+  .b3d-tools, .b3d-models { gap: 6px; }
+}
+
+@container (max-width: 779px) {
+  .b3d-themes button { padding: 0 9px; }
+  .b3d-pill { padding: 0 9px; }
+}
+
+/* ---------- estreito: mapa em cima, texto embaixo ---------- */
+@container (max-width: 679px) {
+  .b3d-veil {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--ink-800) 86%, transparent) 46px, transparent 84px),
+      linear-gradient(0deg, var(--ink-800) 0, var(--ink-800) 232px, transparent 276px);
+  }
+  .b3d-sea { font-size: 13px; }
+  .b3d-panel { padding: 0 12px 12px; gap: 12px; }
+  .b3d-caption { width: auto; justify-self: stretch; min-height: 124px; display: grid; align-content: end; }
+  .b3d-word { font-size: 24px; }
+  .b3d-caption .b3d-sub { margin-top: 4px; font-size: 14.5px; line-height: 1.3; }
+  .b3d-caption .b3d-note { margin-top: 6px; font-size: 13.5px; line-height: 1.3; }
+  .b3d-caption .b3d-scale { margin-top: 6px; }
+  .b3d-scale li { grid-template-columns: auto 1fr; align-items: end; gap: 4px; font-size: 12.5px; }
+  .b3d-scale li i { order: 2; max-height: 18px; border-radius: 2px; }
+  .b3d-caption .b3d-ends { margin-top: 3px; font-size: 12.5px; }
+  .b3d-caption .b3d-key { gap: 3px; margin-top: 6px; font-size: 14px; }
+  .b3d-caption[data-lot] > :not(.b3d-lot) { display: none; }
+  .b3d-lot { display: block; }
+  .b3d-lot dl > div { font-size: 14.5px; }
+  .b3d-tip-card { width: max-content; max-width: 208px; left: 0; translate: calc(-50% + var(--shift, 0px)); padding: 6px 12px; border-radius: var(--radius-full); }
+  .b3d-tip-card strong { font-size: 14px; white-space: nowrap; }
+  .b3d-tip-card dl, .b3d-tip-card small { display: none; }
+  .b3d-bar { gap: 8px; }
+  .b3d-themes { width: 100%; }
+  .b3d-themes button { flex: 1 1 auto; padding: 0 6px; font-size: 13.5px; }
+  .b3d-tools { width: 100%; gap: 6px; }
+  .b3d-models { flex: 1; gap: 6px; }
+  .b3d-pill { flex: 1 1 auto; padding: 0 8px; font-size: 13.5px !important; }
+  .b3d-bar .b3d-pill, .b3d-bar .b3d-round { min-height: 44px; }
+  .b3d-bar .b3d-round { width: 44px; }
+}
+
+/* ---------- sem WebGL: o mapa 2D, centralizado ---------- */
+.b3d--flat { display: grid; place-items: center; padding: 72px 16px 16px; }
+.b3d-flat-sheet { width: min(100%, 940px); padding: 16px; border-radius: var(--radius-lg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .b3d-caption { animation: none; }
+  .b3d-answer, .b3d-answer[data-show], .b3d-tip, .b3d button { transition: none; }
+}
