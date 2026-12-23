@@ -62,6 +62,7 @@ const pt = {
     rights: '© 2026 Nicolas dos Santos Xavier',
     place: 'Fortaleza, CE · Brasil',
     built: 'Feito com React, TypeScript e teimosia tipográfica',
+    gulls: 'Voo das gaivotas decalcado de um vídeo de',
   },
 }
 
@@ -122,6 +123,7 @@ const en: typeof pt = {
     rights: '© 2026 Nicolas dos Santos Xavier',
     place: 'Fortaleza, BR · Brazil',
     built: 'Built with React, TypeScript and typographic stubbornness',
+    gulls: 'Gull flight traced from a video by',
   },
 }
 

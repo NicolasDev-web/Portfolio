@@ -32,6 +32,13 @@ function Footer() {
         <Container>
           <span className="t-meta">{t('footer.rights')}</span>
           <span className="t-meta">{t('footer.built')}</span>
+          {/* Crédito exigido pela licença do vídeo (visuals/gulls/motion.ts). */}
+          <span className="t-meta nightfall__source">
+            {t('footer.gulls')}{' '}
+            <a href="https://commons.wikimedia.org/wiki/File:Black-tailed_Gulls,_Matsushima,_Japan_2008-8-8.webm" target="_blank" rel="noopener noreferrer">Nesnad</a>
+            {', '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>
+          </span>
         </Container>
       </div>
     </footer>

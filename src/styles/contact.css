@@ -93,6 +93,7 @@
   padding-bottom: calc(var(--space-8) + env(safe-area-inset-bottom, 0px));
 }
 .nightfall__credits > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-6); }
+.nightfall__source a { text-decoration: underline; text-underline-offset: 0.2em; }
 
 /* Nicolas trabalhando de noite, na frente do próprio nome */
 .nightfall__me {
@@ -103,4 +104,10 @@
   width: clamp(168px, 23vw, 350px);
   height: auto;
   pointer-events: none;
+}
+
+/* Créditos em quatro linhas: o campo cresce e o boneco senta acima delas. */
+@media (max-width: 767.98px) {
+  .nightfall__field { height: 270px; }
+  .nightfall__me { bottom: 142px; }
 }

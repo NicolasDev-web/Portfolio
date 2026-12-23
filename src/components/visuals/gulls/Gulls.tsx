@@ -4,11 +4,16 @@ import { flock, poseAt } from './flight'
 import type { GullLayer, Sky } from './flight'
 import { createSprites } from './sprites'
 
-/** Papel recortado se mexe em poucos quadros; e poupa bateria. */
-const FRAME_MS = 1000 / 24
+/** O ritmo do vídeo de onde saiu o movimento; mais que isso só gasta bateria. */
+const FRAME_MS = 1000 / 30
+/** Quadro de asas abertas, para quem pede menos movimento. */
+const STILL = 6
 
 /** Um relógio só para as duas camadas, contado da primeira gaivota. */
 let epoch = 0
+
+/** Um pouco além do horizonte: na tela estreita, a asa de perto passa sobre o capim. */
+const skyHeight = (l: FieldLayout) => Math.ceil(l.horizon + l.bow + 72)
 
 interface GullsProps {
   layout: FieldLayout
@@ -27,9 +32,8 @@ export function Gulls({ layout, sky, layer, reduced }: GullsProps) {
     if (!canvas || !ctx) return
     const free = { textBottom, from, to }
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const height = Math.ceil(layout.horizon + layout.bow)
     canvas.width = Math.round(layout.w * dpr)
-    canvas.height = Math.round(height * dpr)
+    canvas.height = Math.round(skyHeight(layout) * dpr)
 
     const token = (name: string) => getComputedStyle(canvas).getPropertyValue(name).trim()
     const paper = token('--cream-0')
@@ -44,9 +48,8 @@ export function Gulls({ layout, sky, layer, reduced }: GullsProps) {
         const pose = poseAt(gull, free, layout.w, time)
         if (!pose) continue
         /* Paradas, todas planam. */
-        const sprite = reduced ? sprites(0, 0) : sprites(pose.frame, pose.tilt)
-        /* Pixel inteiro: as letras não borram. */
-        ctx.drawImage(sprite, Math.round(pose.x * dpr - sprite.width / 2), Math.round(pose.y * dpr - sprite.height / 2))
+        const [frame, tilt] = reduced ? [STILL, 0] : [pose.frame, pose.tilt]
+        sprites.draw(ctx, pose.x * dpr, pose.y * dpr, frame, tilt)
       }
     }
 
@@ -88,7 +91,7 @@ export function Gulls({ layout, sky, layer, reduced }: GullsProps) {
       ref={ref}
       className="hero-gulls"
       data-layer={layer}
-      style={{ height: Math.ceil(layout.horizon + layout.bow) }}
+      style={{ height: skyHeight(layout) }}
       aria-hidden="true"
     />
   )

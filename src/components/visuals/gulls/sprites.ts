@@ -1,116 +1,105 @@
+import { KEYS } from './motion'
+import type { KeyPose } from './motion'
+
 /* ============================================================
    GAIVOTA EM ASCII — papel recortado em blocos, com letras dentro.
 
-   A ave é um modelo 3D mínimo (corpo e duas asas de dois ossos), visto
-   de três quartos. Cada pose é pintada em cinza numa tela pequena, e
-   cada célula da grade vira um bloco claro com um caractere: denso na
-   sombra, leve na luz.
+   A pose sai do movimento real (motion.ts), interpolado entre quadros. Ela
+   é pintada em cinza numa tela pequena e cada célula da grade vira um
+   bloco claro com um caractere: denso na sombra, leve na luz.
 
-   As poses são feitas só quando aparecem e ficam guardadas: em voo,
-   cada quadro é um drawImage.
+   Guarda-se só a grade de letras de cada pose, não a imagem: são poucos
+   bytes, e em voo cada letra é copiada de um molde único.
    ============================================================ */
 
-export const FLAP_FRAMES = 12
+/** Poses por batida: quatro entre cada dois quadros do vídeo. */
+export const FLAP_FRAMES = KEYS.length * 4
 /** Inclinações do corpo, de -TILTS (descendo) a +TILTS (subindo). */
-export const TILTS = 3
-const TILT_STEP = 0.13
+export const TILTS = 4
+const TILT_STEP = 0.075
 
-/** Caixa da ave em relação à envergadura. */
-export const BOX = { w: 1.08, h: 0.94 }
+/** Quanto a ave ocupa em volta do centro, em comprimentos do corpo. */
+export const REACH = { side: 1.14, up: 1.32, down: 1.34 }
 
 /** Do mais escuro ao mais claro; cada degrau alterna entre os seus. */
 const RAMP = ['@@%B', '8&%#', 'WMk0', 'XYzx', 'tjf/', '[}{?', '~+<i', ';:!l', ':;,.']
+const GLYPHS = [...new Set(RAMP.join(''))]
 
-type Vec = [number, number, number]
+type Point = [number, number]
 
-const YAW = -0.58
-const PITCH = 0.26
-/** Da envergadura do modelo para 1. */
-const UNIT = 0.32
-
-function view([x, y, z]: Vec, tilt: number): Vec {
-  /* Sobe ou desce o bico, gira para três quartos (a asa de perto cai sobre a
-     cauda e a cabeça fica sempre livre) e olha um pouco de cima. */
-  const tx = x * Math.cos(tilt) - y * Math.sin(tilt)
-  const ty = x * Math.sin(tilt) + y * Math.cos(tilt)
-  const rx = tx * Math.cos(YAW) + z * Math.sin(YAW)
-  const rz = -tx * Math.sin(YAW) + z * Math.cos(YAW)
-  return [rx, ty * Math.cos(PITCH) - rz * Math.sin(PITCH), ty * Math.sin(PITCH) + rz * Math.cos(PITCH)]
-}
-
-/** Bordas da asa a cada fração do comprimento: [fração, frente, trás]. */
-const WING: [number, number, number][] = [
-  [0, 0.36, -0.24], [0.2, 0.44, -0.2], [0.42, 0.5, -0.08], [0.6, 0.36, -0.12], [0.8, 0.12, -0.2], [1, -0.24, -0.34],
-]
-const WRIST = 0.42
-const WING_LENGTH = 1.8
-
-function wing(phase: number, side: 1 | -1): { front: Vec; back: Vec; at: number }[] {
-  const inner = 0.48 + 0.52 * Math.sin(phase)
-  /* A ponta atrasa em relação ao ombro: é o que dá o chicote da batida. */
-  const outer = inner - 0.12 + 0.42 * Math.sin(phase - 1)
-  return WING.map(([at, front, back]) => {
-    const a = Math.min(at, WRIST) * WING_LENGTH
-    const b = Math.max(0, at - WRIST) * WING_LENGTH
-    const y = 0.07 + a * Math.sin(inner) + b * Math.sin(outer)
-    const z = side * (0.07 + a * Math.cos(inner) + b * Math.cos(outer))
-    return { front: [front, y, z], back: [back, y - 0.03, z], at }
-  })
-}
-
-const gray = (v: number) => {
-  const n = Math.round(255 * Math.min(1, Math.max(0, v)))
-  return `rgb(${n} ${n} ${n})`
-}
-
-/** Pinta a pose em cinza; o centro da caixa é o centro do corpo. */
-function paint(ctx: CanvasRenderingContext2D, w: number, h: number, frame: number, tilt: number) {
-  /* O quadro 0 é o planeio: asas abertas em V raso. */
-  const phase = (frame / FLAP_FRAMES) * Math.PI * 2 + 0.36
-  const sx = (w / BOX.w) * UNIT
-  const sy = (h / BOX.h) * UNIT
-  const at = (p: Vec): [number, number] => {
-    const [x, y] = view(p, tilt)
-    return [w * 0.5 + x * sx, h * 0.68 - y * sy]
+/** Curva fechada no tempo: a batida emenda nela mesma, sem tranco. */
+function pose(phase: number, part: keyof KeyPose): Point[] {
+  const n = KEYS.length
+  const i = Math.floor(phase)
+  const t = phase - i
+  const [a, b, c, d] = [-1, 0, 1, 2].map((k) => KEYS[(i + k + n) % n][part])
+  const at = (j: number) => {
+    /* Tangentes a 80%: soltas o bastante para fluir, sem passar do ponto. */
+    const m1 = (c[j] - a[j]) * 0.4
+    const m2 = (d[j] - b[j]) * 0.4
+    return ((2 * t ** 3 - 3 * t * t + 1) * b[j] + (t ** 3 - 2 * t * t + t) * m1 + (3 * t * t - 2 * t ** 3) * c[j] + (t ** 3 - t * t) * m2) / 1000
   }
-  const shape = (points: Vec[], tone: number) => {
-    ctx.fillStyle = ctx.strokeStyle = gray(tone)
+  return Array.from({ length: b.length / 2 }, (_, j) => [at(j * 2), at(j * 2 + 1)])
+}
+
+/** Ponto numa curva suave que passa por `points`; `u` de 0 a 1. */
+function along(points: Point[], u: number): Point {
+  const last = points.length - 1
+  const i = Math.min(last - 1, Math.floor(u * last))
+  const t = u * last - i
+  const p = [-1, 0, 1, 2].map((k) => points[Math.min(last, Math.max(0, i + k))])
+  return [0, 1].map((a) => {
+    const [p0, p1, p2, p3] = p.map((q) => q[a])
+    return p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)))
+  }) as Point
+}
+
+const mix = (a: Point, b: Point, k: number): Point => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
+
+/** Pinta a pose em cinza; `unit` é o comprimento do corpo em px. */
+function paint(ctx: CanvasRenderingContext2D, unit: number, phase: number) {
+  ctx.lineJoin = 'round'
+  const fill = (points: Point[], tone: number, edge: number) => {
+    const n = Math.round(255 * Math.min(1, Math.max(0, tone)))
+    ctx.fillStyle = ctx.strokeStyle = `rgb(${n} ${n} ${n})`
+    ctx.lineWidth = unit * edge
     ctx.beginPath()
-    points.forEach((p, i) => (i ? ctx.lineTo(...at(p)) : ctx.moveTo(...at(p))))
+    points.forEach(([x, y], i) => (i ? ctx.lineTo(x * unit, y * unit) : ctx.moveTo(x * unit, y * unit)))
     ctx.closePath()
     ctx.fill()
     ctx.stroke()
   }
-  const drawWing = (side: 1 | -1) => {
-    const ribs = wing(phase, side)
-    for (let i = 1; i < ribs.length; i++) {
-      const [p, q] = [ribs[i - 1], ribs[i]]
-      /* Mais luz quando a face de cima olha para o alto; ponta preta de gaivota. */
-      const flat = Math.abs(q.front[2] - p.front[2]) / Math.hypot(q.front[2] - p.front[2], q.front[1] - p.front[1])
-      const tone = (side > 0 ? 0.42 : 0.3) + 0.5 * flat - (q.at > 0.9 ? 0.75 : q.at > 0.7 ? 0.32 : 0)
-      const mid = (r: (typeof ribs)[number], k: number): Vec => [r.front[0] + (r.back[0] - r.front[0]) * k, r.front[1] + (r.back[1] - r.front[1]) * k, r.front[2]]
-      shape([p.front, q.front, mid(q, 0.55), mid(p, 0.55)], tone)
-      shape([mid(p, 0.5), mid(q, 0.5), q.back, p.back], tone - 0.2)
+
+  const wing = (points: Point[], base: number) => {
+    const front = points.slice(0, 5)
+    const back = [...points.slice(5).reverse(), points[4]]
+    const STRIPS = 14
+    for (let i = 0; i < STRIPS; i++) {
+      const [u, v] = [i / STRIPS, (i + 1) / STRIPS]
+      const [a, b, c, d] = [along(front, u), along(front, v), along(back, v), along(back, u)]
+      /* Mão preta, como a da ave do vídeo; borda de trás branca até o punho. */
+      const hand = Math.max(0, (u - 0.55) / 0.45)
+      const tone = base * (1 - hand * 0.95)
+      fill([a, b, mix(b, c, 0.78), mix(a, d, 0.78)], tone, 0.035)
+      fill([mix(a, d, 0.74), mix(b, c, 0.74), c, d], u < 0.62 ? 0.9 : tone, 0.02)
     }
   }
-  /* Corpo de perfil, engrossado para os dois lados. */
-  const body: [number, number][] = [
-    [-1.05, 0.05], [-0.5, 0.1], [0, 0.15], [0.4, 0.17], [0.58, 0.25], [0.76, 0.24], [0.86, 0.16],
-    [1.1, 0.07], [0.86, 0.03], [0.62, -0.05], [0.3, -0.15], [-0.1, -0.14], [-0.5, -0.06], [-1.09, -0.05],
-  ]
-  ctx.lineWidth = w * 0.006
-  ctx.lineJoin = 'round'
-  drawWing(-1)
-  shape(body.map(([x, y]) => [x, y, 0]), 0.95)
-  shape([[-1.05, 0.05, 0.12], [-0.6, 0.06, 0.1], [-0.6, 0, -0.1], [-1.09, -0.05, -0.12]], 0.5)
-  shape(body.slice(7).map(([x, y]) => [x, y * 0.7 - 0.03, 0]), 0.52)
-  shape([[0.85, 0.16, 0], [1.12, 0.07, 0], [0.85, 0.03, 0]], 0.08)
-  drawWing(1)
+
+  const body = pose(phase, 'body')
+  const ring = [...body, body[0]]
+  const outline = Array.from({ length: 48 }, (_, i) => along(ring, i / 48))
+  wing(pose(phase, 'far'), 0.4)
+  fill(outline, 0.97, 0.015)
+  /* Ventre na sombra, cauda escura, olho e ponta do bico. */
+  fill([body[7], body[8], body[9], body[10], mix(body[10], body[2], 0.35), mix(body[8], body[4], 0.3)], 0.66, 0)
+  fill([body[0], mix(body[0], body[1], 0.5), mix(body[0], body[11], 0.6)], 0.12, 0.02)
+  fill([mix(body[5], body[6], 0.45), body[6], mix(body[6], body[7], 0.4)], 0.2, 0.02)
+  wing(pose(phase, 'near'), 0.56)
 }
 
 export interface GullStyle {
-  /** Envergadura e altura da letra, em px da tela. */
-  span: number
+  /** Comprimento do corpo e altura da letra, em px da tela. */
+  size: number
   cell: number
   flip: boolean
   paper: string
@@ -118,38 +107,54 @@ export interface GullStyle {
   dpr: number
 }
 
-export type GullSprites = (frame: number, tilt: number) => HTMLCanvasElement
+export interface GullSprites {
+  /** Desenha com o centro do corpo em (x, y), em px do canvas. */
+  draw: (ctx: CanvasRenderingContext2D, x: number, y: number, frame: number, tilt: number) => void
+}
 
 /** Amostras por célula em cada eixo. */
 const SAMPLES = 4
 
-export function createSprites({ span, cell, flip, paper, ink, dpr }: GullStyle): GullSprites {
+export function createSprites({ size, cell, flip, paper, ink, dpr }: GullStyle): GullSprites {
   const cw = Math.max(1, Math.round(cell * 0.62 * dpr))
   const ch = Math.max(1, Math.round(cell * 0.96 * dpr))
-  const cols = Math.ceil((span * BOX.w * dpr) / cw)
-  const rows = Math.ceil((span * BOX.h * dpr) / ch)
-  const cache = new Map<number, HTMLCanvasElement>()
+  /* Folga para as pontas das asas quando o corpo inclina. */
+  const room = size * dpr * 1.14
+  const left = Math.ceil((room * REACH.side) / cw)
+  const top = Math.ceil((room * REACH.up) / ch)
+  const cols = left * 2
+  const rows = top + Math.ceil((room * REACH.down) / ch)
+  const cache = new Map<number, Uint8Array>()
+
+  /* Molde: um bloco de papel com cada caractere. */
+  const atlas = document.createElement('canvas')
+  atlas.width = GLYPHS.length * cw
+  atlas.height = ch
+  const type = atlas.getContext('2d')!
+  type.fillStyle = paper
+  type.fillRect(0, 0, atlas.width, ch)
+  type.fillStyle = ink
+  type.font = `600 ${cell * dpr}px ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace`
+  type.textAlign = 'center'
+  type.textBaseline = 'middle'
+  GLYPHS.forEach((glyph, i) => type.fillText(glyph, (i + 0.5) * cw, ch * 0.54))
 
   const probe = document.createElement('canvas')
   probe.width = cols * SAMPLES
   probe.height = rows * SAMPLES
   const pen = probe.getContext('2d', { willReadFrequently: true })!
 
+  /** Grade de letras da pose: 0 é vazio, n é GLYPHS[n - 1]. */
   const build = (frame: number, tilt: number) => {
     pen.setTransform(1, 0, 0, 1, 0, 0)
     pen.clearRect(0, 0, probe.width, probe.height)
     /* Espelha a ave, nunca as letras. */
-    if (flip) pen.setTransform(-1, 0, 0, 1, probe.width, 0)
-    paint(pen, probe.width, probe.height, frame, tilt * TILT_STEP)
+    const kx = (SAMPLES / cw) * dpr * (flip ? -1 : 1)
+    pen.setTransform(kx, 0, 0, (SAMPLES / ch) * dpr, left * SAMPLES, top * SAMPLES)
+    pen.rotate(-tilt * TILT_STEP)
+    paint(pen, size, (frame / FLAP_FRAMES) * KEYS.length)
     const { data } = pen.getImageData(0, 0, probe.width, probe.height)
-
-    const sprite = document.createElement('canvas')
-    sprite.width = cols * cw
-    sprite.height = rows * ch
-    const ctx = sprite.getContext('2d')!
-    ctx.font = `600 ${cell * dpr}px ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
+    const grid = new Uint8Array(cols * rows)
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         let cover = 0
@@ -161,22 +166,25 @@ export function createSprites({ span, cell, flip, paper, ink, dpr }: GullStyle):
             light += data[o] * data[o + 3]
           }
         }
-        if (cover < 255 * SAMPLES * SAMPLES * 0.3) continue
-        const tone = light / cover / 255
-        const step = RAMP[Math.min(RAMP.length - 1, Math.floor(tone * RAMP.length))]
-        ctx.fillStyle = paper
-        ctx.fillRect(c * cw, r * ch, cw, ch)
-        ctx.fillStyle = ink
-        ctx.fillText(step[(c * 7 + r * 13) % step.length], (c + 0.5) * cw, (r + 0.54) * ch)
+        if (cover < 255 * SAMPLES * SAMPLES * 0.36) continue
+        const step = RAMP[Math.min(RAMP.length - 1, Math.floor((light / cover / 255) * RAMP.length))]
+        grid[r * cols + c] = GLYPHS.indexOf(step[(c * 7 + r * 13) % step.length]) + 1
       }
     }
-    return sprite
+    return grid
   }
 
-  return (frame, tilt) => {
-    const key = frame * 16 + tilt + TILTS
-    let sprite = cache.get(key)
-    if (!sprite) cache.set(key, (sprite = build(frame, tilt)))
-    return sprite
+  return {
+    draw: (ctx, x, y, frame, tilt) => {
+      const key = frame * 16 + tilt + TILTS
+      let grid = cache.get(key)
+      if (!grid) cache.set(key, (grid = build(frame, tilt)))
+      /* Pixel inteiro: as letras não borram. */
+      const x0 = Math.round(x) - left * cw
+      const y0 = Math.round(y) - top * ch
+      for (let i = 0; i < grid.length; i++) {
+        if (grid[i]) ctx.drawImage(atlas, (grid[i] - 1) * cw, 0, cw, ch, x0 + (i % cols) * cw, y0 + Math.floor(i / cols) * ch, cw, ch)
+      }
+    },
   }
 }

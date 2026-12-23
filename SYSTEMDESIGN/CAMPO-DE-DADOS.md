@@ -35,7 +35,8 @@ Nicolas de perfil, sem feições, sentado na grama com o notebook e um café. Ap
 
 ## Gaivotas (`src/components/visuals/gulls/`)
 Bando pequeno em ASCII no céu do topo: papel claro em blocos, letras escuras dentro. Três passam atrás de DADOS e uma maior na frente; no celular, uma de cada.
-- `sprites.ts` tem o desenho da ave, `flight.ts` as rotas e `Gulls.tsx` o canvas (2D, sem `three`).
+- O movimento é real: `motion.ts` guarda sete quadros decalcados de um vídeo de Nesnad (Wikimedia Commons, CC BY-SA 4.0). A licença exige o crédito, que fica no rodapé; não remova.
+- `sprites.ts` interpola os quadros e os converte em letras, `flight.ts` tem as rotas e `Gulls.tsx` o canvas (2D, sem `three`).
 - Nunca passam por trás de texto ou botão: as rotas usam o vão livre que `Hero.tsx` mede.
 - Sem laranja. Com "reduzir movimento", ficam paradas, planando.
 

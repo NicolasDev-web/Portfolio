@@ -1,5 +1,5 @@
 import type { FieldLayout } from '../hero3d/field'
-import { BOX, FLAP_FRAMES, TILTS } from './sprites'
+import { FLAP_FRAMES, REACH, TILTS } from './sprites'
 
 /* ============================================================
    VOO — onde cada gaivota está em cada instante.
@@ -18,7 +18,8 @@ export interface Sky {
 }
 
 export interface Gull {
-  span: number
+  /** Comprimento do corpo, em px. */
+  size: number
   cell: number
   flip: boolean
   far: boolean
@@ -31,7 +32,7 @@ export interface Gull {
   y: number
   rise: number
   sway: number
-  /** Segundos de um batimento e de uma sequência batidas + planeio. */
+  /** Segundos de uma batida, quantas seguidas, e o intervalo entre uma série e outra. */
   flap: number
   beats: number
   rhythm: number
@@ -43,41 +44,43 @@ const smooth = (v: number) => {
   return t * t * (3 - 2 * t)
 }
 
+/** O corpo sobe na descida das asas e cai na subida, em comprimentos do corpo. */
+const BOUNCE = 0.07
+
 /** Topo da seção ocupado pelo menu. */
 const NAV = 64
 
+/** Onde a batida para de asas abertas, planando (em fração da batida). */
+const GLIDE = 0.2
+
 export function flock(l: FieldLayout, sky: Sky, layer: GullLayer): Gull[] {
   const room = l.horizon - sky.textBottom
-  /* A mais alta que uma ave pode voar sob o texto, e a mais baixa sobre o campo. */
-  const between = (span: number, k: number) => {
-    const half = (span * BOX.h) / 2
-    const top = sky.textBottom + half + 10
-    return top + Math.max(0, l.horizon - half * 0.9 - top) * k
-  }
-  const make = (span: number, cell: number, speed: number, k: number, rest: Omit<Gull, 'span' | 'cell' | 'crossing' | 'cycle' | 'y' | 'rise' | 'far'> & { climb: number; pause: number }): Gull => {
-    const y = between(span, k)
-    const { climb, pause, ...gull } = rest
-    const crossing = (l.w + span * 1.2) / speed
-    const fits = sky.to - sky.from > span * 2
-    const highest = NAV + (span * BOX.h) / 2
-    return { ...gull, span, cell, y, crossing, cycle: crossing + pause, far: layer === 'back', rise: fits ? Math.max(0, y - highest) * climb : 0 }
+  type Rest = Omit<Gull, 'size' | 'cell' | 'crossing' | 'cycle' | 'y' | 'rise' | 'far'>
+  /* `k`: 0 é o mais alto que cabe sob o texto; 1, com o corpo rente ao campo. */
+  const make = (size: number, cell: number, speed: number, k: number, { climb, pause, ...gull }: Rest & { climb: number; pause: number }): Gull => {
+    const highest = sky.textBottom + 12 + size * (REACH.up + BOUNCE) + gull.sway
+    const y = highest + Math.max(0, l.horizon - size * 0.6 - highest) * k
+    const crossing = (l.w + size * REACH.side * 2) / speed
+    const fits = sky.to - sky.from > size * REACH.side * 2 + 60
+    const ceiling = NAV + size * (REACH.up + BOUNCE) + gull.sway
+    return { ...gull, size, cell, y, crossing, cycle: crossing + pause, far: layer === 'back', rise: fits ? Math.max(0, y - ceiling) * climb : 0 }
   }
 
   if (layer === 'front') {
-    const span = clamp(l.cap * 0.82, 104, Math.min(280, room * 1.05))
-    return [make(span, l.small ? 6.5 : clamp(span / 25, 7.5, 11), l.small ? 26 : 54, 0.3, {
-      flip: false, start: 0.16, sway: l.small ? 4 : 16, flap: 1.15, beats: 3, rhythm: 7.5, climb: 0, pause: 9,
+    const size = clamp(l.cap * 0.44, 52, Math.min(150, room * 0.48))
+    return [make(size, l.small ? 6 : clamp(size / 12.5, 7.5, 11), l.small ? 30 : 62, l.small ? 0 : 0.12, {
+      flip: false, start: 0.16, sway: l.small ? 2 : 12, flap: 0.74, beats: 4, rhythm: 6.4, climb: 0, pause: 8,
     })]
   }
-  const far = l.small ? 72 : clamp(l.w * 0.088, 100, 150)
-  const cell = l.small ? 5.5 : 7
+  const size = l.small ? 36 : clamp(l.w * 0.043, 50, 74)
+  const cell = l.small ? 5 : 6.5
   const flying = [
-    make(far, cell, l.small ? 17 : 30, 0.04, { flip: true, start: l.small ? 0.3 : 0.5, sway: 3, flap: 0.82, beats: 4, rhythm: 6.2, climb: 0.72, pause: 5 }),
+    make(size, cell, l.small ? 19 : 34, 0, { flip: true, start: l.small ? 0.3 : 0.5, sway: 3, flap: 0.6, beats: 6, rhythm: 6.6, climb: 0.8, pause: 5 }),
   ]
   if (!l.small) {
     flying.push(
-      make(far * 0.8, cell * 0.92, 25, 0, { flip: true, start: 0.38, sway: 3, flap: 0.74, beats: 5, rhythm: 7.1, climb: 0.45, pause: 8 }),
-      make(far * 0.9, cell, 34, 0.5, { flip: false, start: 0.86, sway: 10, flap: 0.78, beats: 3, rhythm: 5.4, climb: 0.2, pause: 4 }),
+      make(size * 0.82, cell * 0.92, 28, 0.04, { flip: true, start: 0.36, sway: 3, flap: 0.54, beats: 7, rhythm: 7.3, climb: 0.5, pause: 8 }),
+      make(size * 0.92, cell, 38, 0.42, { flip: false, start: 0.86, sway: 8, flap: 0.57, beats: 5, rhythm: 5.8, climb: 0.2, pause: 4 }),
     )
   }
   return flying
@@ -85,14 +88,14 @@ export function flock(l: FieldLayout, sky: Sky, layer: GullLayer): Gull[] {
 
 /** Altura do centro quando a ave está em `x`. */
 function height(g: Gull, sky: Sky, x: number, w: number): number {
-  const half = (g.span * BOX.w) / 2
+  const half = g.size * REACH.side
   const from = sky.from + half
   const to = sky.to - half
   /* Sobe só depois de a asa inteira ter passado do texto. */
   const ramp = Math.min(from + (to - from) / 2, from + g.rise * 1.9) - from
   const up = sky.from <= 0 ? 1 : smooth((x - from) / ramp)
   const down = sky.to >= w ? 1 : smooth((to - x) / ramp)
-  return g.y - (g.rise > 0 ? g.rise * Math.min(up, down) : 0) + Math.sin(x / (g.span * 1.7)) * g.sway * (g.far ? 0.5 : 1)
+  return g.y - (g.rise > 0 ? g.rise * Math.min(up, down) : 0) + Math.sin(x / (g.size * 2.6)) * g.sway
 }
 
 export interface Pose {
@@ -102,25 +105,39 @@ export interface Pose {
   tilt: number
 }
 
+/** Fração da batida (0 a 1). Arranca e assenta devagar, sem trocar de pose num salto. */
+function wingbeat(g: Gull, time: number): number {
+  const t = (time + g.start * 10) % g.rhythm
+  const length = g.beats * g.flap
+  const ramp = g.flap * 0.9
+  /* Velocidade em trapézio: sobe em `ramp`, segue constante, desce em `ramp`. */
+  const reach = (s: number) => {
+    const a = clamp(s, 0, length)
+    const up = Math.min(a, ramp) ** 2 / (2 * ramp)
+    const flat = clamp(a - ramp, 0, length - 2 * ramp)
+    const d = clamp(a - (length - ramp), 0, ramp)
+    return up + flat + d - d ** 2 / (2 * ramp)
+  }
+  const beats = (reach(t) / reach(length)) * (g.beats - 1)
+  /* Planando, as asas ainda cedem um pouco ao vento. */
+  const glide = t > length ? Math.sin(((t - length) / (g.rhythm - length)) * Math.PI * 2) * 0.035 : 0
+  return (GLIDE + beats + glide + 1) % 1
+}
+
 /** null enquanto descansa fora da tela. */
 export function poseAt(g: Gull, sky: Sky, w: number, time: number): Pose | null {
   const p = ((time + g.start * g.crossing) % g.cycle) / g.crossing
   if (p >= 1) return null
-  const run = w + g.span * 1.2
+  const half = g.size * REACH.side
   const dir = g.flip ? -1 : 1
-  const x = (g.flip ? 1 - p : p) * run - g.span * 0.6
+  const x = (g.flip ? 1 - p : p) * (w + half * 2) - half
   const y = height(g, sky, x, w)
-  const slope = (height(g, sky, x + dir * 6, w) - height(g, sky, x - dir * 6, w)) / 12
-
-  /* Bate algumas vezes e plana; subindo, não para de bater. */
-  const beat = (time + g.start * 10) % g.rhythm / g.flap
-  const flapping = beat < g.beats || slope < -0.16
-  const phase = flapping ? beat % 1 : 0
-  const lift = flapping ? Math.sin(phase * Math.PI * 2) * -g.span * 0.012 : 0
+  const slope = (height(g, sky, x + dir * 8, w) - height(g, sky, x - dir * 8, w)) / 16
+  const beat = wingbeat(g, time)
   return {
     x,
-    y: y + lift,
-    frame: Math.floor(phase * FLAP_FRAMES) % FLAP_FRAMES,
-    tilt: clamp(Math.round(-slope * 3.4), -TILTS, TILTS),
+    y: y - Math.sin((beat - 0.43) * Math.PI * 2) * g.size * BOUNCE,
+    frame: Math.round(beat * FLAP_FRAMES) % FLAP_FRAMES,
+    tilt: clamp(Math.round(-slope * 6), -TILTS, TILTS),
   }
 }
