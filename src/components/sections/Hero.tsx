@@ -30,17 +30,17 @@ export function Hero() {
   const shouldReduceMotion = useReducedMotion()
   const lang = i18n.language as 'pt' | 'en'
 
-  /* PDFs comitados em public/cv/; env vars servem como override opcional.
-     `||` e não `??`: uma variável definida em branco também deve
-     cair no PDF do site. */
-  const cvUrl = (lang === 'en'
-    ? import.meta.env.VITE_CV_URL_EN || `${import.meta.env.BASE_URL}cv/nicolas-cv-en.pdf`
-    : import.meta.env.VITE_CV_URL_PT || `${import.meta.env.BASE_URL}cv/nicolas-cv-pt.pdf`) as string
-
-  /* Nome com que o arquivo chega na pasta do recrutador */
+  /* Nome com que o arquivo chega na pasta do recrutador. É também o nome
+     real do PDF: a Vercel o envia no cabeçalho e ignora o `download`. */
   const cvName = lang === 'en'
     ? 'Nicolas_Santos_CV_Data-AI-Analyst_EN.pdf'
     : 'Nicolas_Santos_CV_Analista-de-Dados-e-IA_PT.pdf'
+
+  /* PDFs comitados em public/cv/; env vars servem como override opcional.
+     `||` e não `??`: uma variável definida em branco também deve
+     cair no PDF do site. */
+  const cvUrl = ((lang === 'en' ? import.meta.env.VITE_CV_URL_EN : import.meta.env.VITE_CV_URL_PT)
+    || `${import.meta.env.BASE_URL}cv/${cvName}`) as string
 
   /* Layout assimétrico 5/7 no desktop; empilha no estreito.
      Media query em hook porque o layout mora em style inline. */
