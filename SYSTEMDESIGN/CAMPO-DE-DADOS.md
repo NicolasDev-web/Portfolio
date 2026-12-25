@@ -31,6 +31,8 @@ O laranja marca **um ponto por cena**: a resposta, o item escolhido ou a ação 
 ## O personagem (`campo/Me.tsx`)
 Nicolas de perfil, sem feições, sentado na grama com o notebook e um café. Aparece no topo, no rodapé (`night`) e no selo do menu (`bust`).
 - **Sempre de lado.** A versão de frente, com rosto, foi recusada.
+- **É desenho em SVG.** Uma versão em 3D foi testada e recusada; melhorias são de acabamento (luz, cachos, dobras), na mesma pose.
+- A luz vem de trás: fio quente no cabelo e nas costas de dia, luar à noite.
 - No topo, `campo/seat.ts` procura o maior espaço vago do campo, longe de estacas e rótulos.
 
 ## Gaivotas (`src/components/visuals/gulls/`)
@@ -42,6 +44,14 @@ Bando pequeno em ASCII no céu do topo: papel claro em blocos, letras escuras de
 
 ## 3D
 `three` carrega depois do texto, uma cena por vez, e só na tela. Sem WebGL entram `HeroPlane` e `NeighborhoodMap`.
+
+## Divisas e transições
+**Um sol só:** o mesmo sol percorre a página e desce a cada divisa. Alto atrás de PROJETOS (`Planted sun`), no passeio de Conquistas (`walk__sun`), baixo antes de Skills (`ui/Crest.tsx`) e se pondo no caminho do Contato (`ui/Horizon.tsx`).
+- A luz só muda nas divisas, que não têm texto. O sol é creme e âmbar, nunca laranja.
+- De verde para creme não há céu: o próximo terreno sobe como colina (`Crest` sem `sun`). As colinas vêm de `ui/land.ts`.
+- Todo link interno passa por `lib/navigate.ts`: perto, desliza; a mais de duas telas, a cortina de terra cobre o salto. Rolar, tocar ou teclar cancela.
+- Em `useScroll`, não use `['start end', 'end end']` para animar opacidade num alvo mais alto que a tela: o framer termina antes da hora. Use `'end 100%'`.
+- Com "reduzir movimento", tudo fica parado e visível, e os saltos são diretos.
 
 ## Fotos
 Foto fica sozinha: nada desenhado por cima ou ao lado no mesmo quadro, e ninguém é alterado.

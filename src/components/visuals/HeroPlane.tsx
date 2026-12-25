@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent, PointerEvent } from 'react'
 import { useLenis } from 'lenis/react'
 import type { Lang } from '@/content/cv'
+import { navigate, opensElsewhere } from '@/lib/navigate'
 import { ITEMS, LANES, LINKS, MONTH_COUNT, TICKS, monthLabel } from './data/heroGraph'
 import { groundY, laneX, monthDepth, project, projectGround, shadowOf, sunAt, unproject } from './hero3d/field'
 import type { FieldLayout, FieldState } from './hero3d/field'
@@ -27,7 +28,9 @@ interface HeroPlaneProps {
    e sobram os rótulos e o ponteiro, que alimenta a cena.
    ============================================================ */
 
-const NAV_HEIGHT = 64
+/** A cena 3D aparece em --dur-reveal e o desenho some logo depois (hero.css). */
+const HANDOVER_MS = 1100
+
 const pt = ([x, y]: [number, number]) => `${x.toFixed(1)} ${y.toFixed(1)}`
 
 const line = (l: FieldLayout, a: { x: number; d: number }, b: { x: number; d: number }) =>
@@ -71,6 +74,19 @@ export function HeroPlane({ state, layout, lang, scene }: HeroPlaneProps) {
   const coordRef = useRef<HTMLSpanElement>(null)
   const hideTimer = useRef<number | null>(null)
   const lenis = useLenis()
+
+  /* O desenho só sai depois que a cena apareceu por inteiro: estacas e
+     riscos nunca faltam no meio da troca. Se a cena cair, ele volta. */
+  const [replaced, setReplaced] = useState(false)
+  useEffect(() => {
+    if (!scene) return
+    const timer = window.setTimeout(() => setReplaced(true), HANDOVER_MS)
+    return () => {
+      window.clearTimeout(timer)
+      setReplaced(false)
+    }
+  }, [scene])
+  const drawn = !scene || !replaced
 
   /* Escreve no DOM sem passar pelo React: roda a cada quadro. */
   const paint = useCallback(() => {
@@ -152,7 +168,7 @@ export function HeroPlane({ state, layout, lang, scene }: HeroPlaneProps) {
   useEffect(() => {
     state.setLayout(layout)
     paint()
-  }, [state, layout, scene, paint])
+  }, [state, layout, drawn, paint])
 
   useEffect(() => () => {
     if (hideTimer.current !== null) window.clearTimeout(hideTimer.current)
@@ -174,13 +190,9 @@ export function HeroPlane({ state, layout, lang, scene }: HeroPlaneProps) {
   }
 
   const go = (i: number, e: MouseEvent) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    if (opensElsewhere(e)) return
     const lane = LANES.find((n) => n.id === ITEMS[i].lane)
-    const target = lane && document.querySelector<HTMLElement>(lane.href)
-    if (!target) return
-    e.preventDefault()
-    if (lenis) lenis.scrollTo(target, { offset: -NAV_HEIGHT })
-    else target.scrollIntoView()
+    if (lane && navigate(lane.href, lenis)) e.preventDefault()
   }
   /* Com o mouse, clicar perto de uma estaca basta. No toque só o rótulo
      leva à seção: o toque no campo serve para ler a coordenada. */
@@ -195,7 +207,7 @@ export function HeroPlane({ state, layout, lang, scene }: HeroPlaneProps) {
   const l = layout
   return (
     <div ref={rootRef} className="hero-plane">
-      {!scene && (
+      {drawn && (
         <svg ref={svgRef} className="hero-marks" viewBox={`0 0 ${l.w} ${l.h}`} width={l.w} height={l.h} aria-hidden="true">
           {Array.from({ length: Math.ceil(MONTH_COUNT / 2) }, (_, i) => (
             <path key={i} className="hero-band" d={monthBand(l, i * 2)} />

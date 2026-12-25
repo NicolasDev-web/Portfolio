@@ -5,12 +5,17 @@ import { useTranslation } from 'react-i18next'
 import { identity } from '@/content/cv'
 import { Icon, Section, SectionTitle } from '@/components/ui'
 import type { IconName } from '@/components/ui'
+import type { Lang } from '@/content/cv'
+import { cvFile } from '@/lib/cvFile'
 import { fadeUp, staggerContainer } from '@/lib/motion'
 
-/* CONTATO — o fim do dia. Quatro caminhos, cada um uma linha inteira
-   clicável; o e-mail vem primeiro porque é o que mais se usa. */
+/* CONTATO — o fim do dia. Cada caminho é uma linha inteira clicável;
+   o e-mail vem primeiro porque é o que mais se usa, e o currículo fecha a
+   lista para quem chegou até aqui decidido. */
 
-const WAYS: { icon: IconName; label: string; detail: string; href: string }[] = [
+interface Way { icon: IconName; label: string; detail: string; href: string; download?: string }
+
+const WAYS: Way[] = [
   { icon: 'email', label: 'E-mail', detail: identity.email, href: `mailto:${identity.email}` },
   { icon: 'linkedin', label: 'LinkedIn', detail: 'nicolas-santos-986861304', href: identity.linkedin },
   { icon: 'github', label: 'GitHub', detail: 'NicolasDev-web', href: identity.github },
@@ -18,7 +23,9 @@ const WAYS: { icon: IconName; label: string; detail: string; href: string }[] = 
 ]
 
 export function Contact() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const cv = cvFile(i18n.language as Lang)
+  const ways: Way[] = [...WAYS, { icon: 'cv', label: t('contact.cv'), detail: t('contact.cv_detail'), href: cv.url, download: cv.name }]
   const reduced = useReducedMotion()
   const item = !reduced ? fadeUp : undefined
 
@@ -37,11 +44,11 @@ export function Contact() {
         </div>
 
         <ul className="reach__list">
-          {WAYS.map(({ icon, label, detail, href }) => {
-            const external = href.startsWith('http')
+          {ways.map(({ icon, label, detail, href, download }) => {
+            const external = !!download || href.startsWith('http')
             return (
               <motion.li key={icon} variants={item}>
-                <a className="reach__row" href={href} {...(external && { target: '_blank', rel: 'noopener noreferrer' })}>
+                <a className="reach__row" href={href} download={download} {...(external && { target: '_blank', rel: 'noopener noreferrer' })}>
                   <span className="reach__icon"><Icon name={icon} size={34} /></span>
                   <span className="reach__label">{label}</span>
                   <span className="reach__detail">{detail}</span>

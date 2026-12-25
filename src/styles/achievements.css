@@ -1,5 +1,8 @@
 /* CONQUISTAS — fotos de pé no campo */
 .awards { overflow-x: clip; }
+/* A crista de Certificações sobe sobre a cor em que Conquistas termina. */
+.awards + .crest { --awards-edge: var(--cream-200); }
+.awards--walk + .crest { --awards-edge: linear-gradient(#51673D, #56693A); }
 .awards--walk { padding-bottom: 0 !important; padding-top: 0 !important; }
 
 .walk { position: relative; }
@@ -13,6 +16,9 @@
 }
 .walk__title { position: absolute; z-index: 4; top: clamp(76px, 10vh, 104px); left: max(var(--gutter), calc((100vw - var(--layout-max-width)) / 2 + var(--gutter))); }
 
+/* Entre o texto (até ~42% da tela) e a foto */
+.walk__sun { --size: clamp(96px, 15vmin, 160px); left: 49%; top: 13%; }
+
 /* Campo: um chão deitado que corre sob a câmera */
 .walk__field {
   position: absolute;
@@ -25,11 +31,18 @@
 .walk__ground {
   position: absolute;
   left: 50%;
-  top: 0;
-  width: 2400px;
+  top: 240px;
+  width: 4800px;
   height: 3600px;
-  margin-left: -1200px;
-  transform-style: preserve-3d;
+  margin-left: -2400px;
+  transform-origin: 50% 0;
+  /* Faixas e sulcos do topo, sempre mais escuros que o campo: os nomes da
+     linha do tempo passam por cima. O desenho fecha a cada 600 px. */
+  background:
+    repeating-linear-gradient(90deg, rgba(6, 46, 24, 0.3) 0 7px, transparent 7px 400px),
+    repeating-linear-gradient(rgba(6, 46, 24, 0.17) 0 300px, transparent 300px 600px);
+  -webkit-mask-image: linear-gradient(transparent, black 45%);
+  mask-image: linear-gradient(transparent, black 45%);
 }
 .walk__field::after {
   content: '';
@@ -208,3 +221,8 @@
   font: 600 1rem/1 var(--font-ui);
   cursor: pointer;
 }
+
+/* O fundo e a legenda acompanham a foto que cresce; ao fechar, somem antes. */
+.lightbox::backdrop, .lightbox figcaption, .lightbox__close { animation: lightbox-in var(--dur-ui) var(--ease-micro); }
+.lightbox[data-closing]::backdrop, .lightbox[data-closing] figcaption, .lightbox[data-closing] .lightbox__close { opacity: 0; transition: opacity 240ms var(--ease-micro); }
+@keyframes lightbox-in { from { opacity: 0; } }

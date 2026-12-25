@@ -1,0 +1,75 @@
+/* DIVISAS — o sol do site e o terreno que sobe entre as seções (Crest.tsx,
+   Horizon.tsx). HORIZONTE é a divisa onde o sol se põe. Todas as cores já são do site. */
+.horizon { position: relative; background: linear-gradient(var(--cream-100) 50%, var(--ink-900) 50%); }
+.horizon__view { position: relative; height: 74svh; min-height: 420px; overflow: hidden; background: var(--cream-100); }
+.horizon[data-pinned] { height: 190svh; }
+.horizon[data-pinned] .horizon__view { position: sticky; top: 0; height: 100svh; }
+
+.horizon__sky { position: absolute; inset: 0; background: linear-gradient(var(--cream-100), var(--cream-200) 62%); }
+.horizon__sky--amber { background: linear-gradient(var(--cream-100), var(--cream-200) 22%, var(--table) 58%, color-mix(in srgb, var(--table) 72%, var(--accent-fill)) 78%); }
+.horizon__sky--night {
+  /* Metade de cima: a noite pronta. Metade de baixo: a borda dela, que
+     clareia pelos verdes do campo até a areia, sem sujar o âmbar. */
+  inset: 0 0 auto;
+  height: 200%;
+  background: linear-gradient(
+    var(--ink-900),
+    var(--ink-800) 26%,
+    color-mix(in srgb, var(--ink-800) 62%, var(--ground-1)) 42%,
+    color-mix(in srgb, var(--ink-800) 40%, var(--ground-1)) 54%,
+    color-mix(in srgb, var(--ground-1) 55%, var(--ground-3)) 68%,
+    var(--cream-400) 82%,
+    color-mix(in srgb, var(--cream-300) 55%, transparent) 92%,
+    transparent
+  );
+}
+
+.sun { --size: clamp(110px, 19vmin, 200px); position: absolute; display: block; width: var(--size); height: var(--size); margin-left: calc(var(--size) / -2); pointer-events: none; }
+.sun__disc { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 42%, var(--cream-0) 30%, #FFE9B8 72%, #FBD68F); }
+.sun__halo { position: absolute; inset: -210%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 248, 233, 0.85) 14%, rgba(255, 226, 165, 0.42) 32%, transparent 68%); }
+.horizon__sun { left: 62%; top: 14%; }
+
+.horizon__hill { position: absolute; inset: auto 0 0; }
+.horizon__hill svg { display: block; width: 100%; height: 100%; }
+.horizon__hill--far { height: 62%; }
+.horizon__hill--near { height: 50%; }
+.horizon__hill--far .horizon__day { fill: var(--ground-2); }
+.horizon__hill--near .horizon__day { fill: var(--ground-1); }
+.horizon__hill--far .horizon__dark { fill: color-mix(in srgb, var(--ink-800) 80%, var(--ground-1)); }
+.horizon__hill--near .horizon__dark { fill: var(--ink-800); }
+
+/* Os pontos do campo acendem do fundo para a frente, como no rodapé */
+.horizon__lights { position: absolute; inset: 70% 0 0; overflow: hidden; }
+.horizon__lights span {
+  position: absolute;
+  inset: 0 -60% -40%;
+  transform-origin: 50% 0;
+  transform: perspective(420px) rotateX(62deg);
+  background-image: radial-gradient(circle, rgba(250, 235, 203, 0.85) 1.7px, transparent 2.3px);
+  background-size: clamp(38px, 4vw, 58px) clamp(38px, 4vw, 58px);
+}
+.horizon__lights [data-row='0'] { -webkit-mask-image: linear-gradient(transparent 4%, black 14%, transparent 30%); mask-image: linear-gradient(transparent 4%, black 14%, transparent 30%); }
+.horizon__lights [data-row='1'] { -webkit-mask-image: linear-gradient(transparent 14%, black 30%, transparent 48%); mask-image: linear-gradient(transparent 14%, black 30%, transparent 48%); }
+.horizon__lights [data-row='2'] { -webkit-mask-image: linear-gradient(transparent 30%, black 46%, transparent 68%); mask-image: linear-gradient(transparent 30%, black 46%, transparent 68%); }
+
+/* A terra já chega escura na borda de baixo: Contato continua dela */
+.horizon__foot { position: absolute; inset: 72% 0 0; background: linear-gradient(transparent, var(--ink-900) 92%); }
+
+/* CRISTA — a divisa curta: o próximo terreno sobe e cobre o anterior */
+.crest { position: relative; height: clamp(96px, 11vw, 170px); overflow: hidden; }
+.crest[data-sun] { height: clamp(300px, 40vw, 60svh); }
+.crest__hill { position: absolute; inset: auto 0 -1px; display: block; width: 100%; max-width: none; height: 100%; }
+.crest[data-sun] .crest__hill { height: 46%; }
+.crest__sun { left: 30%; top: 24%; }
+/* Brilho curto: o que passasse do topo da faixa seria cortado em linha reta. */
+.crest__sun .sun__halo { inset: -110%; }
+
+/* CORTINA DE TERRA — cobre a tela nos saltos longos (lib/navigate.ts). Fica
+   sob a barra do menu e não recebe toque. */
+.soil { position: fixed; inset: -22vh 0 0; z-index: 90; pointer-events: none; }
+.soil svg { display: block; width: 100%; max-width: none; height: 40vh; }
+.soil::after { content: ''; position: absolute; inset: calc(40vh - 1px) 0 0; background: currentColor; }
+
+/* Troca de idioma */
+html[data-swap='language']::view-transition-old(root),
+html[data-swap='language']::view-transition-new(root) { animation-duration: var(--dur-micro); }

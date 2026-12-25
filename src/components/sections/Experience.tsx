@@ -88,8 +88,9 @@ function Job({ job, lang, reduced }: { job: (typeof experience)[number]; lang: L
           <p className="job__when">{job.period[lang]}, {job.location[lang]}</p>
         </motion.div>
         <ul className="job__list">
-          {job.bullets[lang].map((bullet) => (
-            <motion.li key={bullet} variants={!reduced ? fadeUp : undefined}>{bullet}</motion.li>
+          {/* Chave por posição: trocar o idioma muda o texto, não o item. */}
+          {job.bullets[lang].map((bullet, i) => (
+            <motion.li key={i} variants={!reduced ? fadeUp : undefined}>{bullet}</motion.li>
           ))}
         </ul>
         <motion.p variants={!reduced ? fadeUp : undefined} className="job__tags">{job.tags.join(', ')}</motion.p>

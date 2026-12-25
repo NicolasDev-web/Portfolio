@@ -101,6 +101,10 @@ export function Skills() {
 
   const board = useRef<HTMLDivElement>(null)
   const wires = useRef<SVGSVGElement>(null)
+  /* Fios que estavam na tela antes desta escolha: chave → desenho */
+  const before = useRef(new Map<string, string>())
+  const hover = useRef(0)
+  useEffect(() => () => window.clearTimeout(hover.current), [])
 
   /* As linhas dependem de onde o navegador pôs cada item: são medidas e
      escritas direto no SVG, sem outra renderização. */
@@ -110,7 +114,7 @@ export function Skills() {
     if (!root || !svg || !settled) return
     const draw = () => {
       const o = root.getBoundingClientRect()
-      svg.querySelectorAll('path').forEach((path) => {
+      svg.querySelectorAll<SVGPathElement>('path:not([data-gone])').forEach((path) => {
         const from = root.querySelector(`[data-skill="${CSS.escape(path.dataset.from!)}"]`)?.getBoundingClientRect()
         const to = root.querySelector(`[data-place="${path.dataset.to}"]`)?.getBoundingClientRect()
         if (!from || !to) return
@@ -121,17 +125,43 @@ export function Skills() {
       })
     }
     draw()
+    /* Só o que muda se mexe: o fio que continua fica, o novo se desenha e o
+       antigo recolhe para a ferramenta de onde saiu. */
+    const old = before.current
+    const now = new Map<string, string>()
+    let fresh = 0
+    svg.querySelectorAll<SVGPathElement>('path:not([data-gone])').forEach((path) => {
+      const key = `${path.dataset.from}>${path.dataset.to}`
+      now.set(key, path.getAttribute('d') ?? '')
+      if (reduced || old.has(key)) return
+      path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 620, delay: fresh++ * 45, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' })
+    })
     if (!reduced) {
-      svg.querySelectorAll('path').forEach((path, i) =>
-        path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 620, delay: i * 45, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }))
+      old.forEach((d, key) => {
+        if (now.has(key) || !d) return
+        const gone = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+        gone.dataset.gone = ''
+        gone.setAttribute('d', d)
+        gone.setAttribute('pathLength', '1')
+        gone.setAttribute('stroke-dasharray', '1')
+        svg.append(gone)
+        gone.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: 1 }], { duration: 240, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' }).onfinish = () => gone.remove()
+      })
     }
+    before.current = now
     const watch = new ResizeObserver(draw)
     watch.observe(root)
     return () => watch.disconnect()
   }, [pick, lang, reduced, settled])
 
   const choose = (next: Pick) => ({
-    onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType === 'mouse') setPick(next) },
+    /* Uma espera curta: atravessar a lista com o mouse não troca a cada item. */
+    onPointerEnter: (e: React.PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      window.clearTimeout(hover.current)
+      hover.current = window.setTimeout(() => setPick(next), 80)
+    },
+    onPointerLeave: () => window.clearTimeout(hover.current),
     onFocus: () => setPick(next),
     onClick: () => setPick(next),
   })
@@ -178,6 +208,7 @@ export function Skills() {
                           className="tool"
                           data-skill={item}
                           data-on={litSkills.has(item)}
+                          aria-pressed={pick.kind === 'skill' && pick.id === item}
                           aria-label={`${skillName(item)}, ${copy.used} ${used.map(placeName).join(', ')}`}
                           {...choose({ kind: 'skill', id: item })}
                         >
@@ -199,7 +230,7 @@ export function Skills() {
           <ul>
             {PLACES.map((p) => (
               <li key={p.id}>
-                <button type="button" className="place" data-place={p.id} data-on={litPlaces.has(p.id)} {...choose({ kind: 'place', id: p.id })}>
+                <button type="button" className="place" data-place={p.id} data-on={litPlaces.has(p.id)} aria-pressed={pick.kind === 'place' && pick.id === p.id} {...choose({ kind: 'place', id: p.id })}>
                   {p.name[lang]}
                 </button>
               </li>

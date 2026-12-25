@@ -33,7 +33,7 @@ export function Projects() {
 
   return (
     <Section id="projects" tone="mata" bare className="projects">
-      <Planted sky="var(--cream-100)">{t('nav.projects')}</Planted>
+      <Planted sky="var(--cream-100)" sun>{t('nav.projects')}</Planted>
       <Container>
       <div className="plots">
         {projects.map((project) => (

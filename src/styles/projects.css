@@ -115,3 +115,7 @@
 .plot[data-featured='true'] .plot__title { padding-inline: 0; }
 .plot[data-featured='true'] .b3d-panel { padding-inline: 0; }
 .plot[data-featured='true'] .plot__art { border-radius: 0; }
+
+/* A animação chega depois do texto (vem em pacote próprio): surge, não estala. */
+.plot__viz > * { animation: viz-in var(--dur-ui) var(--ease-micro) backwards; }
+@keyframes viz-in { from { opacity: 0; } }

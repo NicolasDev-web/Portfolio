@@ -42,8 +42,10 @@
 /* ---- Cena 3D: entra por cima, e então o fundo se recolhe ---- */
 .hero-canvas { z-index: -1; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity var(--dur-reveal) var(--ease-micro); }
 .hero[data-scene] .hero-canvas { opacity: 1; }
+/* O desenho 2D espera a cena aparecer inteira antes de sair. */
 .hero-word, .hero-ground { transition: opacity var(--dur-micro) linear var(--dur-reveal); }
-.hero[data-scene] :is(.hero-word, .hero-ground) { opacity: 0; }
+.hero[data-scene] .hero-marks { transition: opacity var(--dur-micro) linear var(--dur-reveal); }
+.hero[data-scene] :is(.hero-word, .hero-ground, .hero-marks) { opacity: 0; }
 
 /* ---- Gaivotas em ASCII: as de longe atrás da palavra, a de perto na frente ---- */
 .hero-gulls { position: absolute; inset: 0 0 auto; width: 100%; pointer-events: none; }

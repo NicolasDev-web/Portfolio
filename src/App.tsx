@@ -2,11 +2,12 @@ import '@/lib/i18n'
 import '@/styles/global.css'
 import 'lenis/dist/lenis.css'
 
+import { useReducedMotion } from 'framer-motion'
 import { ReactLenis } from 'lenis/react'
 import { useTranslation } from 'react-i18next'
 import { Me } from '@/components/visuals/campo/Me'
 import { Navbar } from '@/components/Navbar'
-import { Grain, Container, Marquee, Planted, ScrollProgress } from '@/components/ui'
+import { Grain, Container, Crest, Horizon, Marquee, Planted, ScrollProgress } from '@/components/ui'
 import {
   Hero,
   Experience,
@@ -46,11 +47,12 @@ function Footer() {
 }
 
 function App() {
+  const reduced = useReducedMotion()
   return (
     /* Lenis dirige o scroll. O useScroll do framer continua funcionando
        porque o Lenis atualiza o scroll nativo da janela. `scroll-behavior:
        smooth` foi removido do CSS — as duas coisas brigam. */
-    <ReactLenis root options={{ lerp: 0.1, smoothWheel: true }}>
+    <ReactLenis root options={{ lerp: 0.1, smoothWheel: !reduced }}>
       {/* Grain: montado uma vez, na raiz. Não é opcional — é o que
           impede a paleta acromática de ler como bege digital chapado. */}
       <Grain />
@@ -64,9 +66,13 @@ function App() {
         <Projects />
         <Marquee />
         <Achievements />
+        <Crest from="var(--awards-edge)" to="var(--cream-100)" />
         <Certifications />
+        <Crest sun shape={1} from="linear-gradient(var(--cream-100), var(--cream-200) 45%, color-mix(in srgb, var(--cream-200) 40%, var(--table)))" to="var(--wall)" />
         <Skills />
+        <Crest from="var(--wall)" to="var(--cream-100)" />
         <Education />
+        <Horizon />
         <Contact />
       </main>
 

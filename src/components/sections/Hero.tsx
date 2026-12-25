@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useLenis } from 'lenis/react'
 import { useTranslation } from 'react-i18next'
 import { identity } from '@/content/cv'
 import type { Lang } from '@/content/cv'
@@ -11,6 +12,8 @@ import { findSeat } from '@/components/visuals/campo/seat'
 import { FONT_CAP, FONT_EM, FieldState, computeLayout, crestPath, minHeight, projectGround, sunAt, unproject } from '@/components/visuals/hero3d/field'
 import type { FieldInput, FieldLayout } from '@/components/visuals/hero3d/field'
 import type { Sky } from '@/components/visuals/gulls/flight'
+import { cvFile } from '@/lib/cvFile'
+import { navigate, opensElsewhere } from '@/lib/navigate'
 import { maskLineUp, fadeUp, staggerContainer, easings, durations } from '@/lib/motion'
 import '@/components/visuals/hero3d/hero.css'
 
@@ -87,17 +90,8 @@ export function Hero() {
   const reduced = !!useReducedMotion()
   const lang: Lang = i18n.language.startsWith('en') ? 'en' : 'pt'
 
-  /* Nome com que o arquivo chega na pasta do recrutador. É também o nome
-     real do PDF: a Vercel o envia no cabeçalho e ignora o `download`. */
-  const cvName = lang === 'en'
-    ? 'Nicolas_Santos_CV_Data-AI-Analyst_EN.pdf'
-    : 'Nicolas_Santos_CV_Analista-de-Dados-e-IA_PT.pdf'
-
-  /* PDFs comitados em public/cv/; env vars servem como override opcional.
-     `||` e não `??`: uma variável definida em branco também deve
-     cair no PDF do site. */
-  const cvUrl = ((lang === 'en' ? import.meta.env.VITE_CV_URL_EN : import.meta.env.VITE_CV_URL_PT)
-    || `${import.meta.env.BASE_URL}cv/${cvName}`) as string
+  const lenis = useLenis()
+  const cv = cvFile(lang)
 
   /* "Dados." vira DADOS: no horizonte a palavra não leva ponto. */
   const word = t('misc.hero_word').replace(/[^\p{L}]/gu, '').toUpperCase()
@@ -219,24 +213,18 @@ export function Hero() {
         <div className="hero-pitch">
           <p className="hero-tagline">{reveal(t('hero.tagline'))}</p>
           <motion.div variants={!reduced ? fadeUp : undefined} className="cta-row">
-            <Button href="#projects" variant="primary">
+            <Button
+              href="#projects"
+              variant="primary"
+              onClick={(e: MouseEvent) => {
+                if (!opensElsewhere(e) && navigate('#projects', lenis)) e.preventDefault()
+              }}
+            >
               {t('hero.cta_primary')}
             </Button>
-            {cvUrl ? (
-              <Button
-                href={cvUrl}
-                variant="secondary"
-                download={cvName}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t('hero.cta_secondary')}
-              </Button>
-            ) : (
-              <Button href={`mailto:${identity.email}`} variant="secondary">
-                {t('hero.cta_secondary')}
-              </Button>
-            )}
+            <Button href={cv.url} variant="secondary" download={cv.name} target="_blank" rel="noopener noreferrer">
+              {t('hero.cta_secondary')}
+            </Button>
           </motion.div>
         </div>
       </motion.div>

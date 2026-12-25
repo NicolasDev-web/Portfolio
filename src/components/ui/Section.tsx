@@ -1,5 +1,6 @@
+import { useRef } from 'react'
 import type { ReactNode } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { durations, easings } from '@/lib/motion'
 import { Container } from './Container'
 
@@ -55,23 +56,27 @@ interface SectionTitleProps {
  *
  * Cada palavra sobe de dentro da própria máscara, em sequência. A máscara
  * é por palavra, e não por linha, porque a quebra de linha muda com a tela.
+ *
+ * Quem manda é `seen`, e não `whileInView`: ao trocar o idioma, a palavra nova
+ * nasce num título que já entrou e precisa aparecer também.
  */
 export function SectionTitle({ children, style }: SectionTitleProps) {
   const shouldReduceMotion = useReducedMotion()
+  const ref = useRef<HTMLDivElement>(null)
+  const seen = useInView(ref, { once: true, margin: '-60px' })
 
   return (
-    <div style={{ position: 'relative', display: 'inline-block' }}>
+    <div ref={ref} style={{ position: 'relative', display: 'inline-block' }}>
       <motion.h2
         className="t-h1"
         aria-label={children}
         style={{ color: 'var(--text-primary)', ...style }}
         initial={!shouldReduceMotion ? 'hidden' : false}
-        whileInView="show"
-        viewport={{ once: true, margin: '-60px' }}
+        animate={shouldReduceMotion || seen ? 'show' : 'hidden'}
         variants={{ hidden: {}, show: { transition: { staggerChildren: 0.09 } } }}
       >
         {children.split(' ').map((word, i) => (
-          <span key={`${word}-${i}`} aria-hidden="true">
+          <span key={i} aria-hidden="true">
             {i > 0 && ' '}
             <span className="word-mask">
               <motion.span
@@ -90,9 +95,8 @@ export function SectionTitle({ children, style }: SectionTitleProps) {
       {!shouldReduceMotion && (
         <motion.div
           initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          animate={{ scaleX: seen ? 1 : 0 }}
+          transition={{ duration: durations.reveal, delay: 0.1, ease: easings.reveal }}
           style={{
             position: 'absolute',
             bottom: -6,

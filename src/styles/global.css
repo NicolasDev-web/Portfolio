@@ -357,6 +357,12 @@ button.chip:active {
   padding-inline: var(--gutter);
   text-align: center;
 }
+.planted__sky[data-sun] { position: relative; overflow: visible; clip-path: inset(-240px 0 0); }
+/* O disco passa das letras e ocupa o respiro da seção de cima, sem texto. */
+.planted__sun { --size: clamp(120px, 21vmin, 220px); left: 71%; top: calc(var(--size) * -0.42); }
+/* Creme sobre creme sumiria: aqui o disco tem a borda mais dourada. */
+.planted__sun .sun__disc { background: radial-gradient(circle at 50% 42%, #FFF3D2 18%, #FBD68F 74%, var(--table)); }
+.planted__sky[data-sun] .planted__word { position: relative; }
 .planted__word {
   display: inline-block;
   font-family: var(--font-giant);
@@ -604,6 +610,8 @@ button.chip:active {
   border-radius: var(--radius-sm);
 }
 
+/* Destino de link interno: recebe o foco, mas não é um controle. */
+:is(section, header)[tabindex='-1']:focus { outline: none; }
 :focus:not(:focus-visible) {
   outline: none;
 }

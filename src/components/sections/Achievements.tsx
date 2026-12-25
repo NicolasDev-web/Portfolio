@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  AnimatePresence,
   motion,
   useMotionValueEvent,
   useReducedMotion,
@@ -12,8 +11,7 @@ import { useLenis } from 'lenis/react'
 import { useTranslation } from 'react-i18next'
 import { achievements } from '@/content/cv'
 import type { Achievement, Lang } from '@/content/cv'
-import { Section, SectionTitle, Button } from '@/components/ui'
-import { easings } from '@/lib/motion'
+import { Section, SectionTitle, Sun, Button } from '@/components/ui'
 import { useMediaQuery } from '@/lib/responsive'
 import '@/styles/achievements.css'
 
@@ -43,7 +41,7 @@ export function Achievements() {
   const lang = i18n.language as Lang
   const reduced = !!useReducedMotion()
   const walk = useMediaQuery(WALK_QUERY) && !reduced
-  const [zoomed, setZoomed] = useState<Achievement | null>(null)
+  const [zoomed, setZoomed] = useState<Zoomed | null>(null)
 
   return (
     <Section id="achievements" tone="ceu" bare className={walk ? 'awards awards--walk' : 'awards'}>
@@ -60,10 +58,14 @@ export function Achievements() {
           ))}
         </div>
       )}
-      <Lightbox item={zoomed} lang={lang} onClose={() => setZoomed(null)} />
+      <Lightbox zoomed={zoomed} lang={lang} onClose={() => setZoomed(null)} />
     </Section>
   )
 }
+
+/** A foto escolhida e a imagem na página de onde ela cresce */
+interface Zoomed { item: Achievement; from: HTMLImageElement | null }
+type OnZoom = (z: Zoomed) => void
 
 const shape = ({ photo }: Achievement) =>
   photo.width < 600 ? 'small' : photo.height > photo.width ? 'tall' : 'wide'
@@ -82,7 +84,7 @@ for (let i = 0; i < N; i++) {
 }
 const smooth = (v: number) => v * v * (3 - 2 * v)
 
-function Walk({ lang, title, onZoom }: { lang: Lang; title: string; onZoom: (a: Achievement) => void }) {
+function Walk({ lang, title, onZoom }: { lang: Lang; title: string; onZoom: OnZoom }) {
   const ref = useRef<HTMLDivElement>(null)
   const lenis = useLenis()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
@@ -98,20 +100,28 @@ function Walk({ lang, title, onZoom }: { lang: Lang; title: string; onZoom: (a: 
     else window.scrollTo({ top })
   }
 
-  const groundZ = useTransform(camera, (v) => (v * STEP) % 600)
+  /* O desenho do chão se repete a cada 600 px: andar o resto basta. */
+  const groundZ = useTransform(camera, (v) => ((v * STEP) % 600) - 3400)
+
+  /* A primeira foto se ergue do chão enquanto a cena ocupa a tela. */
+  const { scrollYProgress: arriving } = useScroll({ target: ref, offset: ['start 75%', 'start 5%'] })
+
+  /* O sol cruza o vão entre o texto e as fotos e desce até perto do campo. */
+  const sunY = useTransform(scrollYProgress, [0, 1], ['0vh', '34vh'])
 
   return (
     <div ref={ref} className="walk" style={{ height: `${100 + (N - 1) * 95}vh` }}>
       <div className="walk__view">
         <div className="walk__title"><SectionTitle>{title}</SectionTitle></div>
 
+        <Sun className="walk__sun" y={sunY} halo={0.75} />
         <div className="walk__field" aria-hidden="true">
-          <motion.div className="walk__ground" style={{ z: groundZ }} />
+          <motion.div className="walk__ground" style={{ z: groundZ, rotateX: 90 }} />
         </div>
 
         <div className="walk__world">
           {achievements.map((item, i) => (
-            <Panel key={item.id} item={item} index={i} camera={camera} current={current} lang={lang} onZoom={onZoom} />
+            <Panel key={item.id} item={item} index={i} camera={camera} arriving={arriving} current={current} lang={lang} onZoom={onZoom} />
           ))}
         </div>
 
@@ -136,13 +146,14 @@ function Walk({ lang, title, onZoom }: { lang: Lang; title: string; onZoom: (a: 
   )
 }
 
-function Panel({ item, index, camera, current, lang, onZoom }: {
+function Panel({ item, index, camera, arriving, current, lang, onZoom }: {
   item: Achievement
   index: number
   camera: MotionValue<number>
+  arriving: MotionValue<number>
   current: number
   lang: Lang
-  onZoom: (a: Achievement) => void
+  onZoom: OnZoom
 }) {
   const z = useTransform(camera, (v) => (v - index) * STEP)
   /* Quem já passou sai pela direita, perto da câmera. */
@@ -152,11 +163,18 @@ function Panel({ item, index, camera, current, lang, onZoom }: {
     const d = v - index
     return d > 0 ? Math.max(0, 1 - d / 0.42) : Math.max(0, Math.min(1, (d + 1.9) / 0.9))
   })
+  /* Deitada no campo até a câmera chegar perto; então fica de pé (0 a 1). */
+  const stand = useTransform(() => {
+    const near = index === 0 ? arriving.get() : (camera.get() - index + 1.25) / 0.6
+    return smooth(Math.max(0, Math.min(1, near)))
+  })
+  const rotateX = useTransform(stand, [0, 1], [80, 0])
+  const shadow = useTransform(stand, [0.6, 1], [0, 1])
   const visibility = useTransform(opacity, (o) => (o < 0.01 ? 'hidden' : 'visible'))
 
   return (
-    <motion.div className="panel" data-shape={shape(item)} style={{ z, x, rotateY, opacity, visibility, zIndex: N - index }}>
-      <span className="panel__shadow" aria-hidden="true" />
+    <motion.div className="panel" data-shape={shape(item)} style={{ z, x, rotateX, rotateY, opacity, visibility, zIndex: N - index }}>
+      <motion.span className="panel__shadow" style={{ opacity: shadow }} aria-hidden="true" />
       <Photo item={item} lang={lang} onZoom={onZoom} inert={current !== index} />
       <span className="panel__legs" aria-hidden="true" />
     </motion.div>
@@ -183,7 +201,7 @@ function WalkText({ index, camera, current, children }: {
 function Photo({ item, lang, onZoom, inert = false }: {
   item: Achievement
   lang: Lang
-  onZoom: (a: Achievement) => void
+  onZoom: OnZoom
   inert?: boolean
 }) {
   const { photo } = item
@@ -192,7 +210,7 @@ function Photo({ item, lang, onZoom, inert = false }: {
       type="button"
       className="award__photo"
       inert={inert}
-      onClick={() => onZoom(item)}
+      onClick={(e) => onZoom({ item, from: e.currentTarget.querySelector('img') })}
       aria-label={`${lang === 'pt' ? 'Ampliar foto' : 'Enlarge photo'}: ${photo.alt[lang]}`}
     >
       <img
@@ -231,43 +249,77 @@ function Caption({ item, lang }: { item: Achievement; lang: Lang }) {
   )
 }
 
-/* <dialog> nativo: Esc, foco preso e devolução do foco vêm de graça. */
-function Lightbox({ item, lang, onClose }: { item: Achievement | null; lang: Lang; onClose: () => void }) {
+/* <dialog> nativo: Esc, foco preso e devolução do foco vêm de graça.
+   A foto cresce do lugar onde estava e volta para ele ao fechar. */
+function Lightbox({ zoomed, lang, onClose }: { zoomed: Zoomed | null; lang: Lang; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const photo = useRef<HTMLImageElement>(null)
+  const closing = useRef(false)
+  const reduced = useReducedMotion()
   const lenis = useLenis()
 
+  /** Move a foto entre o painel (`from`) e o centro da tela. */
+  const fly = (from: HTMLImageElement | null, back: boolean) => {
+    const img = photo.current
+    if (!img || !from || reduced) return null
+    const a = from.getBoundingClientRect()
+    const b = img.getBoundingClientRect()
+    if (!a.width || !b.width) return null
+    const away = {
+      transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width}, ${a.height / b.height})`,
+    }
+    const here = { transform: 'none' }
+    return img.animate(back ? [here, away] : [away, here], {
+      duration: back ? 300 : 480,
+      easing: back ? 'cubic-bezier(0.76, 0, 0.24, 1)' : 'cubic-bezier(0.16, 1, 0.3, 1)',
+      fill: 'both',
+    })
+  }
+
   useEffect(() => {
-    if (!item) return
+    if (!zoomed) return
     const dialog = ref.current
+    closing.current = false
+    delete dialog?.dataset.closing
     dialog?.showModal()
     lenis?.stop()
+    const opening = fly(zoomed.from, false)
     return () => {
+      opening?.cancel()
       dialog?.close()
       lenis?.start()
     }
-  }, [item, lenis])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao abrir
+  }, [zoomed, lenis])
 
+  const close = () => {
+    if (!zoomed || closing.current) return
+    closing.current = true
+    if (ref.current) ref.current.dataset.closing = ''
+    const flight = fly(zoomed.from, true)
+    if (!flight) return onClose()
+    flight.onfinish = () => {
+      onClose()
+      flight.cancel()
+    }
+  }
+
+  const item = zoomed?.item
   return (
-    <dialog ref={ref} className="lightbox" onCancel={(e) => { e.preventDefault(); onClose() }} onClick={onClose}>
-      <AnimatePresence>
-        {item && (
-          <motion.figure
-            key={item.id}
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, ease: easings.reveal }}
-          >
-            <img
-              src={`${PHOTO_BASE}${item.photo.src}`}
-              alt={item.photo.alt[lang]}
-              width={item.photo.width}
-              height={item.photo.height}
-            />
-            <figcaption>{item.title[lang]}</figcaption>
-          </motion.figure>
-        )}
-      </AnimatePresence>
-      <button type="button" className="lightbox__close" onClick={onClose}>{lang === 'pt' ? 'Fechar' : 'Close'}</button>
+    <dialog ref={ref} className="lightbox" onCancel={(e) => { e.preventDefault(); close() }} onClick={close}>
+      {item && (
+        <figure key={item.id}>
+          <img
+            ref={photo}
+            src={`${PHOTO_BASE}${item.photo.src}`}
+            alt={item.photo.alt[lang]}
+            width={item.photo.width}
+            height={item.photo.height}
+          />
+          <figcaption>{item.title[lang]}</figcaption>
+        </figure>
+      )}
+      <button type="button" className="lightbox__close" onClick={close}>{lang === 'pt' ? 'Fechar' : 'Close'}</button>
     </dialog>
   )
 }

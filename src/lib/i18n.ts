@@ -38,6 +38,8 @@ const pt = {
     linkedin_cta: 'LinkedIn',
     github_cta: 'GitHub',
     whatsapp_cta: 'WhatsApp',
+    cv: 'Currículo',
+    cv_detail: 'PDF em português',
   },
   misc: {
     current: 'Atual',
@@ -102,6 +104,8 @@ const en: typeof pt = {
     linkedin_cta: 'LinkedIn',
     github_cta: 'GitHub',
     whatsapp_cta: 'WhatsApp',
+    cv: 'Résumé',
+    cv_detail: 'PDF in English',
   },
   misc: {
     current: 'Present',
@@ -135,6 +139,13 @@ i18n
     fallbackLng: 'pt',
     interpolation: { escapeValue: false },
   })
+
+/* O leitor de tela escolhe a pronúncia por aqui. */
+const markLanguage = (lng: string) => {
+  document.documentElement.lang = lng.startsWith('en') ? 'en' : 'pt-BR'
+}
+markLanguage(i18n.language)
+i18n.on('languageChanged', markLanguage)
 
 export default i18n
 export type TranslationKey = keyof typeof pt

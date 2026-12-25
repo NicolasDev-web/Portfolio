@@ -4,6 +4,9 @@ import { useLenis } from 'lenis/react'
 import { useTranslation } from 'react-i18next'
 import { Container } from '@/components/ui'
 import { identity } from '@/content/cv'
+import type { Lang } from '@/content/cv'
+import { cvFile } from '@/lib/cvFile'
+import { navigate, opensElsewhere } from '@/lib/navigate'
 import { Me } from '@/components/visuals/campo/Me'
 import { easings, durations } from '@/lib/motion'
 import { MQ, useMediaQuery } from '@/lib/responsive'
@@ -81,12 +84,13 @@ export function Navbar() {
      move o scroll nativo, então o observer enxerga tudo. */
   useEffect(() => {
     const observers: IntersectionObserver[] = []
-    LINKS.forEach(({ href }) => {
+    /* O topo também conta: de volta a ele, nenhum link fica marcado. */
+    ;['#hero', ...LINKS.map((l) => l.href)].forEach((href) => {
       const el = document.querySelector(href)
       if (!el) return
       const obs = new IntersectionObserver(
         ([entry]) => {
-          if (entry.isIntersecting) setActiveSection(href)
+          if (entry.isIntersecting) setActiveSection(href === '#hero' ? null : href)
         },
         { rootMargin: '-30% 0px -60% 0px', threshold: 0 }
       )
@@ -95,6 +99,29 @@ export function Navbar() {
     })
     return () => observers.forEach((o) => o.disconnect())
   }, [])
+
+  /* Quem chega por um link com #secao: a página ainda não existia quando o
+     navegador procurou o destino. "Voltar" no meio de uma rolagem suave: o
+     Lenis larga o movimento e a posição é a que o navegador guardou. */
+  useEffect(() => {
+    if (!lenis) return
+    const arrive = () => {
+      const { hash } = window.location
+      const target = /^#[\w-]+$/.test(hash) ? document.querySelector<HTMLElement>(hash) : null
+      if (target && window.scrollY < 80) requestAnimationFrame(() => lenis.scrollTo(target, { immediate: true, force: true }))
+    }
+    if (document.readyState === 'complete') arrive()
+    else window.addEventListener('load', arrive, { once: true })
+    const back = () => {
+      lenis.stop()
+      lenis.start()
+    }
+    window.addEventListener('popstate', back)
+    return () => {
+      window.removeEventListener('load', arrive)
+      window.removeEventListener('popstate', back)
+    }
+  }, [lenis])
 
   const closeMenu = useCallback((restoreFocus = true) => {
     setMenuOpen(false)
@@ -127,15 +154,25 @@ export function Navbar() {
 
   const toggleLang = () => {
     const next = i18n.language === 'pt' ? 'en' : 'pt'
-    i18n.changeLanguage(next)
     localStorage.setItem('portfolio-lang', next)
+    if (shouldReduceMotion || !document.startViewTransition) {
+      i18n.changeLanguage(next)
+      return
+    }
+    /* Um idioma se dissolve no outro. O navegador guarda a imagem de antes e
+       espera o React escrever a de depois; os textos mudam de tamanho juntos. */
+    document.documentElement.dataset.swap = 'language'
+    const swap = document.startViewTransition(async () => {
+      await i18n.changeLanguage(next)
+      await new Promise((done) => setTimeout(done, 0))
+    })
+    swap.finished.finally(() => delete document.documentElement.dataset.swap)
   }
 
   /* Navegação por âncora via Lenis. `scroll-behavior: smooth` saiu
      do CSS justamente para não brigar com isto. */
   const scrollToHref = (e: React.MouseEvent, href: string) => {
-    const target = href === '#' ? null : document.querySelector(href)
-    if (href !== '#' && !target) return
+    if (opensElsewhere(e) || (href !== '#' && !document.querySelector(href))) return
     e.preventDefault()
     if (open) {
       /* Fecha sem devolver o foco ao botão: o destino é a seção. O
@@ -144,14 +181,10 @@ export function Navbar() {
       document.documentElement.style.overflow = ''
       lenis?.start()
     }
-    if (!lenis) {
-      if (target) (target as HTMLElement).scrollIntoView()
-      else window.scrollTo(0, 0)
-      return
-    }
-    if (href === '#') lenis.scrollTo(0)
-    else lenis.scrollTo(target as HTMLElement, { offset: -NAV_HEIGHT })
+    navigate(href, lenis)
   }
+
+  const cv = cvFile(i18n.language as Lang)
 
   const underlineTransition = {
     duration: shouldReduceMotion ? 0 : durations.micro,
@@ -164,6 +197,8 @@ export function Navbar() {
         className={`nav-bar${open ? ' inverse' : ''}`}
         data-scrolled={scrolled}
         data-menu-open={open}
+        /* Escondida, ela continua no caminho do Tab: aparece ao receber foco. */
+        onFocus={(e) => e.target.matches(':focus-visible') && setVisible(true)}
         initial={!shouldReduceMotion ? { y: '-100%' } : undefined}
         /* Percentual, não px: a barra cresce com a área segura do topo
            (notch) e precisa sair inteira. Com o menu aberto ela nunca
@@ -376,6 +411,9 @@ export function Navbar() {
             </motion.ul>
 
             <div className="nav-menu__foot">
+              <a href={cv.url} download={cv.name} target="_blank" rel="noopener noreferrer" className="t-meta">
+                {t('hero.cta_secondary')}
+              </a>
               <a href={`mailto:${identity.email}`} className="t-meta">
                 {identity.email}
               </a>

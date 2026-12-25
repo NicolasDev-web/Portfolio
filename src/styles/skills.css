@@ -35,7 +35,7 @@
   font-weight: 500;
   line-height: 1.1;
   text-align: left;
-  transition: background 200ms, color 200ms;
+  transition: background var(--dur-micro) var(--ease-micro), color var(--dur-micro) var(--ease-micro);
 }
 button.tool, .place { cursor: pointer; }
 /* O que tem ligação ganha um fundo: dá para escolher */
@@ -57,7 +57,7 @@ button.tool { background: #1D5234; }
   font-weight: 500;
   line-height: 1.15;
   text-align: left;
-  transition: background 200ms, color 200ms;
+  transition: background var(--dur-micro) var(--ease-micro), color var(--dur-micro) var(--ease-micro);
 }
 .place[data-on='true'] { background: var(--accent-fill); color: var(--ink-900); }
 .tool:focus-visible, .place:focus-visible { outline: 2px solid var(--leaf); outline-offset: 3px; }
